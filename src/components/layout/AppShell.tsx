@@ -25,6 +25,7 @@ import { useAcademy } from '../../contexts/AcademyContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { COURSE_IMAGES } from '../../data/curriculumSeed';
+import { BrandLogo } from '../ui/BrandLogo';
 import { LanguageToggle } from '../ui/LanguageToggle';
 
 interface AppShellProps {
@@ -38,7 +39,7 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { firebaseUser, profile, isAdmin, logout } = useAuth();
-  const { notifications, cart, setCartDrawerOpen, platformSettings } = useAcademy();
+  const { notifications, cart, setCartDrawerOpen } = useAcademy();
   const { theme, toggleTheme } = useTheme();
   const { t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -74,13 +75,13 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
 
   const renderNavContent = (onNavigate?: () => void) => (
     <div className="flex flex-col h-full">
-      <div className="h-14 px-5 flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 shrink-0">
+      <div className="h-14 px-4 flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 shrink-0">
         <Link
           to="/"
           onClick={onNavigate}
-          className="text-base font-bold tracking-tight text-slate-900 dark:text-[#F0F6FC] font-display truncate"
+          className="min-w-0 flex items-center hover:opacity-90 transition-opacity"
         >
-          {platformSettings.appName}
+          <BrandLogo size="sm" textClassName="text-[15px]" />
         </Link>
       </div>
 
@@ -267,6 +268,9 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
             >
               <Menu className="w-5 h-5" />
             </button>
+            <Link to="/" className="lg:hidden shrink-0">
+              <BrandLogo size="sm" showText={false} />
+            </Link>
             <div className="min-w-0">
               {breadcrumbs && breadcrumbs.length > 0 ? (
                 <div className="flex items-center gap-2 text-sm truncate">

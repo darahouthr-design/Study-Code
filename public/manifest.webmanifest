@@ -1,0 +1,29 @@
+{
+  "name": "Code Master Academy",
+  "short_name": "Study Code",
+  "description": "Online coding education and VS Code-inspired development platform with live execution, structured curriculum, and GitHub synchronization.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D1117",
+  "theme_color": "#0D1117",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/aistudio/Study_Code_Learning_Badge_e87e3855.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

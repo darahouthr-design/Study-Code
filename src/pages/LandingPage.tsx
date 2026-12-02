@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, Code2, GitBranch, Layers, Play, ShieldCheck } from 'lucide-react';
 import { PublicHeader } from '../components/layout/PublicHeader';
+import { BrandLogo } from '../components/ui/BrandLogo';
 import { useAcademy } from '../contexts/AcademyContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -230,9 +231,12 @@ export function LandingPage() {
       {/* Quiet Footer */}
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22]">
         <div className="max-w-7xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-[#8B949E]">
-          <p>
-            © {new Date().getFullYear()} {platformSettings.appName}. {t('landing.footerRights')}
-          </p>
+          <div className="flex items-center gap-3">
+            <BrandLogo size="xs" showText={false} />
+            <p>
+              © {new Date().getFullYear()} {platformSettings.appName}. {t('landing.footerRights')}
+            </p>
+          </div>
           <div className="flex items-center gap-6">
             <Link to="/courses" className="hover:text-slate-900 dark:hover:text-[#F0F6FC]">
               {t('nav.courses')}

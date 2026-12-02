@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lock, Mail, User, ArrowRight } from 'lucide-react';
 import { PublicHeader } from '../../components/layout/PublicHeader';
+import { BrandLogo } from '../../components/ui/BrandLogo';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -59,7 +60,8 @@ export function RegisterPage() {
       <PublicHeader />
       <main className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-8 space-y-6">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
+            <BrandLogo size="lg" showText={false} />
             <h1 className="text-2xl font-bold text-slate-900 dark:text-[#F0F6FC]">
               {t('auth.registerTitle')}
             </h1>

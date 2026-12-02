@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, CheckCircle2, GraduationCap, KeyRound, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { PublicHeader } from '../../components/layout/PublicHeader';
+import { BrandLogo } from '../../components/ui/BrandLogo';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -255,7 +256,8 @@ export function LoginPage() {
                   </div>
                 )}
 
-                <div className="space-y-1.5">
+                <div className="space-y-2">
+                  <BrandLogo size="lg" showText={false} />
                   <h1 className="text-2xl font-bold text-slate-900 dark:text-[#F0F6FC]">
                     {mode === 'admin' ? t('auth.adminWorkspaceTitle') : t('auth.studentTitle')}
                   </h1>

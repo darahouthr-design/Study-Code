@@ -46,6 +46,7 @@ import { DEFAULT_EDITOR_SETTINGS, useAuth } from '../../contexts/AuthContext';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { BrandLogo } from '../../components/ui/BrandLogo';
 import { LanguageToggle } from '../../components/ui/LanguageToggle';
 import type { EditorSettings, ProjectFile, ProjectVersion } from '../../types/academy';
 
@@ -533,6 +534,7 @@ export function WorkspacePage() {
   if (!firebaseUser || !isVerified) {
     return (
       <div className="min-h-screen bg-[#0D1117] text-[#F0F6FC] flex flex-col items-center justify-center p-6 text-center space-y-4">
+        <BrandLogo size="xl" showText={false} />
         <LanguageToggle />
         <h1 className="text-2xl font-bold">{t('ws.signInTitle')}</h1>
         <p className="text-sm text-[#8B949E] max-w-md">
@@ -553,6 +555,7 @@ export function WorkspacePage() {
   if (!activeProject) {
     return (
       <div className="min-h-screen bg-[#0D1117] text-[#F0F6FC] flex flex-col items-center justify-center p-6 text-center space-y-4">
+        <BrandLogo size="xl" showText={false} />
         <LanguageToggle />
         <h1 className="text-2xl font-bold">{t('ws.initTitle')}</h1>
         <p className="text-sm text-[#8B949E] max-w-md">
@@ -584,9 +587,10 @@ export function WorkspacePage() {
         <div className="flex items-center gap-2 min-w-0">
           <Link
             to="/dashboard"
-            className="text-xs font-bold tracking-tight px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-[#1C2128] whitespace-nowrap"
+            className="inline-flex items-center gap-2 text-xs font-bold tracking-tight px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-[#1C2128] whitespace-nowrap"
           >
-            {t('ws.academy')}
+            <BrandLogo size="xs" showText={false} />
+            <span>{t('ws.academy')}</span>
           </Link>
           <span className="text-slate-400">/</span>
           <select

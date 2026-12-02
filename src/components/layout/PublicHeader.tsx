@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { useAcademy } from '../../contexts/AcademyContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { BrandLogo } from '../ui/BrandLogo';
 import { LanguageToggle } from '../ui/LanguageToggle';
 
 export function PublicHeader() {
   const { firebaseUser, isAdmin, isVerified } = useAuth();
-  const { platformSettings } = useAcademy();
   const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -19,9 +18,9 @@ export function PublicHeader() {
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-[#F0F6FC] whitespace-nowrap shrink-0 font-display"
+          className="whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
         >
-          {platformSettings.appName}
+          <BrandLogo size="md" textClassName="text-base sm:text-lg" />
         </Link>
 
         {/* Zone 2: Concise Single-Line Navigation Links */}
