@@ -1,0 +1,329 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student or Admin account profile with preferences and progress counters.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "bio": { "type": "string", "maxLength": 400 },
+        "role": { "type": "string", "enum": ["student", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "streakDays": { "type": "integer" },
+        "totalPoints": { "type": "integer" },
+        "completedLessonsCount": { "type": "integer" },
+        "editorSettings": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "status", "streakDays", "totalPoints", "completedLessonsCount", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII and GitHub connection metadata readable only by owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "emailVerified": { "type": "boolean" },
+        "githubUsername": { "type": "string", "maxLength": 100 },
+        "githubAvatarUrl": { "type": "string", "maxLength": 500 },
+        "githubConnectedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "emailVerified", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Programming course in the academy curriculum.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "slug": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "language": { "type": "string", "maxLength": 60 },
+        "level": { "type": "integer" },
+        "levelLabel": { "type": "string", "enum": ["Beginner", "Elementary", "Intermediate", "Advanced", "Professional"] },
+        "description": { "type": "string", "maxLength": 1000 },
+        "introduction": { "type": "string", "maxLength": 4000 },
+        "objectives": { "type": "array" },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "lessonCount": { "type": "integer" },
+        "estimatedHours": { "type": "number" },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "finalProjectTitle": { "type": "string", "maxLength": 160 },
+        "finalProjectDescription": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "slug", "category", "language", "level", "levelLabel", "description", "published", "createdAt", "updatedAt"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Structured lesson with rich content blocks, examples, exercises, and quiz.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "orderIndex": { "type": "integer" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "objectives": { "type": "array" },
+        "blocks": { "type": "array" },
+        "expectedOutput": { "type": "string", "maxLength": 2000 },
+        "commonMistakes": { "type": "array" },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "durationMinutes": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "courseId", "orderIndex", "title", "description", "blocks", "published", "createdAt", "updatedAt"]
+    },
+    "Exercise": {
+      "title": "Exercise",
+      "description": "Interactive coding challenge with starter code and expected output.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "language": { "type": "string", "maxLength": 40 },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Elementary", "Intermediate", "Advanced", "Professional"] },
+        "points": { "type": "integer" },
+        "timeLimitMs": { "type": "integer" },
+        "starterCode": { "type": "string", "maxLength": 30000 },
+        "expectedOutput": { "type": "string", "maxLength": 4000 },
+        "testCases": { "type": "array" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "courseId", "title", "description", "language", "difficulty", "points", "starterCode", "expectedOutput", "published", "createdAt", "updatedAt"]
+    },
+    "StudentProgress": {
+      "title": "StudentProgress",
+      "description": "Lesson and quiz completion progress for a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "completed": { "type": "boolean" },
+        "quizScore": { "type": "integer" },
+        "exercisePassed": { "type": "boolean" },
+        "lastCodeSnapshot": { "type": "string", "maxLength": 50000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "courseId", "lessonId", "completed", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Student coding workspace project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "template": { "type": "string", "maxLength": 60 },
+        "language": { "type": "string", "maxLength": 60 },
+        "githubRepo": { "type": "string", "maxLength": 200 },
+        "githubBranch": { "type": "string", "maxLength": 100 },
+        "lastSyncedAt": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "template", "language", "createdAt", "updatedAt"]
+    },
+    "ProjectFile": {
+      "title": "ProjectFile",
+      "description": "File or folder inside a student project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "path": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "type": "string", "enum": ["file", "folder"] },
+        "language": { "type": "string", "maxLength": 40 },
+        "content": { "type": "string", "maxLength": 250000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "projectId", "ownerId", "path", "name", "type", "language", "content", "createdAt", "updatedAt"]
+    },
+    "ProjectVersion": {
+      "title": "ProjectVersion",
+      "description": "Saved point-in-time snapshot of a project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "label": { "type": "string", "maxLength": 160 },
+        "fileCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "projectId", "ownerId", "label", "fileCount", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 600 },
+        "read": { "type": "boolean" },
+        "link": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "title", "message", "read", "createdAt"]
+    },
+    "StudentAchievement": {
+      "title": "StudentAchievement",
+      "description": "Unlocked achievement badge for a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "badgeKey": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "unlockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "badgeKey", "title", "description", "unlockedAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Saved course in student learning cart.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "language": { "type": "string", "maxLength": 60 },
+        "levelLabel": { "type": "string", "maxLength": 40 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "userId", "title", "language", "levelLabel", "addedAt"]
+    },
+    "GithubSyncRecord": {
+      "title": "GithubSyncRecord",
+      "description": "History entry of a GitHub push or pull operation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "projectName": { "type": "string", "maxLength": 120 },
+        "repoFullName": { "type": "string", "maxLength": 200 },
+        "branch": { "type": "string", "maxLength": 100 },
+        "action": { "type": "string", "enum": ["push", "pull", "create_repo"] },
+        "commitMessage": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["success", "failed"] },
+        "syncedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "projectId", "repoFullName", "branch", "action", "status", "syncedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform configuration managed by Master Admin.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "defaultTheme": { "type": "string", "enum": ["dark", "light"] },
+        "allowRegistration": { "type": "boolean" },
+        "enableGithubSync": { "type": "boolean" },
+        "enableNotifications": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appName", "description", "defaultTheme", "allowRegistration", "enableGithubSync", "enableNotifications", "updatedAt"]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Master Admin authorization marker.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public/non-PII user profile documents."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII and GitHub metadata."
+    },
+    "/users/{userId}/progress/{progressId}": {
+      "schema": { "$ref": "#/entities/StudentProgress" },
+      "description": "Student lesson and quiz progress."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Student notification inbox."
+    },
+    "/users/{userId}/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/StudentAchievement" },
+      "description": "Student unlocked badges."
+    },
+    "/users/{userId}/cart/{courseId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "Student saved courses cart."
+    },
+    "/users/{userId}/githubSyncHistory/{syncId}": {
+      "schema": { "$ref": "#/entities/GithubSyncRecord" },
+      "description": "GitHub synchronization audit history."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Academy programming courses."
+    },
+    "/courses/{courseId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/Lesson" },
+      "description": "Lessons belonging to a course."
+    },
+    "/exercises/{exerciseId}": {
+      "schema": { "$ref": "#/entities/Exercise" },
+      "description": "Coding challenges and test cases."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Student workspace projects."
+    },
+    "/projects/{projectId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/ProjectFile" },
+      "description": "Files and folders inside a project."
+    },
+    "/projects/{projectId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/ProjectVersion" },
+      "description": "Point-in-time project snapshots."
+    },
+    "/platformSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global platform configuration."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Master Admin authorization documents."
+    }
+  }
+}

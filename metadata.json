@@ -1,0 +1,6 @@
+{
+  "name": "Code Master Academy",
+  "description": "Online coding education and VS Code-inspired development platform with live execution and GitHub synchronization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

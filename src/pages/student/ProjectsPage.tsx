@@ -1,0 +1,364 @@
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import JSZip from 'jszip';
+import { collection, doc, getDocs, serverTimestamp, setDoc } from 'firebase/firestore';
+import {
+  Copy,
+  Download,
+  Edit3,
+  FolderPlus,
+  GitBranch,
+  Plus,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import { AppShell } from '../../components/layout/AppShell';
+import { useAcademy } from '../../contexts/AcademyContext';
+import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { db } from '../../lib/firebase';
+import { PROJECT_TEMPLATES } from '../../data/curriculumSeed';
+import type { Project, ProjectFile } from '../../types/academy';
+
+export function ProjectsPage() {
+  const { firebaseUser, isVerified } = useAuth();
+  const { projects, createProject, renameProject, duplicateProject, deleteProject, pushToast } =
+    useAcademy();
+  const { t } = useLanguage();
+  const navigate = useNavigate();
+
+  const [showNewModal, setShowNewModal] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newDesc, setNewDesc] = useState('');
+  const [templateId, setTemplateId] = useState(PROJECT_TEMPLATES[0].id);
+  const [creating, setCreating] = useState(false);
+
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+
+  if (!firebaseUser || !isVerified) {
+    return (
+      <AppShell title={t('nav.myProjects')}>
+        <div className="p-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] text-center space-y-4">
+          <h2 className="text-lg font-semibold">{t('projects.signInTitle')}</h2>
+          <p className="text-sm text-slate-600 dark:text-[#8B949E] max-w-md mx-auto">
+            {t('projects.signInDesc')}
+          </p>
+          <Link
+            to="/login"
+            className="inline-block px-5 py-2.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all active:scale-95"
+          >
+            {t('common.signIn')}
+          </Link>
+        </div>
+      </AppShell>
+    );
+  }
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreating(true);
+    try {
+      const id = await createProject(newName || 'my-academy-project', templateId, newDesc);
+      setShowNewModal(false);
+      setNewName('');
+      setNewDesc('');
+      navigate(`/workspace/${id}`);
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleExportZip = async (project: Project) => {
+    const snap = await getDocs(collection(db, 'projects', project.id, 'files'));
+    const zip = new JSZip();
+    snap.docs.forEach((d) => {
+      const f = d.data() as ProjectFile;
+      if (f.type === 'file') {
+        zip.file(f.path, f.content || '');
+      }
+    });
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${project.name.replace(/[^a-zA-Z0-9_-]/g, '_')}.zip`;
+    a.click();
+    URL.revokeObjectURL(url);
+    pushToast({ title: 'Project exported as ZIP', variant: 'success' });
+  };
+
+  const handleImportZip = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !firebaseUser) return;
+    try {
+      const zip = await JSZip.loadAsync(file);
+      const entries = Object.values(zip.files).filter((entry) => !entry.dir).slice(0, 40);
+      if (entries.length === 0) {
+        pushToast({ title: 'Empty archive', description: 'No files found in the selected ZIP.', variant: 'error' });
+        return;
+      }
+
+      const projId = `proj-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const langMap: Record<string, string> = {
+        html: 'html',
+        htm: 'html',
+        css: 'css',
+        js: 'javascript',
+        jsx: 'javascript',
+        ts: 'typescript',
+        tsx: 'typescript',
+        py: 'python',
+        php: 'php',
+        java: 'java',
+        c: 'c',
+        cpp: 'cpp',
+        cc: 'cpp',
+        cs: 'csharp',
+        sql: 'sql',
+        json: 'json',
+        md: 'markdown',
+      };
+      const firstExt = entries[0].name.split('.').pop()?.toLowerCase() || '';
+
+      await setDoc(doc(db, 'projects', projId), {
+        id: projId,
+        ownerId: firebaseUser.uid,
+        name: file.name.replace(/\.zip$/i, '') || 'imported-project',
+        description: 'Imported from ZIP archive',
+        template: 'zip-import',
+        language: langMap[firstExt] || 'html',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
+      for (const entry of entries) {
+        const content = await entry.async('string');
+        const fileId = `file-${Math.random().toString(36).slice(2, 9)}`;
+        const cleanPath = entry.name.replace(/^\/+/, '');
+        const name = cleanPath.split('/').pop() || cleanPath;
+        const ext = name.split('.').pop()?.toLowerCase() || '';
+        await setDoc(doc(db, 'projects', projId, 'files', fileId), {
+          id: fileId,
+          projectId: projId,
+          ownerId: firebaseUser.uid,
+          path: cleanPath,
+          name,
+          type: 'file',
+          language: langMap[ext] || 'plaintext',
+          content: content.slice(0, 200000),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      pushToast({ title: 'Project imported', description: `${entries.length} files loaded.`, variant: 'success' });
+      navigate(`/workspace/${projId}`);
+    } catch {
+      pushToast({ title: 'Import failed', description: 'Please upload a valid .zip archive.', variant: 'error' });
+    }
+    e.target.value = '';
+  };
+
+  return (
+    <AppShell
+      title={t('nav.myProjects')}
+      breadcrumbs={[{ label: t('projects.breadcrumb') }]}
+      actions={
+        <div className="flex items-center gap-2">
+          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-[#1C2128] cursor-pointer whitespace-nowrap transition-all active:scale-95">
+            <Upload className="w-3.5 h-3.5" />
+            {t('projects.importZip')}
+            <input type="file" accept=".zip" onChange={handleImportZip} className="hidden" />
+          </label>
+          <button
+            type="button"
+            onClick={() => setShowNewModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            {t('projects.newProject')}
+          </button>
+        </div>
+      }
+    >
+      <div className="space-y-6">
+        {showNewModal && (
+          <form
+            onSubmit={handleCreate}
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold">{t('projects.createTitle')}</h2>
+              <button
+                type="button"
+                onClick={() => setShowNewModal(false)}
+                className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white"
+              >
+                {t('common.cancel')}
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium">{t('projects.nameLabel')}</label>
+                <input
+                  type="text"
+                  required
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="my-fullstack-app"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D1117]"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium">{t('projects.templateLabel')}</label>
+                <select
+                  value={templateId}
+                  onChange={(e) => setTemplateId(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D1117]"
+                >
+                  {PROJECT_TEMPLATES.map((tpl) => (
+                    <option key={tpl.id} value={tpl.id}>
+                      {tpl.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium">{t('projects.descLabel')}</label>
+              <input
+                type="text"
+                value={newDesc}
+                onChange={(e) => setNewDesc(e.target.value)}
+                placeholder={t('projects.notesPlaceholder')}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D1117]"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={creating}
+              className="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60"
+            >
+              {creating ? t('projects.creating') : t('projects.createOpen')}
+            </button>
+          </form>
+        )}
+
+        {projects.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-12 text-center space-y-3">
+            <FolderPlus className="w-8 h-8 text-slate-400 mx-auto" />
+            <h2 className="text-base font-semibold">{t('projects.noneYet')}</h2>
+            <p className="text-sm text-slate-600 dark:text-[#8B949E]">
+              {t('projects.noneDesc')}
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowNewModal(true)}
+              className="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+            >
+              {t('projects.createFirst')}
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {projects.map((proj) => (
+              <div
+                key={proj.id}
+                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-5 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-colors"
+              >
+                <div className="space-y-2">
+                  {renamingId === proj.id ? (
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={renameValue}
+                        onChange={(e) => setRenameValue(e.target.value)}
+                        className="flex-1 px-2.5 py-1 text-sm rounded border border-blue-500 bg-white dark:bg-[#0D1117]"
+                      />
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (renameValue.trim()) {
+                            await renameProject(proj.id, renameValue);
+                          }
+                          setRenamingId(null);
+                        }}
+                        className="px-2.5 py-1 text-xs font-semibold rounded bg-blue-600 text-white"
+                      >
+                        {t('common.save')}
+                      </button>
+                    </div>
+                  ) : (
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-[#F0F6FC] truncate">
+                      {proj.name}
+                    </h3>
+                  )}
+                  <p className="text-xs text-slate-500 dark:text-[#8B949E]">
+                    {proj.language} · {proj.githubRepo || t('projects.notLinked')}
+                  </p>
+                  {proj.description && (
+                    <p className="text-xs text-slate-600 dark:text-[#8B949E] line-clamp-2">
+                      {proj.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                  <div className="flex items-center gap-2">
+                    <Link
+                      to={`/workspace/${proj.id}`}
+                      className="flex-1 text-center px-3 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all active:scale-95"
+                    >
+                      {t('projects.openIde')}
+                    </Link>
+                    <Link
+                      to={`/github?project=${proj.id}`}
+                      className="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-[#1C2128] transition-all active:scale-95"
+                      title={t('nav.githubSync')}
+                    >
+                      <GitBranch className="w-4 h-4" />
+                    </Link>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-[#8B949E]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRenamingId(proj.id);
+                        setRenameValue(proj.name);
+                      }}
+                      className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" /> {t('common.rename')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => duplicateProject(proj)}
+                      className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white"
+                    >
+                      <Copy className="w-3.5 h-3.5" /> {t('common.duplicate')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExportZip(proj)}
+                      className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white"
+                    >
+                      <Download className="w-3.5 h-3.5" /> {t('projects.zipLabel')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteProject(proj.id)}
+                      className="inline-flex items-center gap-1 hover:text-rose-500"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> {t('common.delete')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}
