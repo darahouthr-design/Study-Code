@@ -21,12 +21,15 @@
     font-family: var(--font-mono);
   }
 
-  /* Smooth tactile micro-animations for all buttons across the platform */
+  /* Smooth tactile micro-animations for all buttons & action links across Desktop, Tablet, and Mobile */
   button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]) {
+  [role="button"]:not([aria-disabled="true"]),
+  a[class*="rounded-lg"],
+  a[class*="rounded-md"] {
     cursor: pointer;
+    touch-action: manipulation;
     transition:
-      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
       background-color 180ms ease,
       border-color 180ms ease,
       color 180ms ease,
@@ -34,13 +37,19 @@
       opacity 160ms ease;
   }
 
-  button:not(:disabled):hover,
-  [role="button"]:not([aria-disabled="true"]):hover {
-    transform: translateY(-1px);
+  @media (hover: hover) and (pointer: fine) {
+    button:not(:disabled):hover,
+    [role="button"]:not([aria-disabled="true"]):hover,
+    a[class*="rounded-lg"]:hover,
+    a[class*="rounded-md"]:hover {
+      transform: translateY(-1.5px);
+    }
   }
 
   button:not(:disabled):active,
-  [role="button"]:not([aria-disabled="true"]):active {
+  [role="button"]:not([aria-disabled="true"]):active,
+  a[class*="rounded-lg"]:active,
+  a[class*="rounded-md"]:active {
     transform: scale(0.96);
   }
 }

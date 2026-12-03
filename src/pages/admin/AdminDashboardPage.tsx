@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { collection, getDocs } from 'firebase/firestore';
 import { BarChart3, BookOpen, Code2, Settings, Terminal, Users } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
 import { AdminGuard } from '../../components/auth/AdminGuard';
+import { Icon3D, type Icon3DVariant } from '../../components/ui/Icon3D';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { db } from '../../lib/firebase';
@@ -19,13 +21,20 @@ export function AdminDashboardPage() {
       .catch(() => {});
   }, []);
 
-  const cards = [
-    { label: t('admin.cardCourses'), value: courses.length, to: '/admin/courses', icon: BookOpen, desc: t('admin.cardCoursesDesc') },
-    { label: t('admin.cardLessons'), value: courses.reduce((a, c) => a + (c.lessonCount || 1), 0), to: '/admin/lessons', icon: Code2, desc: t('admin.cardLessonsDesc') },
-    { label: t('admin.cardExercises'), value: exercises.length, to: '/admin/exercises', icon: Terminal, desc: t('admin.cardExercisesDesc') },
-    { label: t('admin.cardStudents'), value: studentCount, to: '/admin/students', icon: Users, desc: t('admin.cardStudentsDesc') },
-    { label: t('admin.cardAnalytics'), value: 'Live', to: '/admin/analytics', icon: BarChart3, desc: t('admin.cardAnalyticsDesc') },
-    { label: t('admin.cardSettings'), value: 'Global', to: '/admin/settings', icon: Settings, desc: t('admin.cardSettingsDesc') },
+  const cards: Array<{
+    label: string;
+    value: string | number;
+    to: string;
+    icon: typeof BookOpen;
+    variant: Icon3DVariant;
+    desc: string;
+  }> = [
+    { label: t('admin.cardCourses'), value: courses.length, to: '/admin/courses', icon: BookOpen, variant: 'blue', desc: t('admin.cardCoursesDesc') },
+    { label: t('admin.cardLessons'), value: courses.reduce((a, c) => a + (c.lessonCount || 1), 0), to: '/admin/lessons', icon: Code2, variant: 'violet', desc: t('admin.cardLessonsDesc') },
+    { label: t('admin.cardExercises'), value: exercises.length, to: '/admin/exercises', icon: Terminal, variant: 'emerald', desc: t('admin.cardExercisesDesc') },
+    { label: t('admin.cardStudents'), value: studentCount, to: '/admin/students', icon: Users, variant: 'cyan', desc: t('admin.cardStudentsDesc') },
+    { label: t('admin.cardAnalytics'), value: 'Live', to: '/admin/analytics', icon: BarChart3, variant: 'amber', desc: t('admin.cardAnalyticsDesc') },
+    { label: t('admin.cardSettings'), value: 'Global', to: '/admin/settings', icon: Settings, variant: 'indigo', desc: t('admin.cardSettingsDesc') },
   ];
 
   return (
@@ -34,13 +43,15 @@ export function AdminDashboardPage() {
         title={t('admin.title')}
         breadcrumbs={[{ label: t('nav.admin') }]}
         actions={
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.94 }}
             onClick={seedInitialCurriculum}
             className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-[#1C2128]"
           >
             {t('admin.syncSeed')}
-          </button>
+          </motion.button>
         }
       >
         <div className="space-y-6">
@@ -52,23 +63,28 @@ export function AdminDashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {cards.map((c) => {
-              const Icon = c.icon;
-              return (
+            {cards.map((c, idx) => (
+              <motion.div
+                key={c.to}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.99 }}
+                transition={{ duration: 0.18, delay: idx * 0.04 }}
+              >
                 <Link
-                  key={c.to}
                   to={c.to}
-                  className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] hover:border-blue-500/60 transition-all active:scale-[0.99] space-y-3"
+                  className="block p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] hover:border-blue-500/60 transition-colors space-y-3 h-full"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-3">
                     <span className="text-sm font-semibold">{c.label}</span>
-                    <Icon className="w-4 h-4 text-blue-500" />
+                    <Icon3D icon={c.icon} variant={c.variant} size="sm" />
                   </div>
                   <p className="text-2xl font-bold tabular-nums">{c.value}</p>
                   <p className="text-xs text-slate-500 dark:text-[#8B949E]">{c.desc}</p>
                 </Link>
-              );
-            })}
+              </motion.div>
+            ))}
           </div>
         </div>
       </AppShell>

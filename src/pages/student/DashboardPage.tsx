@@ -20,6 +20,7 @@ import {
   YAxis,
 } from 'recharts';
 import { AppShell } from '../../components/layout/AppShell';
+import { Icon3D, type Icon3DVariant } from '../../components/ui/Icon3D';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -112,52 +113,60 @@ export function DashboardPage() {
         </section>
 
         {/* Key Statistics Row */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             {
               label: t('dash.overallProgress'),
               value: `${completionPercent}%`,
               sub: t('dash.ofLessons', { done: completedCount, total: totalPublishedLessons }),
               icon: TrendingUp,
+              variant: 'blue' as Icon3DVariant,
             },
             {
               label: t('dash.completedLessons'),
               value: String(completedCount),
               sub: t('dash.xpEarned', { xp: profile?.totalPoints || 0 }),
               icon: BookOpen,
+              variant: 'emerald' as Icon3DVariant,
             },
             {
               label: t('dash.codingProjects'),
               value: String(projects.length),
               sub: t('dash.savedCloud'),
               icon: FolderGit2,
+              variant: 'indigo' as Icon3DVariant,
             },
             {
               label: t('dash.learningStreak'),
               value: t('dash.daysUnit', { days: profile?.streakDays || (firebaseUser ? 1 : 0) }),
               sub: t('dash.badgesUnlocked', { count: achievements.length }),
               icon: Flame,
+              variant: 'amber' as Icon3DVariant,
             },
-          ].map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <motion.div
-                key={stat.label}
-                whileHover={{ y: -2 }}
-                transition={{ duration: 0.15 }}
-                className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] space-y-2"
-              >
-                <div className="flex items-center justify-between text-slate-500 dark:text-[#8B949E]">
-                  <span className="text-xs font-medium">{stat.label}</span>
-                  <Icon className="w-4 h-4" />
-                </div>
+          ].map((stat, idx) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.99 }}
+              transition={{ duration: 0.18, delay: idx * 0.04 }}
+              className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] hover:border-blue-500/40 transition-colors space-y-3"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-medium text-slate-500 dark:text-[#8B949E]">
+                  {stat.label}
+                </span>
+                <Icon3D icon={stat.icon} variant={stat.variant} size="sm" />
+              </div>
+              <div>
                 <p className="text-2xl font-bold tabular-nums text-slate-900 dark:text-[#F0F6FC]">
                   {stat.value}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-[#8B949E]">{stat.sub}</p>
-              </motion.div>
-            );
-          })}
+                <p className="text-xs text-slate-500 dark:text-[#8B949E] mt-1">{stat.sub}</p>
+              </div>
+            </motion.div>
+          ))}
         </section>
 
         {/* Progress Bar & Statistics Chart + Recent Projects */}

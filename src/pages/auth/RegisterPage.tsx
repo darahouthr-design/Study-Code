@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Lock, Mail, User, ArrowRight } from 'lucide-react';
+import { motion } from 'motion/react';
+import { ArrowRight, Check, Copy, ExternalLink, Lock, Mail, ShieldAlert, User } from 'lucide-react';
 import { PublicHeader } from '../../components/layout/PublicHeader';
 import { BrandLogo } from '../../components/ui/BrandLogo';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import firebaseConfig from '../../../firebase-applet-config.json';
 
 export function RegisterPage() {
   const { signInWithGoogle, registerWithEmail, refreshUserVerification, resendVerificationEmail, enterStudentSession } = useAuth();
@@ -17,17 +19,44 @@ export function RegisterPage() {
   const [password, setPassword] = useState('');
   const [verificationSent, setVerificationSent] = useState(false);
   const [error, setError] = useState('');
+  const [unauthorizedDomain, setUnauthorizedDomain] = useState(false);
+  const [copiedDomain, setCopiedDomain] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+  const firebaseAuthSettingsUrl = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`;
+
+  const isUnauthorizedDomainError = (err: unknown) => {
+    const code = (err as { code?: string } | null)?.code || '';
+    const msg = err instanceof Error ? err.message : '';
+    return code === 'auth/unauthorized-domain' || msg.includes('auth/unauthorized-domain');
+  };
+
+  const handleCopyDomain = async () => {
+    if (!currentHost) return;
+    try {
+      await navigator.clipboard.writeText(currentHost);
+      setCopiedDomain(true);
+      window.setTimeout(() => setCopiedDomain(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
 
   const handleGoogleSignIn = async () => {
     setError('');
+    setUnauthorizedDomain(false);
     setSubmitting(true);
     try {
       await signInWithGoogle();
       await enterStudentSession();
       navigate('/dashboard');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google sign-up failed.');
+      if (isUnauthorizedDomainError(err)) {
+        setUnauthorizedDomain(true);
+      } else {
+        setError(err instanceof Error ? err.message : 'Google sign-up failed.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -70,6 +99,56 @@ export function RegisterPage() {
             </p>
           </div>
 
+          {unauthorizedDomain && (
+            <div className="p-3.5 rounded-xl border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/30 space-y-2.5 text-xs">
+              <div className="flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="space-y-1 min-w-0">
+                  <p className="font-semibold text-amber-900 dark:text-amber-200">
+                    {t('auth.unauthorizedDomainTitle')}
+                  </p>
+                  <p className="text-amber-800 dark:text-amber-300/90">
+                    {t('auth.unauthorizedDomainDesc')}
+                  </p>
+                </div>
+              </div>
+
+              {currentHost && (
+                <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-[#0D1117] border border-amber-200 dark:border-amber-800/60">
+                  <code className="font-mono text-[11px] text-slate-900 dark:text-[#F0F6FC] truncate">
+                    {currentHost}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={handleCopyDomain}
+                    className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold rounded-md bg-amber-600 text-white hover:bg-amber-700 shrink-0"
+                  >
+                    {copiedDomain ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    {copiedDomain ? t('common.copied') : t('auth.copyDomain')}
+                  </button>
+                </div>
+              )}
+
+              <p className="text-[11px] text-amber-800 dark:text-amber-300/90 leading-relaxed">
+                {t('auth.unauthorizedDomainStep')}
+              </p>
+
+              <a
+                href={firebaseAuthSettingsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-900 dark:bg-amber-500/20 text-white dark:text-amber-200 text-[11px] font-semibold hover:opacity-90"
+              >
+                {t('auth.openFirebaseConsole')}
+                <ExternalLink className="w-3 h-3" />
+              </a>
+
+              <p className="text-[11px] font-medium text-amber-900 dark:text-amber-200 pt-1 border-t border-amber-200 dark:border-amber-800/50">
+                {t('auth.emailFallbackHint')}
+              </p>
+            </div>
+          )}
+
           {error && (
             <div className="p-3 rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-xs text-rose-700 dark:text-rose-300">
               {error}
@@ -108,14 +187,16 @@ export function RegisterPage() {
             </div>
           ) : (
             <>
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.97 }}
                 onClick={handleGoogleSignIn}
                 disabled={submitting}
-                className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#1C2128] text-sm font-semibold text-slate-900 dark:text-[#F0F6FC] hover:bg-slate-50 dark:hover:bg-slate-800"
+                className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#1C2128] text-sm font-semibold text-slate-900 dark:text-[#F0F6FC] hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60"
               >
                 {t('auth.continueGoogle')}
-              </button>
+              </motion.button>
 
               <div className="relative flex items-center py-1">
                 <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
@@ -191,12 +272,19 @@ export function RegisterPage() {
             </>
           )}
 
-          <p className="text-center text-xs text-slate-600 dark:text-[#8B949E]">
-            {t('auth.alreadyHaveAccount')}{' '}
-            <Link to="/login" className="text-blue-600 dark:text-blue-400 font-semibold hover:underline">
-              {t('common.signIn')}
-            </Link>
-          </p>
+          <div className="space-y-2 text-center text-xs text-slate-600 dark:text-[#8B949E]">
+            <p>
+              {t('auth.alreadyHaveAccount')}{' '}
+              <Link to="/login" className="text-blue-600 dark:text-blue-400 font-semibold hover:underline">
+                {t('common.signIn')}
+              </Link>
+            </p>
+            <p>
+              <Link to="/privacy" className="hover:text-slate-900 dark:hover:text-[#F0F6FC] hover:underline">
+                {t('nav.privacyPolicy')}
+              </Link>
+            </p>
+          </div>
         </div>
       </main>
     </div>

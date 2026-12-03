@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, Code2, GitBranch, Layers, Play, ShieldCheck } from 'lucide-react';
 import { PublicHeader } from '../components/layout/PublicHeader';
 import { BrandLogo } from '../components/ui/BrandLogo';
+import { Icon3D, type Icon3DVariant } from '../components/ui/Icon3D';
 import { useAcademy } from '../contexts/AcademyContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -111,45 +112,53 @@ export function LandingPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
               {[
                 {
                   num: '01.',
                   icon: Layers,
+                  variant: 'blue' as Icon3DVariant,
                   title: t('landing.cap1Title'),
                   copy: t('landing.cap1Copy'),
                 },
                 {
                   num: '02.',
                   icon: Code2,
+                  variant: 'violet' as Icon3DVariant,
                   title: t('landing.cap2Title'),
                   copy: t('landing.cap2Copy'),
                 },
                 {
                   num: '03.',
                   icon: ShieldCheck,
+                  variant: 'emerald' as Icon3DVariant,
                   title: t('landing.cap3Title'),
                   copy: t('landing.cap3Copy'),
                 },
                 {
                   num: '04.',
                   icon: GitBranch,
+                  variant: 'amber' as Icon3DVariant,
                   title: t('landing.cap4Title'),
                   copy: t('landing.cap4Copy'),
                 },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.num}
-                    className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F8FAFC] dark:bg-[#1C2128] space-y-3"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono font-semibold text-blue-600 dark:text-blue-400">
-                        {item.num}
-                      </span>
-                      <Icon className="w-4 h-4 text-slate-500 dark:text-[#8B949E]" />
-                    </div>
+              ].map((item, idx) => (
+                <motion.div
+                  key={item.num}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  whileHover={{ y: -3 }}
+                  transition={{ duration: 0.2, delay: idx * 0.05 }}
+                  className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F8FAFC] dark:bg-[#1C2128] space-y-4 hover:border-blue-500/40 transition-colors"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <Icon3D icon={item.icon} variant={item.variant} size="md" />
+                    <span className="text-xs font-mono font-semibold text-blue-600 dark:text-blue-400">
+                      {item.num}
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
                     <h3 className="text-base font-semibold text-slate-900 dark:text-[#F0F6FC]">
                       {item.title}
                     </h3>
@@ -157,8 +166,8 @@ export function LandingPage() {
                       {item.copy}
                     </p>
                   </div>
-                );
-              })}
+                </motion.div>
+              ))}
             </div>
           </div>
         </section>
@@ -237,7 +246,7 @@ export function LandingPage() {
               © {new Date().getFullYear()} {platformSettings.appName}. {t('landing.footerRights')}
             </p>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-4 sm:gap-6">
             <Link to="/courses" className="hover:text-slate-900 dark:hover:text-[#F0F6FC]">
               {t('nav.courses')}
             </Link>
@@ -246,6 +255,9 @@ export function LandingPage() {
             </Link>
             <Link to="/workspace" className="hover:text-slate-900 dark:hover:text-[#F0F6FC]">
               {t('nav.workspace')}
+            </Link>
+            <Link to="/privacy" className="hover:text-slate-900 dark:hover:text-[#F0F6FC]">
+              {t('nav.privacyPolicy')}
             </Link>
             <button
               type="button"

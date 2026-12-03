@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, CheckCircle2, GraduationCap, KeyRound, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Copy, ExternalLink, GraduationCap, KeyRound, Lock, Mail, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { PublicHeader } from '../../components/layout/PublicHeader';
 import { BrandLogo } from '../../components/ui/BrandLogo';
+import { Icon3D } from '../../components/ui/Icon3D';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import firebaseConfig from '../../../firebase-applet-config.json';
 
 type LoginMode = 'student' | 'admin';
 
@@ -36,8 +38,13 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [unauthorizedDomain, setUnauthorizedDomain] = useState(false);
+  const [copiedDomain, setCopiedDomain] = useState(false);
   const [info, setInfo] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+  const firebaseAuthSettingsUrl = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`;
 
   useEffect(() => {
     const paramMode = searchParams.get('mode');
@@ -51,6 +58,7 @@ export function LoginPage() {
   const switchMode = (nextMode: LoginMode) => {
     setMode(nextMode);
     setError('');
+    setUnauthorizedDomain(false);
     setInfo('');
     setSearchParams(nextMode === 'admin' ? { mode: 'admin' } : {});
   };
@@ -91,15 +99,37 @@ export function LoginPage() {
     }
   };
 
+  const isUnauthorizedDomainError = (err: unknown) => {
+    const code = (err as { code?: string } | null)?.code || '';
+    const msg = err instanceof Error ? err.message : '';
+    return code === 'auth/unauthorized-domain' || msg.includes('auth/unauthorized-domain');
+  };
+
+  const handleCopyDomain = async () => {
+    if (!currentHost) return;
+    try {
+      await navigator.clipboard.writeText(currentHost);
+      setCopiedDomain(true);
+      window.setTimeout(() => setCopiedDomain(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     setError('');
+    setUnauthorizedDomain(false);
     setInfo('');
     setSubmitting(true);
     try {
       const user = await signInWithGoogle();
       await finalizeSignIn(Boolean(user.emailVerified));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google sign-in failed.');
+      if (isUnauthorizedDomainError(err)) {
+        setUnauthorizedDomain(true);
+      } else {
+        setError(err instanceof Error ? err.message : 'Google sign-in failed.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -108,6 +138,7 @@ export function LoginPage() {
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setUnauthorizedDomain(false);
     setInfo('');
     setSubmitting(true);
     try {
@@ -178,10 +209,8 @@ export function LoginPage() {
                 transition={{ duration: 0.2 }}
                 className="w-full rounded-xl border border-violet-300/60 dark:border-violet-800/70 bg-white dark:bg-[#161B22] p-6 sm:p-8 space-y-6"
               >
-                <div className="space-y-2">
-                  <div className="w-10 h-10 rounded-lg bg-violet-600/15 text-violet-600 dark:text-violet-400 flex items-center justify-center">
-                    <KeyRound className="w-5 h-5" />
-                  </div>
+                <div className="space-y-2.5">
+                  <Icon3D icon={KeyRound} variant="violet" size="md" />
                   <h1 className="text-2xl font-bold text-slate-900 dark:text-[#F0F6FC]">
                     {t('auth.adminKeyTitle')}
                   </h1>
@@ -308,6 +337,58 @@ export function LoginPage() {
                   </div>
                 )}
 
+                {unauthorizedDomain && (
+                  <div className="p-3.5 rounded-xl border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/30 space-y-2.5 text-xs">
+                    <div className="flex items-start gap-2">
+                      <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                      <div className="space-y-1 min-w-0">
+                        <p className="font-semibold text-amber-900 dark:text-amber-200">
+                          {t('auth.unauthorizedDomainTitle')}
+                        </p>
+                        <p className="text-amber-800 dark:text-amber-300/90">
+                          {t('auth.unauthorizedDomainDesc')}
+                        </p>
+                      </div>
+                    </div>
+
+                    {currentHost && (
+                      <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-[#0D1117] border border-amber-200 dark:border-amber-800/60">
+                        <code className="font-mono text-[11px] text-slate-900 dark:text-[#F0F6FC] truncate">
+                          {currentHost}
+                        </code>
+                        <button
+                          type="button"
+                          onClick={handleCopyDomain}
+                          className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold rounded-md bg-amber-600 text-white hover:bg-amber-700 shrink-0"
+                        >
+                          {copiedDomain ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                          {copiedDomain ? t('common.copied') : t('auth.copyDomain')}
+                        </button>
+                      </div>
+                    )}
+
+                    <p className="text-[11px] text-amber-800 dark:text-amber-300/90 leading-relaxed">
+                      {t('auth.unauthorizedDomainStep')}
+                    </p>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                      <a
+                        href={firebaseAuthSettingsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-900 dark:bg-amber-500/20 text-white dark:text-amber-200 text-[11px] font-semibold hover:opacity-90"
+                      >
+                        {t('auth.openFirebaseConsole')}
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+
+                    <p className="text-[11px] font-medium text-amber-900 dark:text-amber-200 pt-1 border-t border-amber-200 dark:border-amber-800/50">
+                      {t('auth.emailFallbackHint')}
+                    </p>
+                  </div>
+                )}
+
                 {error && (
                   <div className="p-3 rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-xs text-rose-700 dark:text-rose-300">
                     {error}
@@ -319,8 +400,10 @@ export function LoginPage() {
                   </div>
                 )}
 
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ scale: 1.01 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={handleGoogleSignIn}
                   disabled={submitting}
                   className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#1C2128] text-sm font-semibold text-slate-900 dark:text-[#F0F6FC] hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60"
@@ -332,7 +415,7 @@ export function LoginPage() {
                     <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
                   </svg>
                   {t('auth.continueGoogle')}
-                </button>
+                </motion.button>
 
                 <div className="relative flex items-center py-1">
                   <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
@@ -396,14 +479,21 @@ export function LoginPage() {
                   </button>
                 </form>
 
-                {mode === 'student' && (
-                  <p className="text-center text-xs text-slate-600 dark:text-[#8B949E]">
-                    {t('auth.newStudent')}{' '}
-                    <Link to="/register" className="text-blue-600 dark:text-blue-400 font-semibold hover:underline">
-                      {t('auth.createAccountLink')}
+                <div className="space-y-2 text-center text-xs text-slate-600 dark:text-[#8B949E]">
+                  {mode === 'student' && (
+                    <p>
+                      {t('auth.newStudent')}{' '}
+                      <Link to="/register" className="text-blue-600 dark:text-blue-400 font-semibold hover:underline">
+                        {t('auth.createAccountLink')}
+                      </Link>
+                    </p>
+                  )}
+                  <p>
+                    <Link to="/privacy" className="hover:text-slate-900 dark:hover:text-[#F0F6FC] hover:underline">
+                      {t('nav.privacyPolicy')}
                     </Link>
                   </p>
-                )}
+                </div>
               </motion.div>
             ) : null}
           </AnimatePresence>

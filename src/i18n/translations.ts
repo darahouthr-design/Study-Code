@@ -60,6 +60,13 @@ export const TRANSLATIONS: Record<AppLanguage, Record<string, string>> = {
     'nav.home': 'Home',
     'nav.editor': 'Editor',
     'nav.github': 'GitHub',
+    'nav.privacyPolicy': 'Privacy Policy',
+
+    // Privacy Policy
+    'privacy.eyebrow': 'Trust, Safety & Data Governance',
+    'privacy.title': 'Privacy Policy',
+    'privacy.subtitle': 'Learn how Code Master Academy collects, uses, secures, and protects your learning records, coding projects, and GitHub integration data.',
+    'privacy.effectiveDate': 'Last Updated: Dec 2026',
 
     // Cart Drawer
     'cart.title': 'Saved Courses',
@@ -149,6 +156,12 @@ export const TRANSLATIONS: Record<AppLanguage, Record<string, string>> = {
     'auth.resetSentTitle': 'Reset link sent',
     'auth.resetSentDesc': 'Check your inbox at {email} to choose a new password.',
     'auth.backToSignIn': 'Back to Sign In',
+    'auth.unauthorizedDomainTitle': 'Google Sign-In domain not yet authorized',
+    'auth.unauthorizedDomainDesc': 'Firebase Authentication blocked Google Sign-In because this deployment domain is not listed under Authorized domains yet:',
+    'auth.unauthorizedDomainStep': 'Add this domain in Firebase Console → Authentication → Settings → Authorized domains → Add domain.',
+    'auth.openFirebaseConsole': 'Open Firebase Auth Settings',
+    'auth.copyDomain': 'Copy Domain',
+    'auth.emailFallbackHint': 'You can also sign in right now using your Email Address and Password below.',
 
     // Dashboard
     'dash.title': 'Student Dashboard',
@@ -529,6 +542,13 @@ export const TRANSLATIONS: Record<AppLanguage, Record<string, string>> = {
     'nav.home': 'ទំព័រដើម',
     'nav.editor': 'កូដ',
     'nav.github': 'GitHub',
+    'nav.privacyPolicy': 'គោលការណ៍ឯកជនភាព (Privacy Policy)',
+
+    // Privacy Policy
+    'privacy.eyebrow': 'សុវត្ថិភាព និងអភិបាលកិច្ចទិន្នន័យ',
+    'privacy.title': 'គោលការណ៍ឯកជនភាព (Privacy Policy)',
+    'privacy.subtitle': 'ស្វែងយល់ពីរបៀបដែល Code Master Academy ប្រមូល ប្រើប្រាស់ ការពារ និងរក្សាទុកទិន្នន័យសិក្សា កូដគម្រោង និងការភ្ជាប់ GitHub របស់អ្នកដោយសុវត្ថិភាព។',
+    'privacy.effectiveDate': 'ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖ ធ្នូ ២០២៦',
 
     // Cart Drawer
     'cart.title': 'វគ្គសិក្សាដែលបានរក្សាទុក',
@@ -618,6 +638,12 @@ export const TRANSLATIONS: Record<AppLanguage, Record<string, string>> = {
     'auth.resetSentTitle': 'បានផ្ញើតំណភ្ជាប់រួចរាល់',
     'auth.resetSentDesc': 'សូមពិនិត្យប្រអប់សារ {email} ដើម្បីកំណត់ពាក្យសម្ងាត់ថ្មី។',
     'auth.backToSignIn': 'ត្រឡប់ទៅទំព័រចូលប្រើ',
+    'auth.unauthorizedDomainTitle': 'Domain នេះមិនទាន់ត្រូវបានអនុញ្ញាតសម្រាប់ Google Sign-In',
+    'auth.unauthorizedDomainDesc': 'Firebase Authentication បានរាំងខ្ទប់ការចូលតាម Google ដោយសារ Domain ខាងក្រោមមិនទាន់បានបន្ថែមក្នុង Authorized domains៖',
+    'auth.unauthorizedDomainStep': 'សូមចូល Firebase Console → Authentication → Settings → Authorized domains → Add domain ហើយបន្ថែម Domain នេះ។',
+    'auth.openFirebaseConsole': 'បើក Firebase Auth Settings',
+    'auth.copyDomain': 'ចម្លង Domain',
+    'auth.emailFallbackHint': 'អ្នកក៏អាចចូលប្រើប្រាស់ដោយប្រើអ៊ីមែល និងពាក្យសម្ងាត់ខាងក្រោមបានភ្លាមៗផងដែរ។',
 
     // Dashboard
     'dash.title': 'ផ្ទាំងគ្រប់គ្រងការសិក្សា',

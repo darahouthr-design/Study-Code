@@ -147,15 +147,30 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
       </nav>
 
       <div className="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2 shrink-0">
+        <Link
+          to="/privacy"
+          onClick={onNavigate}
+          className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-[0.98] ${
+            pathname === '/privacy'
+              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+              : 'text-slate-500 dark:text-[#8B949E] hover:text-slate-900 dark:hover:text-[#F0F6FC] hover:bg-slate-100 dark:hover:bg-[#1C2128]'
+          }`}
+        >
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">{t('nav.privacyPolicy')}</span>
+        </Link>
+
         <div className="flex items-center justify-between gap-2 px-1">
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.94 }}
             onClick={toggleTheme}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-[#8B949E] hover:bg-slate-100 dark:hover:bg-[#1C2128] whitespace-nowrap"
           >
             {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             <span>{theme === 'dark' ? t('common.lightMode') : t('common.darkMode')}</span>
-          </button>
+          </motion.button>
           <motion.button
             type="button"
             whileHover={{ scale: 1.05 }}

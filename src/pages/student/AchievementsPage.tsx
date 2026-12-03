@@ -1,5 +1,7 @@
+import { motion } from 'motion/react';
 import { Award, CheckCircle2, Lock } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
+import { Icon3D, type Icon3DVariant } from '../../components/ui/Icon3D';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -8,9 +10,15 @@ export function AchievementsPage() {
   const { t, lang } = useLanguage();
   const unlockedKeys = new Set(achievements.map((a) => a.badgeKey));
 
-  const badges = [
+  const badges: Array<{
+    key: string;
+    variant: Icon3DVariant;
+    title: string;
+    description: string;
+  }> = [
     {
       key: 'first-lesson',
+      variant: 'blue',
       title: lang === 'kh' ? 'ជំហានដំបូង (First Commit)' : 'First Commit',
       description:
         lang === 'kh'
@@ -19,6 +27,7 @@ export function AchievementsPage() {
     },
     {
       key: 'five-lessons',
+      variant: 'emerald',
       title: lang === 'kh' ? 'អ្នកសាងសង់សន្ទុះ (Momentum Builder)' : 'Momentum Builder',
       description:
         lang === 'kh'
@@ -27,6 +36,7 @@ export function AchievementsPage() {
     },
     {
       key: 'first-project',
+      variant: 'violet',
       title: lang === 'kh' ? 'ស្ថាបត្យករ Workspace' : 'Workspace Architect',
       description:
         lang === 'kh'
@@ -35,6 +45,7 @@ export function AchievementsPage() {
     },
     {
       key: 'github-sync',
+      variant: 'amber',
       title: lang === 'kh' ? 'Open Source Sync' : 'Open Source Sync',
       description:
         lang === 'kh'
@@ -46,7 +57,7 @@ export function AchievementsPage() {
   return (
     <AppShell title={t('nav.achievements')} breadcrumbs={[{ label: t('nav.achievements') }]}>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-slate-600 dark:text-[#8B949E]">
             {t('ach.subtitle')}
           </p>
@@ -56,29 +67,31 @@ export function AchievementsPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {badges.map((badge) => {
+          {badges.map((badge, idx) => {
             const unlocked = unlockedKeys.has(badge.key);
             return (
-              <div
+              <motion.div
                 key={badge.key}
-                className={`p-5 rounded-xl border flex items-start gap-4 ${
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                whileHover={{ y: -2 }}
+                transition={{ duration: 0.18, delay: idx * 0.05 }}
+                className={`p-5 rounded-xl border flex items-start gap-4 transition-colors ${
                   unlocked
                     ? 'border-blue-500/40 bg-white dark:bg-[#161B22]'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161B22]/60 opacity-75'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#161B22]/60 opacity-80'
                 }`}
               >
-                <div
-                  className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                    unlocked ? 'bg-blue-600/15 text-blue-500' : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
-                  }`}
-                >
-                  {unlocked ? <Award className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
-                </div>
-                <div className="space-y-1 flex-1">
+                <Icon3D
+                  icon={unlocked ? Award : Lock}
+                  variant={unlocked ? badge.variant : 'slate'}
+                  size="md"
+                />
+                <div className="space-y-1 flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold">{badge.title}</h3>
+                    <h3 className="text-sm font-semibold truncate">{badge.title}</h3>
                     {unlocked && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         {t('ach.unlocked')}
                       </span>
@@ -86,7 +99,7 @@ export function AchievementsPage() {
                   </div>
                   <p className="text-xs text-slate-600 dark:text-[#8B949E]">{badge.description}</p>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

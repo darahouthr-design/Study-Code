@@ -118,6 +118,13 @@ export function PublicHeader() {
           >
             {t('nav.dashboard')}
           </Link>
+          <Link
+            to="/privacy"
+            onClick={() => setMobileOpen(false)}
+            className="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-[#161B22]"
+          >
+            {t('nav.privacyPolicy')}
+          </Link>
           {isAdmin && (
             <Link
               to="/admin"
