@@ -154,6 +154,10 @@ export function AdminLessonsPage() {
               (l.id === 'lesson-css3-1' ||
                 l.id === 'lesson-css3-2' ||
                 l.id === 'lesson-course-git-github-1' ||
+                l.id === 'lesson-html5-1' ||
+                l.id === 'lesson-html5-2' ||
+                l.id === 'lesson-js-1' ||
+                l.id === 'lesson-js-2' ||
                 l.id === 'lesson-html5-0-complete-guide') &&
               (l.blocks?.length || 0) <= 8 &&
               seeded.blocks.length > 8;

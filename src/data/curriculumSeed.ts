@@ -1,7 +1,11 @@
 import type { Course, Exercise, Lesson } from '../types/academy';
 import { HTML_FOUNDATIONS_LESSON } from './htmlFoundationsLesson';
+import { SEMANTIC_LANDMARKS_LESSON } from './semanticLandmarksLesson';
+import { ACCESSIBLE_FORMS_LESSON } from './accessibleFormsLesson';
 import { CSS_GRID_LESSON } from './cssGridLesson';
 import { CSS_CUSTOM_PROPERTIES_LESSON } from './cssCustomPropertiesLesson';
+import { CLOSURES_LEXICAL_SCOPE_LESSON } from './closuresLexicalScopeLesson';
+import { ASYNC_AWAIT_CONCURRENCY_LESSON } from './asyncAwaitConcurrencyLesson';
 import { GIT_GITHUB_LESSON } from './gitGithubLesson';
 
 export const PROGRAMMING_CATEGORIES = [
@@ -686,118 +690,16 @@ export const SEED_COURSES: Course[] = [
 export const SEED_LESSONS: Record<string, Lesson[]> = {
   'course-html5-foundations': [
     HTML_FOUNDATIONS_LESSON,
-    makeLesson(
-      'lesson-html5-1',
-      'course-html5-foundations',
-      1,
-      'Semantic Landmarks & Document Tree',
-      'Use header, main, nav, article, and footer elements to build meaningful, screen-reader-friendly HTML5 pages.',
-      'html',
-      `<!DOCTYPE html>
-<html lang="en">
-<body>
-  <header><h1>Academy Docs</h1></header>
-  <main>
-    <article>
-      <h2>Why Semantics Matter</h2>
-      <p>Screen readers navigate landmarks directly.</p>
-    </article>
-  </main>
-</body>
-</html>`,
-      'Academy Docs\nWhy Semantics Matter\nScreen readers navigate landmarks directly.',
-      {
-        question: 'Which HTML5 element identifies the dominant primary content of a document?',
-        options: ['<section>', '<main>', '<div class="content">', '<aside>'],
-        correctIndex: 1,
-        explanation: 'The <main> element uniquely identifies the dominant content of the <body> for assistive technologies.',
-      }
-    ),
-    makeLesson(
-      'lesson-html5-2',
-      'course-html5-foundations',
-      2,
-      'Accessible Forms & Native Validation',
-      'Connect labels to inputs, enforce native HTML5 constraints, and group fields semantically.',
-      'html',
-      `<form>
-  <label for="email">Developer Email</label>
-  <input id="email" type="email" required placeholder="dev@academy.io" />
-  <button type="submit">Register</button>
-</form>`,
-      'Developer Email input with built-in email format validation.',
-      {
-        question: 'Which attribute binds a <label> explicitly to an <input> element?',
-        options: ['name', 'for matching input id', 'aria-role', 'placeholder'],
-        correctIndex: 1,
-        explanation: 'Matching the label "for" attribute to the input "id" ensures clicking the label focuses the input and announces it to screen readers.',
-      }
-    ),
+    SEMANTIC_LANDMARKS_LESSON,
+    ACCESSIBLE_FORMS_LESSON,
   ],
   'course-css3-layouts': [
     CSS_GRID_LESSON,
     CSS_CUSTOM_PROPERTIES_LESSON,
   ],
   'course-javascript-core': [
-    makeLesson(
-      'lesson-js-1',
-      'course-javascript-core',
-      1,
-      'Closures, Lexical Scope & Pure Functions',
-      'Understand how functions retain access to outer lexical environments and compose clean utilities.',
-      'javascript',
-      `function createCounter(initial = 0) {
-  let count = initial;
-  return {
-    increment() {
-      count += 1;
-      return count;
-    },
-    value() {
-      return count;
-    },
-  };
-}
-
-const counter = createCounter(10);
-console.log(counter.increment());
-console.log(counter.increment());`,
-      '11\n12',
-      {
-        question: 'What enables an inner function to keep accessing variables from an outer function after it returns?',
-        options: ['Hoisting', 'Lexical closure', 'Event bubbling', 'Strict mode'],
-        correctIndex: 1,
-        explanation: 'A closure bundles a function together with references to its surrounding lexical environment.',
-      }
-    ),
-    makeLesson(
-      'lesson-js-2',
-      'course-javascript-core',
-      2,
-      'Async/Await & Concurrency Control',
-      'Coordinate concurrent asynchronous tasks safely using Promise.all and structured try/catch.',
-      'javascript',
-      `async function fetchStep(name, ms) {
-  return new Promise((resolve) => setTimeout(() => resolve(\`\${name} ready\`), ms));
-}
-
-async function main() {
-  const results = await Promise.all([
-    fetchStep('Auth', 20),
-    fetchStep('Curriculum', 10),
-  ]);
-  console.log(results.join(' | '));
-}
-
-main();`,
-      'Auth ready | Curriculum ready',
-      {
-        question: 'How does Promise.all behave when one of the input promises rejects?',
-        options: ['It ignores the rejection', 'It immediately rejects with that error', 'It retries three times', 'It returns undefined for all items'],
-        correctIndex: 1,
-        explanation: 'Promise.all fails fast: if any promise rejects, the returned promise immediately rejects with that reason.',
-      }
-    ),
+    CLOSURES_LEXICAL_SCOPE_LESSON,
+    ASYNC_AWAIT_CONCURRENCY_LESSON,
   ],
   'course-typescript-pro': [
     makeLesson(

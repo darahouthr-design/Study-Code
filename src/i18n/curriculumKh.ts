@@ -1,7 +1,11 @@
 import type { Course, Exercise, Lesson, LessonBlock } from '../types/academy';
 import { HTML_FOUNDATIONS_LESSON_KH } from '../data/htmlFoundationsLesson';
+import { SEMANTIC_LANDMARKS_LESSON_KH } from '../data/semanticLandmarksLesson';
+import { ACCESSIBLE_FORMS_LESSON_KH } from '../data/accessibleFormsLesson';
 import { CSS_GRID_LESSON_KH } from '../data/cssGridLesson';
 import { CSS_CUSTOM_PROPERTIES_LESSON_KH } from '../data/cssCustomPropertiesLesson';
+import { CLOSURES_LEXICAL_SCOPE_LESSON_KH } from '../data/closuresLexicalScopeLesson';
+import { ASYNC_AWAIT_CONCURRENCY_LESSON_KH } from '../data/asyncAwaitConcurrencyLesson';
 import { GIT_GITHUB_LESSON_KH } from '../data/gitGithubLesson';
 import { SEED_LESSONS } from '../data/curriculumSeed';
 
@@ -158,118 +162,12 @@ export const EXERCISES_KH: Record<string, { title: string; description: string }
 
 export const LESSONS_KH: Record<string, LessonTranslation> = {
   'lesson-html5-0-complete-guide': HTML_FOUNDATIONS_LESSON_KH,
-  'lesson-html5-1': {
-    title: 'Semantic Landmarks និងរចនាសម្ព័ន្ធឯកសារ',
-    description: 'ប្រើធាតុ header, main, nav, article និង footer ដើម្បីបង្កើតទំព័រ HTML5 ដែលមានអត្ថន័យច្បាស់ និងងាយស្រួលសម្រាប់ Screen Reader។',
-    objectives: [
-      'យល់ច្បាស់ពីវេយ្យាករណ៍ និងគោលការណ៍ដំណើរការនៃ Semantic Landmarks',
-      'សរសេរកូដ HTML ស្អាត និងងាយថែទាំដោយគ្មានកំហុសរចនាសម្ព័ន្ធ',
-      'ផ្ទៀងផ្ទាត់លទ្ធផលដោយផ្ទាល់នៅក្នុងប្រអប់សាកល្បងកូដ',
-    ],
-    commonMistakes: [
-      'ភ្លេចប្រើ <main> តែមួយគត់ក្នុងទំព័រ ហើយប្រើ <div> ជំនួសទាំងអស់',
-      'ដាក់ធាតុ <header> ឬ <nav> មិនត្រឹមត្រូវតាមលំដាប់រចនាសម្ព័ន្ធ',
-      'មិនបានបិទ Tag ឬមើលរំលងការត្រួតពិនិត្យ Accessibility',
-    ],
-    summary: 'ក្នុងមេរៀននេះអ្នកបានសិក្សាពី Semantic Landmarks រៀនសរសេរកូដ HTML ស្តង់ដារ និងផ្ទៀងផ្ទាត់លទ្ធផលរួចរាល់។',
-    blocks: {
-      'lesson-html5-1-b1': { title: 'មូលដ្ឋានគ្រឹះគំនិត (Conceptual Foundation)' },
-      'lesson-html5-1-b2': {
-        content: 'ការប្រើ header, main, nav, article និង footer ជួយអោយ Browser និងឧបករណ៍ជំនួយអានអេក្រង់យល់ពីរចនាសម្ព័ន្ធទំព័របានច្បាស់។ ខាងក្រោមនេះជាគំរូកូដស្តង់ដារដែលប្រើក្នុងប្រព័ន្ធពិតប្រាកដ។',
-      },
-      'lesson-html5-1-b3': {
-        title: 'កំណត់ចំណាំស្ថាបត្យកម្ម (Architecture Note)',
-        content: 'ត្រូវរក្សារចនាសម្ព័ន្ធកូដអោយមានតួនាទីច្បាស់លាស់មួយក្នុងមួយផ្នែក ហើយផ្ទៀងផ្ទាត់ជានិច្ចមុនពេលបញ្ជូនទៅ GitHub។',
-      },
-      'lesson-html5-1-b4': { title: 'ឧទាហរណ៍កូដស្តង់ដារ' },
-      'lesson-html5-1-b5': {
-        title: 'ការពន្យល់កូដតាមបន្ទាត់ (Line-by-Line Walkthrough)',
-        content: '១. ការប្រកាស <!DOCTYPE html> បញ្ជាក់អោយ Browser ដឹងថានេះជាឯកសារ HTML5។\n២. ធាតុ <header> និង <main> បែងចែកក្បាលទំព័រ និងខ្លឹមសារស្នូលដាច់ដោយឡែក។\n៣. ធាតុ <article> ផ្ទុកអត្ថបទឯករាជ្យដែលអាចអានបានច្បាស់លាស់។',
-      },
-      'lesson-html5-1-b6': {
-        title: 'កំហុសដែលគួរប្រុងប្រយ័ត្ន',
-        content: 'ជៀសវាងការប្រើ <div> សម្រាប់អ្វីៗទាំងអស់ ដោយគ្មាន Semantic Tag ត្រឹមត្រូវ។',
-      },
-      'lesson-html5-1-b7': {
-        title: 'លំហាត់អនុវត្តផ្ទាល់',
-        content: 'កែប្រែ ឬដំណើរការកូដខាងក្រោមក្នុងប្រអប់សាកល្បងដើម្បីអោយចេញលទ្ធផលត្រឹមត្រូវ។',
-      },
-      'lesson-html5-1-b8': {
-        title: 'សំណួរវាស់ស្ទង់ចំណេះដឹង',
-        questions: [
-          {
-            question: 'តើធាតុ HTML5 ណាមួយដែលកំណត់ខ្លឹមសារចម្បង (Primary Content) នៃឯកសារ?',
-            options: ['<section>', '<main>', '<div class="content">', '<aside>'],
-            explanation: 'ធាតុ <main> កំណត់ខ្លឹមសារស្នូលតែមួយគត់នៅក្នុង <body> សម្រាប់ឧបករណ៍ជំនួយ និង Browser។',
-          },
-        ],
-      },
-    },
-  },
-  'lesson-html5-2': {
-    title: 'ទម្រង់ Form Accessible និងការផ្ទៀងផ្ទាត់ដើម (Native Validation)',
-    description: 'តភ្ជាប់ <label> ទៅ <input> អនុវត្តលក្ខខណ្ឌផ្ទៀងផ្ទាត់ HTML5 និងរៀបចំប្រអប់បញ្ចូលទិន្នន័យអោយត្រឹមត្រូវ។',
-    summary: 'អ្នកបានចេះបង្កើត Form HTML5 ដែលតភ្ជាប់ label ជាមួយ id និងប្រើ validation ដោយស្វ័យប្រវត្តិ។',
-    blocks: {
-      'lesson-html5-2-b1': { title: 'មូលដ្ឋានគ្រឹះគំនិត' },
-      'lesson-html5-2-b5': {
-        title: 'ការពន្យល់កូដតាមបន្ទាត់',
-        content: '១. ការប្រើ for="email" ភ្ជាប់ផ្ទាល់ទៅ input id="email"។\n២. type="email" និង required បង្ខំអោយ Browser ពិនិត្យទម្រង់អ៊ីមែលមុនពេលផ្ញើ។\n៣. button type="submit" បញ្ជូនទិន្នន័យ Form ដោយស្វ័យប្រវត្តិ។',
-      },
-      'lesson-html5-2-b8': {
-        title: 'សំណួរវាស់ស្ទង់ចំណេះដឹង',
-        questions: [
-          {
-            question: 'តើ Attribute ណាមួយដែលភ្ជាប់ <label> ទៅ <input> យ៉ាងជាក់លាក់?',
-            options: ['name', 'for ត្រូវគ្នានឹង input id', 'aria-role', 'placeholder'],
-            explanation: 'ការផ្គូផ្គង attribute "for" របស់ label ជាមួយ "id" របស់ input ធ្វើអោយចុចលើ label ហើយ cursor ចូល input ភ្លាម។',
-          },
-        ],
-      },
-    },
-  },
+  'lesson-html5-1': SEMANTIC_LANDMARKS_LESSON_KH,
+  'lesson-html5-2': ACCESSIBLE_FORMS_LESSON_KH,
   'lesson-css3-1': CSS_GRID_LESSON_KH,
   'lesson-css3-2': CSS_CUSTOM_PROPERTIES_LESSON_KH,
-  'lesson-js-1': {
-    title: 'Closures, Lexical Scope និង Pure Functions',
-    description: 'ស្វែងយល់ពីរបៀបដែលអនុគមន៍រក្សាសិទ្ធិចូលប្រើអថេរខាងក្រៅរបស់វា និងសរសេរកូដស្អាត។',
-    blocks: {
-      'lesson-js-1-b5': {
-        title: 'ការពន្យល់កូដតាមបន្ទាត់',
-        content: '១. createCounter បង្កើតអថេរ count ក្នុង Scope ខាងក្នុង។\n២. Method increment() និង value() ចងចាំអថេរ count ទោះបី createCounter បានបញ្ចប់ហើយក៏ដោយ (Closure)។\n៣. ការហៅ counter.increment() ពីរដងបោះពុម្ព 11 និង 12។',
-      },
-      'lesson-js-1-b8': {
-        title: 'សំណួរវាស់ស្ទង់ចំណេះដឹង',
-        questions: [
-          {
-            question: 'តើអ្វីដែលអនុញ្ញាតអោយអនុគមន៍ខាងក្នុងនៅតែចូលប្រើអថេរពីអនុគមន៍ខាងក្រៅបានបន្ទាប់ពីវា Return?',
-            options: ['Hoisting', 'Lexical closure', 'Event bubbling', 'Strict mode'],
-            explanation: 'Closure ភ្ជាប់អនុគមន៍ជាមួយបរិយាកាស Lexical Scope ជុំវិញវា។',
-          },
-        ],
-      },
-    },
-  },
-  'lesson-js-2': {
-    title: 'Async/Await និងការគ្រប់គ្រង Concurrency',
-    description: 'សម្របសម្រួលកិច្ចការ Asynchronous ច្រើនក្នុងពេលតែមួយដោយប្រើ Promise.all និង try/catch។',
-    blocks: {
-      'lesson-js-2-b5': {
-        title: 'ការពន្យល់កូដតាមបន្ទាត់',
-        content: '១. fetchStep ត្រឡប់ Promise ដែលសម្រេចក្រោយរយៈពេល ms មិល្លីវិនាទី។\n២. Promise.all រត់កិច្ចការទាំងពីរស្របគ្នា ហើយរង់ចាំលទ្ធផលទាំងអស់។\n៣. លទ្ធផលត្រូវបានបញ្ចូលគ្នាជា "Auth ready | Curriculum ready"។',
-      },
-      'lesson-js-2-b8': {
-        title: 'សំណួរវាស់ស្ទង់ចំណេះដឹង',
-        questions: [
-          {
-            question: 'តើ Promise.all ដំណើរការយ៉ាងដូចម្តេចនៅពេល Promise មួយក្នុងចំណោមនោះ Reject?',
-            options: ['វាមិនអើពើនឹងកំហុសនោះ', 'វា Reject ភ្លាមៗជាមួយកំហុសនោះ', 'វាសាកល្បងឡើងវិញ ៣ ដង', 'វាត្រឡប់ undefined ទាំងអស់'],
-            explanation: 'Promise.all មានលក្ខណៈ fail-fast៖ ប្រសិនបើ Promise ណាមួយបរាជ័យ វាបដិសេធភ្លាមៗ។',
-          },
-        ],
-      },
-    },
-  },
+  'lesson-js-1': CLOSURES_LEXICAL_SCOPE_LESSON_KH,
+  'lesson-js-2': ASYNC_AWAIT_CONCURRENCY_LESSON_KH,
   'lesson-ts-1': {
     title: 'Discriminated Unions និងការត្រួតពិនិត្យ Exhaustive Checks',
     description: 'រចនាការផ្លាស់ប្តូរ State អោយត្រឹមត្រូវដើម្បីការពារ State មិនត្រឹមត្រូវតាំងពីពេល Compile។',

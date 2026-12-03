@@ -600,11 +600,11 @@ export const TRANSLATIONS: Record<AppLanguage, Record<string, string>> = {
     'nav.home': 'ទំព័រដើម',
     'nav.editor': 'កូដ',
     'nav.github': 'GitHub',
-    'nav.privacyPolicy': 'គោលការណ៍ឯកជនភាព (Privacy Policy)',
+    'nav.privacyPolicy': 'Privacy Policy',
 
     // Privacy Policy
     'privacy.eyebrow': 'សុវត្ថិភាព និងអភិបាលកិច្ចទិន្នន័យ',
-    'privacy.title': 'គោលការណ៍ឯកជនភាព (Privacy Policy)',
+    'privacy.title': 'Privacy Policy',
     'privacy.subtitle': 'ស្វែងយល់ពីរបៀបដែល Code Master Academy ប្រមូល ប្រើប្រាស់ ការពារ និងរក្សាទុកទិន្នន័យសិក្សា កូដគម្រោង និងការភ្ជាប់ GitHub របស់អ្នកដោយសុវត្ថិភាព។',
     'privacy.effectiveDate': 'ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖ ធ្នូ ២០២៦',
 

@@ -262,6 +262,10 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
             (lesson.id === 'lesson-css3-1' ||
               lesson.id === 'lesson-css3-2' ||
               lesson.id === 'lesson-course-git-github-1' ||
+              lesson.id === 'lesson-html5-1' ||
+              lesson.id === 'lesson-html5-2' ||
+              lesson.id === 'lesson-js-1' ||
+              lesson.id === 'lesson-js-2' ||
               lesson.id === 'lesson-html5-0-complete-guide') &&
             (!Array.isArray(existingDoc.blocks) || existingDoc.blocks.length <= 8) &&
             lesson.blocks.length > 8 &&
