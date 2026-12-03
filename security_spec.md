@@ -2,7 +2,7 @@
 
 ## 1. Data Invariants
 1. **Default Deny**: All unspecified paths under `/databases/{database}/documents` are denied.
-2. **PII Isolation**: User email addresses and GitHub metadata live exclusively under `/users/{userId}/private/{docId}` and are readable/writable only by the owning user or verified Master Admin.
+2. **PII Isolation**: User email addresses, student registration details (name, gender, DOB, birthplace, current address, national ID, phone number), and GitHub metadata live exclusively under `/users/{userId}/private/{docId}` and are readable/writable only by the owning user or verified Master Admin.
 3. **Zero Privilege Escalation**: Newly created `/users/{userId}` documents by non-admin users must have `role == 'student'` and `status == 'active'`. Standard users cannot modify `role`, `status`, `uid`, or `createdAt` on updates.
 4. **Master Admin Verification**: Master Admin status requires `request.auth.token.email_verified == true` and either the bootstrapped admin email (`otpcambodia@gmail.com`) or an existing `/admins/{uid}` document.
 5. **Project Ownership & Master Gate**: `/projects/{projectId}/files/{fileId}` and `/projects/{projectId}/versions/{versionId}` validate parent project existence and ownership via `get(/databases/$(database)/documents/projects/$(projectId))` on single-document operations and enforce `resource.data.ownerId == request.auth.uid` on list queries.

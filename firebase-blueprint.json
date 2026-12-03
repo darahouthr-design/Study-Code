@@ -22,7 +22,7 @@
     },
     "UserPrivateInfo": {
       "title": "UserPrivateInfo",
-      "description": "Isolated PII and GitHub connection metadata readable only by owner or admin.",
+      "description": "Isolated PII, student registration records, and GitHub connection metadata readable only by owner or admin.",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "maxLength": 128 },
@@ -31,6 +31,15 @@
         "githubUsername": { "type": "string", "maxLength": 100 },
         "githubAvatarUrl": { "type": "string", "maxLength": 500 },
         "githubConnectedAt": { "type": "string", "format": "date-time" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+        "dateOfBirth": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "birthplace": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "currentAddress": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "nationalId": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "phoneNumber": { "type": "string", "minLength": 6, "maxLength": 30 },
+        "registrationCompleted": { "type": "boolean" },
+        "registeredAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email", "emailVerified", "updatedAt"]

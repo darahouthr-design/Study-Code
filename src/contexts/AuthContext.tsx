@@ -14,7 +14,7 @@ import {
 import { doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { readApiJson } from '../lib/api';
 import { auth, db, googleAuthProvider, handleFirestoreError, OperationType } from '../lib/firebase';
-import type { EditorSettings, UserPrivateInfo, UserProfile } from '../types/academy';
+import type { EditorSettings, StudentRegistrationInput, UserPrivateInfo, UserProfile } from '../types/academy';
 import { COURSE_IMAGES } from '../data/curriculumSeed';
 
 export const ADMIN_EMAIL = 'otpcambodia@gmail.com';
@@ -50,6 +50,8 @@ interface AuthContextValue {
   sendResetEmail: (email: string) => Promise<void>;
   changeUserPassword: (newPassword: string) => Promise<void>;
   updateUserProfile: (patch: Partial<Pick<UserProfile, 'displayName' | 'avatarUrl' | 'bio' | 'editorSettings'>>) => Promise<void>;
+  getStudentRegistrationStatus: (uid?: string) => Promise<boolean>;
+  submitStudentRegistration: (input: StudentRegistrationInput) => Promise<void>;
   logout: () => Promise<void>;
   getAuthHeaders: () => Promise<Record<string, string>>;
   getAdminHeaders: () => Promise<Record<string, string>>;
@@ -403,6 +405,109 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const getStudentRegistrationStatus = useCallback(async (uid?: string): Promise<boolean> => {
+    const targetUid = uid || auth.currentUser?.uid;
+    if (!targetUid) return false;
+    try {
+      const snap = await getDoc(doc(db, 'users', targetUid, 'private', 'info'));
+      return Boolean(snap.exists() && snap.data()?.registrationCompleted === true);
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const submitStudentRegistration = useCallback(
+    async (input: StudentRegistrationInput) => {
+      const currentUser = auth.currentUser;
+      if (!currentUser || !currentUser.emailVerified) {
+        throw new Error('Please sign in and verify your email first.');
+      }
+
+      const studentName = input.studentName.trim().slice(0, 120);
+      const gender = input.gender;
+      const dateOfBirth = input.dateOfBirth.trim().slice(0, 40);
+      const birthplace = input.birthplace.trim().slice(0, 250);
+      const currentAddress = input.currentAddress.trim().slice(0, 250);
+      const nationalId = input.nationalId.trim().slice(0, 60);
+      const phoneNumber = input.phoneNumber.trim().slice(0, 30);
+
+      if (
+        studentName.length < 1 ||
+        dateOfBirth.length < 4 ||
+        birthplace.length < 1 ||
+        currentAddress.length < 1 ||
+        nationalId.length < 3 ||
+        phoneNumber.length < 6
+      ) {
+        throw new Error('Please fill in all required student information fields accurately.');
+      }
+
+      await ensureUserDocuments(currentUser);
+
+      const privateRef = doc(db, 'users', currentUser.uid, 'private', 'info');
+      const userRef = doc(db, 'users', currentUser.uid);
+      const registeredAt = new Date().toISOString();
+
+      try {
+        const privSnap = await getDoc(privateRef);
+        const privatePayload = {
+          studentName,
+          gender,
+          dateOfBirth,
+          birthplace,
+          currentAddress,
+          nationalId,
+          phoneNumber,
+          registrationCompleted: true,
+          registeredAt,
+          updatedAt: serverTimestamp(),
+        };
+
+        if (privSnap.exists()) {
+          await updateDoc(privateRef, privatePayload);
+        } else {
+          await setDoc(privateRef, {
+            uid: currentUser.uid,
+            email: currentUser.email || '',
+            emailVerified: currentUser.emailVerified,
+            ...privatePayload,
+          });
+        }
+
+        const safeDisplayName = studentName.slice(0, 80);
+        await updateDoc(userRef, {
+          displayName: safeDisplayName,
+          updatedAt: serverTimestamp(),
+        });
+
+        try {
+          await updateProfile(currentUser, { displayName: safeDisplayName });
+        } catch {
+          // Best-effort Firebase Auth profile name sync
+        }
+
+        setPrivateInfo((prev) => ({
+          uid: currentUser.uid,
+          email: prev?.email || currentUser.email || '',
+          emailVerified: currentUser.emailVerified,
+          ...prev,
+          studentName,
+          gender,
+          dateOfBirth,
+          birthplace,
+          currentAddress,
+          nationalId,
+          phoneNumber,
+          registrationCompleted: true,
+          registeredAt,
+        }));
+      } catch (error) {
+        handleFirestoreError(error, OperationType.WRITE, `users/${currentUser.uid}/private/info`);
+      }
+    },
+    [ensureUserDocuments]
+  );
+
   const logout = async () => {
     unlockTokenRef.current = null;
     adminSessionTokenRef.current = null;
@@ -445,6 +550,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         sendResetEmail,
         changeUserPassword,
         updateUserProfile,
+        getStudentRegistrationStatus,
+        submitStudentRegistration,
         logout,
         getAuthHeaders,
         getAdminHeaders,

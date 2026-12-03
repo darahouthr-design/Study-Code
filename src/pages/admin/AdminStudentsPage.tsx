@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   collection,
   deleteDoc,
@@ -9,7 +10,7 @@ import {
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
-import { Search, Shield, UserCheck, UserX } from 'lucide-react';
+import { Eye, Search, Shield, UserCheck, UserX, X } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
 import { AdminGuard } from '../../components/auth/AdminGuard';
 import { useAcademy } from '../../contexts/AcademyContext';
@@ -17,10 +18,11 @@ import { ADMIN_EMAIL } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
 import { COURSE_IMAGES } from '../../data/curriculumSeed';
-import type { AccountStatus, UserProfile } from '../../types/academy';
+import type { AccountStatus, StudentGender, UserPrivateInfo, UserProfile } from '../../types/academy';
 
 interface StudentRow extends UserProfile {
   email?: string;
+  privateDetails?: Partial<UserPrivateInfo>;
 }
 
 export function AdminStudentsPage() {
@@ -31,6 +33,7 @@ export function AdminStudentsPage() {
   const [queryText, setQueryText] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | AccountStatus>('all');
   const [busyUid, setBusyUid] = useState<string | null>(null);
+  const [selectedStudent, setSelectedStudent] = useState<StudentRow | null>(null);
 
   const loadStudents = async () => {
     setLoading(true);
@@ -40,15 +43,17 @@ export function AdminStudentsPage() {
         snap.docs.map(async (d) => {
           const data = d.data() as UserProfile;
           let email = '';
+          let privateDetails: Partial<UserPrivateInfo> | undefined;
           try {
             const priv = await getDoc(doc(db, 'users', data.uid, 'private', 'info'));
             if (priv.exists()) {
-              email = (priv.data()?.email as string) || '';
+              privateDetails = priv.data() as Partial<UserPrivateInfo>;
+              email = privateDetails.email || '';
             }
           } catch {
             // optional private metadata
           }
-          return { ...data, email };
+          return { ...data, email, privateDetails };
         })
       );
       rows.sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
@@ -143,6 +148,13 @@ export function AdminStudentsPage() {
     }
   };
 
+  const formatGender = (gender?: StudentGender) => {
+    if (!gender) return '—';
+    if (gender === 'male') return t('auth.genderMale');
+    if (gender === 'female') return t('auth.genderFemale');
+    return t('auth.genderOther');
+  };
+
   const filtered = students.filter((s) => {
     const matchesStatus = statusFilter === 'all' || s.status === statusFilter;
     const q = queryText.trim().toLowerCase();
@@ -150,6 +162,9 @@ export function AdminStudentsPage() {
       !q ||
       s.displayName.toLowerCase().includes(q) ||
       (s.email || '').toLowerCase().includes(q) ||
+      (s.privateDetails?.studentName || '').toLowerCase().includes(q) ||
+      (s.privateDetails?.phoneNumber || '').toLowerCase().includes(q) ||
+      (s.privateDetails?.nationalId || '').toLowerCase().includes(q) ||
       s.uid.toLowerCase().includes(q);
     return matchesStatus && matchesSearch;
   });
@@ -203,9 +218,9 @@ export function AdminStudentsPage() {
                   <tr>
                     <th className="py-3 px-4">{lang === 'kh' ? 'អ្នកសិក្សា' : 'Learner'}</th>
                     <th className="py-3 px-4">{lang === 'kh' ? 'តួនាទី' : 'Role'}</th>
+                    <th className="py-3 px-4">{t('auth.phoneLabel')}</th>
                     <th className="py-3 px-4">{t('common.lessons')}</th>
                     <th className="py-3 px-4">{lang === 'kh' ? 'ពិន្ទុ' : 'Points'}</th>
-                    <th className="py-3 px-4">{lang === 'kh' ? 'ភាពជាប់លាប់' : 'Streak'}</th>
                     <th className="py-3 px-4">{lang === 'kh' ? 'ស្ថានភាព' : 'Status'}</th>
                     <th className="py-3 px-4 text-right">{lang === 'kh' ? 'សកម្មភាព' : 'Actions'}</th>
                   </tr>
@@ -223,7 +238,7 @@ export function AdminStudentsPage() {
                           />
                           <div className="min-w-0">
                             <p className="font-semibold text-slate-900 dark:text-[#F0F6FC] truncate">
-                              {student.displayName}
+                              {student.privateDetails?.studentName || student.displayName}
                             </p>
                             <p className="text-[11px] text-slate-500 dark:text-[#8B949E] truncate">
                               {student.email || student.uid}
@@ -236,9 +251,11 @@ export function AdminStudentsPage() {
                           {student.role === 'admin' ? t('common.masterAdmin') : t('common.student')}
                         </span>
                       </td>
+                      <td className="py-3 px-4 font-mono tabular-nums text-slate-600 dark:text-[#8B949E]">
+                        {student.privateDetails?.phoneNumber || '—'}
+                      </td>
                       <td className="py-3 px-4 tabular-nums">{student.completedLessonsCount || 0}</td>
                       <td className="py-3 px-4 tabular-nums font-mono">{student.totalPoints || 0} XP</td>
-                      <td className="py-3 px-4 tabular-nums">{student.streakDays || 0}d</td>
                       <td className="py-3 px-4">
                         <span
                           className={`font-medium ${
@@ -251,8 +268,20 @@ export function AdminStudentsPage() {
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right space-x-2 whitespace-nowrap">
-                        <button
+                        <motion.button
                           type="button"
+                          whileHover={{ scale: 1.03 }}
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() => setSelectedStudent(student)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-blue-300 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30"
+                        >
+                          <Eye className="w-3 h-3" />
+                          {lang === 'kh' ? 'ព័ត៌មាន' : 'Details'}
+                        </motion.button>
+                        <motion.button
+                          type="button"
+                          whileHover={{ scale: 1.03 }}
+                          whileTap={{ scale: 0.96 }}
                           disabled={busyUid === student.uid}
                           onClick={() => toggleAdminRole(student)}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
@@ -260,9 +289,11 @@ export function AdminStudentsPage() {
                         >
                           <Shield className="w-3 h-3" />
                           {student.role === 'admin' ? t('admin.demote') : t('admin.makeAdmin')}
-                        </button>
-                        <button
+                        </motion.button>
+                        <motion.button
                           type="button"
+                          whileHover={{ scale: 1.03 }}
+                          whileTap={{ scale: 0.96 }}
                           disabled={busyUid === student.uid}
                           onClick={() => toggleStatus(student)}
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border disabled:opacity-50 ${
@@ -282,7 +313,7 @@ export function AdminStudentsPage() {
                               {t('admin.reactivate')}
                             </>
                           )}
-                        </button>
+                        </motion.button>
                       </td>
                     </tr>
                   ))}
@@ -291,6 +322,106 @@ export function AdminStudentsPage() {
             )}
           </div>
         </div>
+
+        {/* Student Registration Details Modal */}
+        <AnimatePresence>
+          {selectedStudent && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-6 space-y-5 shadow-lg"
+              >
+                <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={selectedStudent.avatarUrl || COURSE_IMAGES.avatar}
+                      alt={selectedStudent.displayName}
+                      referrerPolicy="no-referrer"
+                      className="w-10 h-10 rounded-full object-cover shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <h3 className="text-base font-bold text-slate-900 dark:text-[#F0F6FC] truncate">
+                        {selectedStudent.privateDetails?.studentName || selectedStudent.displayName}
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-[#8B949E] truncate">
+                        {selectedStudent.email || selectedStudent.uid}
+                      </p>
+                    </div>
+                  </div>
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.08 }}
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => setSelectedStudent(null)}
+                    className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    aria-label={t('common.close')}
+                  >
+                    <X className="w-4 h-4" />
+                  </motion.button>
+                </div>
+
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800">
+                    <dt className="text-slate-500 dark:text-[#8B949E]">{t('auth.studentNameLabel')}</dt>
+                    <dd className="mt-1 font-semibold text-slate-900 dark:text-[#F0F6FC]">
+                      {selectedStudent.privateDetails?.studentName || '—'}
+                    </dd>
+                  </div>
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800">
+                    <dt className="text-slate-500 dark:text-[#8B949E]">{t('auth.genderLabel')}</dt>
+                    <dd className="mt-1 font-semibold text-slate-900 dark:text-[#F0F6FC]">
+                      {formatGender(selectedStudent.privateDetails?.gender)}
+                    </dd>
+                  </div>
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800">
+                    <dt className="text-slate-500 dark:text-[#8B949E]">{t('auth.dobLabel')}</dt>
+                    <dd className="mt-1 font-semibold font-mono text-slate-900 dark:text-[#F0F6FC]">
+                      {selectedStudent.privateDetails?.dateOfBirth || '—'}
+                    </dd>
+                  </div>
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800">
+                    <dt className="text-slate-500 dark:text-[#8B949E]">{t('auth.phoneLabel')}</dt>
+                    <dd className="mt-1 font-semibold font-mono text-slate-900 dark:text-[#F0F6FC]">
+                      {selectedStudent.privateDetails?.phoneNumber || '—'}
+                    </dd>
+                  </div>
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 sm:col-span-2">
+                    <dt className="text-slate-500 dark:text-[#8B949E]">{t('auth.nationalIdLabel')}</dt>
+                    <dd className="mt-1 font-semibold font-mono text-slate-900 dark:text-[#F0F6FC]">
+                      {selectedStudent.privateDetails?.nationalId || '—'}
+                    </dd>
+                  </div>
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 sm:col-span-2">
+                    <dt className="text-slate-500 dark:text-[#8B949E]">{t('auth.birthplaceLabel')}</dt>
+                    <dd className="mt-1 font-semibold text-slate-900 dark:text-[#F0F6FC]">
+                      {selectedStudent.privateDetails?.birthplace || '—'}
+                    </dd>
+                  </div>
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 sm:col-span-2">
+                    <dt className="text-slate-500 dark:text-[#8B949E]">{t('auth.currentAddressLabel')}</dt>
+                    <dd className="mt-1 font-semibold text-slate-900 dark:text-[#F0F6FC]">
+                      {selectedStudent.privateDetails?.currentAddress || '—'}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="flex justify-end pt-1">
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => setSelectedStudent(null)}
+                    className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-blue-600 text-white"
+                  >
+                    {t('common.close')}
+                  </motion.button>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
       </AppShell>
     </AdminGuard>
   );

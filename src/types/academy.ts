@@ -27,6 +27,18 @@ export interface UserProfile {
   updatedAt?: unknown;
 }
 
+export type StudentGender = 'male' | 'female' | 'other';
+
+export interface StudentRegistrationInput {
+  studentName: string;
+  gender: StudentGender;
+  dateOfBirth: string;
+  birthplace: string;
+  currentAddress: string;
+  nationalId: string;
+  phoneNumber: string;
+}
+
 export interface UserPrivateInfo {
   uid: string;
   email: string;
@@ -34,6 +46,15 @@ export interface UserPrivateInfo {
   githubUsername?: string;
   githubAvatarUrl?: string;
   githubConnectedAt?: string;
+  studentName?: string;
+  gender?: StudentGender;
+  dateOfBirth?: string;
+  birthplace?: string;
+  currentAddress?: string;
+  nationalId?: string;
+  phoneNumber?: string;
+  registrationCompleted?: boolean;
+  registeredAt?: string;
   updatedAt?: unknown;
 }
 

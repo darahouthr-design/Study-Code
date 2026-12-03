@@ -109,4 +109,14 @@ export const dirtyDozenSecuritySpec = [
     expectedResult: 'PERMISSION_DENIED',
     enforcedBy: "existing().status == 'active' && incoming().status == existing().status",
   },
+  {
+    id: 13,
+    name: 'Invalid Student Registration Gender/PII Bounds',
+    targetPath: '/users/uid1/private/info',
+    operation: 'update',
+    authUid: 'uid1',
+    payload: { gender: 'unknown_value', nationalId: 'x' },
+    expectedResult: 'PERMISSION_DENIED',
+    enforcedBy: "isValidUserPrivateInfo() gender enum & nationalId min length check",
+  },
 ];

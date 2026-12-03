@@ -62,13 +62,26 @@ service cloud.firestore {
 
     function isValidUserPrivateInfo(data) {
       return data.keys().hasAll(['uid', 'email', 'emailVerified', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'email', 'emailVerified', 'githubUsername', 'githubAvatarUrl', 'githubConnectedAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'email', 'emailVerified', 'githubUsername', 'githubAvatarUrl', 'githubConnectedAt',
+          'studentName', 'gender', 'dateOfBirth', 'birthplace', 'currentAddress', 'nationalId', 'phoneNumber',
+          'registrationCompleted', 'registeredAt', 'updatedAt'
+        ])
         && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
         && data.emailVerified is bool
         && (!('githubUsername' in data) || (data.githubUsername is string && data.githubUsername.size() <= 100))
         && (!('githubAvatarUrl' in data) || (data.githubAvatarUrl is string && data.githubAvatarUrl.size() <= 500))
         && (!('githubConnectedAt' in data) || (data.githubConnectedAt is string && data.githubConnectedAt.size() <= 80))
+        && (!('studentName' in data) || (data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120))
+        && (!('gender' in data) || (data.gender in ['male', 'female', 'other']))
+        && (!('dateOfBirth' in data) || (data.dateOfBirth is string && data.dateOfBirth.size() >= 4 && data.dateOfBirth.size() <= 40))
+        && (!('birthplace' in data) || (data.birthplace is string && data.birthplace.size() >= 1 && data.birthplace.size() <= 250))
+        && (!('currentAddress' in data) || (data.currentAddress is string && data.currentAddress.size() >= 1 && data.currentAddress.size() <= 250))
+        && (!('nationalId' in data) || (data.nationalId is string && data.nationalId.size() >= 3 && data.nationalId.size() <= 60))
+        && (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() >= 6 && data.phoneNumber.size() <= 30))
+        && (!('registrationCompleted' in data) || data.registrationCompleted is bool)
+        && (!('registeredAt' in data) || (data.registeredAt is string && data.registeredAt.size() <= 80))
         && data.updatedAt is timestamp;
     }
 
@@ -321,7 +334,11 @@ service cloud.firestore {
           && isValidUserPrivateInfo(incoming())
           && incoming().uid == existing().uid
           && incoming().updatedAt == request.time
-          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'emailVerified', 'githubUsername', 'githubAvatarUrl', 'githubConnectedAt', 'updatedAt']);
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'email', 'emailVerified', 'githubUsername', 'githubAvatarUrl', 'githubConnectedAt',
+            'studentName', 'gender', 'dateOfBirth', 'birthplace', 'currentAddress', 'nationalId', 'phoneNumber',
+            'registrationCompleted', 'registeredAt', 'updatedAt'
+          ]);
         allow delete: if isValidId(docId) && isAdmin();
       }
 
