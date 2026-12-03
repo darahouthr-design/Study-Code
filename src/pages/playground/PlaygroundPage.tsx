@@ -4,6 +4,7 @@ import Editor from '@monaco-editor/react';
 import { Maximize2, Minimize2, Play, RotateCcw, Square, Terminal } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { readApiJson } from '../../lib/api';
 import { useTheme } from '../../contexts/ThemeContext';
 
 type PlaygroundMode = 'web' | 'runtime';
@@ -214,7 +215,14 @@ ${js}
         }),
         signal: controller.signal,
       });
-      const data = await res.json();
+      const data = await readApiJson<{
+        stdout?: string;
+        stderr?: string;
+        error?: string;
+        durationMs?: number;
+        runtime?: string;
+        exitCode?: number;
+      }>(res);
       setExecResult({
         stdout: data.stdout || '',
         stderr: data.stderr || data.error || '',

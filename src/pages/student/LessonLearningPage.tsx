@@ -17,6 +17,7 @@ import { AppShell } from '../../components/layout/AppShell';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { readApiJson } from '../../lib/api';
 import { db } from '../../lib/firebase';
 import { SEED_LESSONS } from '../../data/curriculumSeed';
 import { RichLessonContent } from '../../components/lessons/RichLessonContent';
@@ -129,7 +130,7 @@ export function LessonLearningPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ language: lang, code }),
       });
-      const data = await res.json();
+      const data = await readApiJson<{ stdout?: string; stderr?: string; error?: string }>(res);
       const stdout = String(data.stdout || '');
       const stderr = String(data.stderr || data.error || '');
       const expected = (block.expectedOutput || '').trim();

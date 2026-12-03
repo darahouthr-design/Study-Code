@@ -41,6 +41,7 @@ import {
   Wand2,
   X,
 } from 'lucide-react';
+import { readApiJson } from '../../lib/api';
 import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
 import { DEFAULT_EDITOR_SETTINGS, useAuth } from '../../contexts/AuthContext';
 import { useAcademy } from '../../contexts/AcademyContext';
@@ -440,7 +441,14 @@ export function WorkspacePage() {
         }),
         signal: controller.signal,
       });
-      const data = await res.json();
+      const data = await readApiJson<{
+        stdout?: string;
+        stderr?: string;
+        error?: string;
+        runtime?: string;
+        durationMs?: number;
+        exitCode?: number;
+      }>(res);
       const lines: string[] = [];
       if (data.stdout) lines.push(...String(data.stdout).split('\n'));
       if (data.stderr) lines.push(`[stderr] ${data.stderr}`);

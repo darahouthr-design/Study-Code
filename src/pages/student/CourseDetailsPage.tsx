@@ -7,6 +7,7 @@ import { AppShell } from '../../components/layout/AppShell';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { readApiJson } from '../../lib/api';
 import { db } from '../../lib/firebase';
 import { COURSE_IMAGES, SEED_LESSONS } from '../../data/curriculumSeed';
 import type { Exercise, Lesson } from '../../types/academy';
@@ -83,7 +84,7 @@ export function CourseDetailsPage() {
           timeoutMs: ex.timeLimitMs || 3000,
         }),
       });
-      const data = await res.json();
+      const data = await readApiJson<{ stdout?: string; stderr?: string; error?: string }>(res);
       const stdout = String(data.stdout || '');
       const stderr = String(data.stderr || data.error || '');
       const passed =

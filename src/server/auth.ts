@@ -20,10 +20,15 @@ export const BOOTSTRAPPED_ADMIN_EMAIL = 'otpcambodia@gmail.com';
 const DEFAULT_ADMIN_KEY_SHA256 =
   '53fc787730462dd4f3f090788a2b61506ca995558b1355a49addcb4c57c3cead';
 
+const FALLBACK_AUTH_SECRET = crypto
+  .createHmac('sha256', `${firebaseConfig.projectId}:${firebaseConfig.apiKey}`)
+  .update(DEFAULT_ADMIN_KEY_SHA256)
+  .digest('hex');
+
 const ADMIN_SESSION_SECRET =
   process.env.ADMIN_SESSION_SECRET ||
   process.env.SESSION_SECRET ||
-  crypto.randomBytes(32).toString('hex');
+  FALLBACK_AUTH_SECRET;
 
 const SESSION_MODE_COOKIE = 'cma_session_mode';
 

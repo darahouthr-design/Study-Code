@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import type { Express, Request, Response } from 'express';
+import firebaseConfig from '../../firebase-applet-config.json';
 import { requireAuth, type AuthRequest } from './auth.ts';
 
 interface GithubSession {
@@ -14,10 +15,15 @@ interface PendingState {
   expiresAt: number;
 }
 
+const FALLBACK_GH_SECRET = crypto
+  .createHmac('sha256', `${firebaseConfig.projectId}:github:${firebaseConfig.apiKey}`)
+  .update('cma-github-session-key')
+  .digest('hex');
+
 const SESSION_SECRET =
   process.env.GITHUB_TOKEN_SECRET ||
   process.env.SESSION_SECRET ||
-  crypto.randomBytes(32).toString('hex');
+  FALLBACK_GH_SECRET;
 const ENCRYPTION_KEY = crypto.createHash('sha256').update(SESSION_SECRET).digest();
 const COOKIE_NAME = 'cma_gh_session';
 

@@ -26,6 +26,7 @@ import { AppShell } from '../../components/layout/AppShell';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { readApiJson } from '../../lib/api';
 import { db } from '../../lib/firebase';
 import type { ProjectFile } from '../../types/academy';
 
@@ -86,17 +87,22 @@ export function GithubIntegrationPage() {
     const headers = await getAuthHeaders();
     const cfgRes = await fetch('/api/github/config');
     if (cfgRes.ok) {
-      const cfg = await cfgRes.json();
+      const cfg = await readApiJson<{ oauthConfigured?: boolean; callbackUrl?: string }>(cfgRes);
       setOauthConfigured(Boolean(cfg.oauthConfigured));
       setCallbackUrl(cfg.callbackUrl || `${window.location.origin}/auth/github/callback`);
     }
 
     const statusRes = await fetch('/api/github/status', { headers });
     if (statusRes.ok) {
-      const st = await statusRes.json();
+      const st = await readApiJson<{
+        connected?: boolean;
+        username?: string;
+        avatarUrl?: string;
+        connectedAt?: string;
+      }>(statusRes);
       setConnected(Boolean(st.connected));
       if (st.connected) {
-        setGhUser({ username: st.username, avatarUrl: st.avatarUrl });
+        setGhUser({ username: st.username || '', avatarUrl: st.avatarUrl || '' });
         await updateDoc(doc(db, 'users', firebaseUser.uid, 'private', 'info'), {
           githubUsername: st.username,
           githubAvatarUrl: st.avatarUrl,
@@ -106,7 +112,7 @@ export function GithubIntegrationPage() {
 
         const reposRes = await fetch('/api/github/repos', { headers });
         if (reposRes.ok) {
-          const rJson = await reposRes.json();
+          const rJson = await readApiJson<{ repos?: GithubRepoItem[] }>(reposRes);
           const list = rJson.repos || [];
           setRepos(list);
           if (list[0]) {
@@ -156,7 +162,7 @@ export function GithubIntegrationPage() {
         fetch(`/api/github/commits?repo=${encodeURIComponent(repoFullName)}&branch=${encodeURIComponent(branch)}`, { headers }),
       ]);
       if (brRes.ok) {
-        const bJson = await brRes.json();
+        const bJson = await readApiJson<{ branches?: string[] }>(brRes);
         if (bJson.branches?.length) {
           setBranches(bJson.branches);
           if (!bJson.branches.includes(branch)) {
@@ -167,7 +173,7 @@ export function GithubIntegrationPage() {
         }
       }
       if (cmRes.ok) {
-        const cJson = await cmRes.json();
+        const cJson = await readApiJson<{ commits?: GithubCommitItem[] }>(cmRes);
         setCommits(cJson.commits || []);
       } else {
         setCommits([]);
@@ -187,7 +193,7 @@ export function GithubIntegrationPage() {
     try {
       const headers = await getAuthHeaders();
       const res = await fetch('/api/github/auth-url', { headers });
-      const data = await res.json();
+      const data = await readApiJson<{ url?: string }>(res);
       if (!res.ok || !data.url) {
         setShowPatBox(true);
         pushToast({
@@ -225,7 +231,7 @@ export function GithubIntegrationPage() {
         headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({ token: patInput.trim() }),
       });
-      const data = await res.json();
+      const data = await readApiJson<{ username?: string; error?: string }>(res);
       if (!res.ok) {
         setConnectError(data.error || 'GitHub token verification failed.');
         pushToast({ title: 'Connection failed', description: data.error, variant: 'error' });
@@ -282,8 +288,8 @@ export function GithubIntegrationPage() {
         headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: newRepoName.trim(), isPrivate: newRepoPrivate }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await readApiJson<{ repo?: GithubRepoItem; error?: string }>(res);
+      if (!res.ok || !data.repo) {
         pushToast({ title: 'Create repo failed', description: data.error, variant: 'error' });
         return;
       }
@@ -351,7 +357,7 @@ export function GithubIntegrationPage() {
           files: payloadFiles,
         }),
       });
-      const data = await res.json();
+      const data = await readApiJson<{ syncedAt?: string; filesSynced?: number; error?: string }>(res);
       if (!res.ok) {
         await recordSync('push', 'failed', data.error || 'Push failed');
         await createNotification({
@@ -401,7 +407,7 @@ export function GithubIntegrationPage() {
         headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({ repoFullName: selectedRepo, branch: selectedBranch }),
       });
-      const data = await res.json();
+      const data = await readApiJson<{ files?: Array<{ path: string; content: string }>; error?: string }>(res);
       if (!res.ok) {
         await recordSync('pull', 'failed', data.error || 'Pull failed');
         pushToast({ title: 'Pull failed', description: data.error, variant: 'error' });

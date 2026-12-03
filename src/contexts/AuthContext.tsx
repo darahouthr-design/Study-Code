@@ -12,6 +12,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { readApiJson } from '../lib/api';
 import { auth, db, googleAuthProvider, handleFirestoreError, OperationType } from '../lib/firebase';
 import type { EditorSettings, UserPrivateInfo, UserProfile } from '../types/academy';
 import { COURSE_IMAGES } from '../data/curriculumSeed';
@@ -222,7 +223,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
       body: JSON.stringify({ key }),
     });
-    const data = await res.json();
+    const data = await readApiJson<{ unlocked?: boolean; adminKeyToken?: string; error?: string }>(res);
     if (!res.ok || !data.adminKeyToken) {
       throw new Error(data.error || 'Invalid Master Admin access key.');
     }
@@ -278,7 +279,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           },
           body: JSON.stringify({ adminKeyToken: activeKeyToken }),
         });
-        const data = await res.json().catch(() => ({}));
+        const data = await readApiJson<{
+          authorized?: boolean;
+          adminSessionToken?: string;
+          error?: string;
+        }>(res);
         if (!res.ok || !data.authorized) {
           adminSessionTokenRef.current = null;
           setAdminSessionActive(false);
