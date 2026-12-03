@@ -66,6 +66,7 @@
         "featured": { "type": "boolean" },
         "finalProjectTitle": { "type": "string", "maxLength": 160 },
         "finalProjectDescription": { "type": "string", "maxLength": 1500 },
+        "deletedSeedLessonIds": { "type": "array" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

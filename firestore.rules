@@ -87,7 +87,7 @@ service cloud.firestore {
 
     function isValidCourse(data) {
       return data.keys().hasAll(['id', 'title', 'slug', 'category', 'language', 'level', 'levelLabel', 'description', 'published', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'title', 'slug', 'category', 'language', 'level', 'levelLabel', 'description', 'introduction', 'objectives', 'thumbnailUrl', 'lessonCount', 'estimatedHours', 'published', 'featured', 'finalProjectTitle', 'finalProjectDescription', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'slug', 'category', 'language', 'level', 'levelLabel', 'description', 'introduction', 'objectives', 'thumbnailUrl', 'lessonCount', 'estimatedHours', 'published', 'featured', 'finalProjectTitle', 'finalProjectDescription', 'deletedSeedLessonIds', 'createdAt', 'updatedAt'])
         && isValidId(data.id)
         && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
         && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 140
@@ -105,6 +105,7 @@ service cloud.firestore {
         && (!('featured' in data) || data.featured is bool)
         && (!('finalProjectTitle' in data) || (data.finalProjectTitle is string && data.finalProjectTitle.size() <= 160))
         && (!('finalProjectDescription' in data) || (data.finalProjectDescription is string && data.finalProjectDescription.size() <= 1500))
+        && (!('deletedSeedLessonIds' in data) || (data.deletedSeedLessonIds is list && data.deletedSeedLessonIds.size() <= 100 && (data.deletedSeedLessonIds.size() == 0 || data.deletedSeedLessonIds[0] is string)))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }

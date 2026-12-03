@@ -1,0 +1,2085 @@
+# មេរៀន៖ CSS Custom Properties និង Theme Tokens
+## CSS Variables, Design Tokens & Theme Management
+
+**កម្រិតសិក្សា៖** Beginner to Advanced  
+**ប្រភេទមេរៀន៖** CSS Architecture & Modern Web Design  
+**បច្ចេកវិទ្យា៖** HTML5, CSS3, JavaScript  
+**គោលបំណង៖** រៀនបង្កើតប្រព័ន្ធគ្រប់គ្រងពណ៌ ទំហំ អក្សរ ចន្លោះ និង Theme របស់ Website ឱ្យមានរចនាសម្ព័ន្ធល្អ ងាយស្រួលគ្រប់គ្រង និងអាចពង្រីកបាន។
+
+---
+
+# ជំពូកទី១៖ សេចក្ដីផ្ដើមអំពី CSS Custom Properties
+
+## 1.1. តើ CSS Custom Properties ជាអ្វី?
+
+CSS Custom Properties គឺជាមុខងារមួយរបស់ CSS ដែលអនុញ្ញាតឱ្យអ្នកបង្កើតអថេរ (Variables) សម្រាប់រក្សាទុកតម្លៃ CSS ផ្សេងៗ ដូចជា៖
+
+- ពណ៌ (Colors)
+- ទំហំអក្សរ (Font Sizes)
+- ចន្លោះ (Spacing)
+- កម្រាស់ស៊ុម (Border Width)
+- រាងមូលជ្រុង (Border Radius)
+- ស្រមោល (Box Shadows)
+- ទទឹង និងកម្ពស់ (Width & Height)
+- ចលនា (Animation Duration)
+- ពេលវេលាផ្លាស់ប្ដូរ (Transition Duration)
+
+បន្ទាប់ពីបង្កើតអថេររួច អ្នកអាចយកវាទៅប្រើនៅក្នុង CSS Selector ផ្សេងៗបាន។
+
+ឧទាហរណ៍៖
+
+ជំនួសឱ្យការសរសេរពណ៌ដដែលៗច្រើនកន្លែង៖
+
+```css
+h1 {
+    color: #2563eb;
+}
+
+button {
+    background-color: #2563eb;
+}
+
+a {
+    color: #2563eb;
+}
+```
+
+យើងអាចបង្កើត CSS Custom Property មួយសម្រាប់រក្សាទុកពណ៌នេះ៖
+
+```css
+:root {
+    --primary-color: #2563eb;
+}
+```
+
+បន្ទាប់មកប្រើវានៅកន្លែងផ្សេងៗ៖
+
+```css
+h1 {
+    color: var(--primary-color);
+}
+
+button {
+    background-color: var(--primary-color);
+}
+
+a {
+    color: var(--primary-color);
+}
+```
+
+**អត្ថប្រយោជន៍៖**
+
+ប្រសិនបើអ្នកចង់ផ្លាស់ប្ដូរពណ៌ចម្បងរបស់ Website ពីពណ៌ខៀវទៅពណ៌បៃតង អ្នកគ្រាន់តែកែប្រែតម្លៃនៅកន្លែងតែមួយប៉ុណ្ណោះ។
+
+---
+
+## 1.2. ហេតុអ្វីបានជាត្រូវប្រើ CSS Custom Properties?
+
+ការប្រើប្រាស់ CSS Custom Properties មានអត្ថប្រយោជន៍ជាច្រើន៖
+
+1. កាត់បន្ថយការសរសេរកូដដដែលៗ។
+2. ងាយស្រួលកែប្រែរចនាប័ទ្ម Website។
+3. ងាយស្រួលគ្រប់គ្រងពណ៌ទាំងមូល។
+4. អាចបង្កើត Light Theme និង Dark Theme។
+5. ធ្វើឱ្យ CSS មានរចនាសម្ព័ន្ធច្បាស់លាស់។
+6. អាចប្រើជាមួយ JavaScript។
+7. ជួយឱ្យការអភិវឌ្ឍ Website ធំៗមានភាពងាយស្រួល។
+8. អាចបង្កើត Design System សម្រាប់ប្រើប្រាស់ទូទាំង Project។
+
+ឧទាហរណ៍៖ Website មួយមានប៊ូតុងចំនួន 100។ ប្រសិនបើប៊ូតុងទាំងអស់ប្រើពណ៌តែមួយ អ្នកអាចកំណត់ពណ៌តាម Custom Property ដោយមិនចាំបាច់កែប្រែប៊ូតុងម្តងមួយៗឡើយ។
+
+---
+
+# ជំពូកទី២៖ របៀបបង្កើត CSS Custom Properties
+
+## 2.1. វិធីសាស្ត្របង្កើត Variables
+
+CSS Custom Properties មានទម្រង់សរសេរដោយប្រើសញ្ញា Double Hyphen (--) នៅពីមុខឈ្មោះអថេរ។
+
+Syntax៖
+
+```css
+selector {
+    --variable-name: value;
+}
+```
+
+សមាសធាតុ៖
+
+- `selector`៖ កំណត់ទីតាំងដែលអថេរមានវិសាលភាពប្រើប្រាស់។
+- `--variable-name`៖ ឈ្មោះអថេរ។
+- `value`៖ តម្លៃដែលត្រូវរក្សាទុក។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --main-color: blue;
+    --font-size: 20px;
+    --spacing: 16px;
+    --border-radius: 10px;
+}
+```
+
+ក្នុងឧទាហរណ៍នេះ យើងបានបង្កើតអថេរចំនួន 4៖
+
+| Variable | Value | អត្ថន័យ |
+|---|---|---|
+| `--main-color` | blue | ពណ៌ចម្បង |
+| `--font-size` | 20px | ទំហំអក្សរ |
+| `--spacing` | 16px | ចន្លោះ |
+| `--border-radius` | 10px | រាងមូលជ្រុង |
+
+ចំណាំ៖ ឈ្មោះ Custom Properties ប្រកាន់អក្សរតូច និងធំខុសគ្នា (Case-sensitive)។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --primary-color: red;
+    --Primary-color: blue;
+}
+```
+
+អថេរទាំងពីរនេះគឺជាអថេរផ្សេងគ្នា។
+
+---
+
+## 2.2. តើ :root ជាអ្វី?
+
+`:root` គឺជា CSS Pseudo-class ដែលសំដៅទៅលើ Element ឫសគល់ (Root Element) របស់ឯកសារ HTML។
+
+នៅក្នុង HTML វាសំដៅទៅលើ Element `<html>`។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --primary-color: #2563eb;
+    --secondary-color: #64748b;
+    --background-color: #ffffff;
+    --text-color: #1e293b;
+}
+```
+
+ការដាក់ Custom Properties នៅក្នុង `:root` ធ្វើឱ្យអថេរទាំងនេះអាចប្រើប្រាស់បានទូទាំង HTML Document តាមរយៈការស្នងតម្លៃ (Inheritance)។
+
+ឧទាហរណ៍៖
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        :root {
+            --primary-color: blue;
+        }
+
+        h1 {
+            color: var(--primary-color);
+        }
+
+        p {
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Hello CSS</h1>
+    <p>Learning CSS Custom Properties</p>
+
+</body>
+</html>
+```
+
+ទាំង `<h1>` និង `<p>` នឹងប្រើប្រាស់ពណ៌ខៀវដូចគ្នា។
+
+**ចំណាំ៖** `:root` មិនមែនជាកន្លែងតែមួយដែលអាចបង្កើត Custom Properties បានទេ។ អ្នកអាចបង្កើតវានៅក្នុង Selector ផ្សេងៗ ដើម្បីកំណត់វិសាលភាពប្រើប្រាស់។
+
+---
+
+# ជំពូកទី៣៖ របៀបប្រើ var()
+
+## 3.1. តើ var() ជាអ្វី?
+
+`var()` គឺជា CSS Function ដែលប្រើសម្រាប់ហៅយកតម្លៃពី CSS Custom Properties។
+
+Syntax៖
+
+```css
+property: var(--variable-name);
+```
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --primary-color: #0d6efd;
+}
+
+button {
+    background-color: var(--primary-color);
+}
+```
+
+ការពន្យល់៖
+
+- `background-color` ជា CSS Property។
+- `var()` ជា CSS Function។
+- `--primary-color` ជាឈ្មោះអថេរ។
+- `#0d6efd` ជាតម្លៃរបស់អថេរ។
+
+នៅពេល Browser ដំណើរការ វានឹងយកតម្លៃ `#0d6efd` មកប្រើក្នុង `background-color`។
+
+## 3.2. ប្រើ Variables ជាមួយ CSS Properties ផ្សេងៗ
+
+អ្នកអាចប្រើ Custom Properties ជាមួយ CSS Properties ជាច្រើន។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --primary-color: #2563eb;
+    --font-size: 18px;
+    --spacing: 20px;
+    --radius: 12px;
+    --border-color: #e2e8f0;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.card {
+    color: var(--primary-color);
+    font-size: var(--font-size);
+    padding: var(--spacing);
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow);
+}
+```
+
+អត្ថប្រយោជន៍គឺយើងអាចគ្រប់គ្រងរចនាប័ទ្មរបស់ Card តាមរយៈ Variables បានយ៉ាងងាយស្រួល។
+
+---
+
+## 3.3. ការប្រើ var() ជាមួយ Fallback Value
+
+Fallback Value គឺជាតម្លៃជំនួស នៅពេលអថេរដែលយើងចង់ប្រើមិនមាន ឬមិនអាចយកតម្លៃមកប្រើបាន។
+
+Syntax៖
+
+```css
+property: var(--variable-name, fallback-value);
+```
+
+ឧទាហរណ៍៖
+
+```css
+button {
+    background-color: var(--button-color, blue);
+}
+```
+
+ប្រសិនបើ `--button-color` មិនមានតម្លៃដែលអាចប្រើបាន នោះ Browser នឹងប្រើពណ៌ `blue` ជំនួស។
+
+ឧទាហរណ៍បន្ថែម៖
+
+```css
+.card {
+    color: var(--text-color, #333);
+    padding: var(--card-padding, 20px);
+    border-radius: var(--radius, 8px);
+}
+```
+
+ចំណាំសំខាន់៖ Fallback Value មិនមែនជាការត្រួតពិនិត្យថាតម្លៃដែលបានកំណត់មានភាពត្រឹមត្រូវសម្រាប់ CSS Property នោះទេ។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --color: 100px;
+}
+
+h1 {
+    color: var(--color, red);
+}
+```
+
+ក្នុងករណីនេះ `--color` មានតម្លៃ `100px` ប៉ុន្តែមិនសមស្របសម្រាប់ `color` ទេ។ Browser នឹងមិនប្រើ `red` ជា Fallback ទេ ព្រោះអថេរមានតម្លៃរួចហើយ។
+
+---
+
+# ជំពូកទី៤៖ CSS Custom Properties Scope និង Inheritance
+
+## 4.1. តើ Scope ជាអ្វី?
+
+Scope គឺជាវិសាលភាព ឬតំបន់ដែលអថេរអាចប្រើប្រាស់បាន។
+
+CSS Custom Properties មានលក្ខណៈស្នងតម្លៃតាមរចនាសម្ព័ន្ធ HTML DOM។
+
+ឧទាហរណ៍៖
+
+```css
+.container {
+    --main-color: red;
+}
+
+.container h1 {
+    color: var(--main-color);
+}
+```
+
+ក្នុងឧទាហរណ៍នេះ `--main-color` អាចប្រើបាននៅក្នុង `.container` និង Element កូនរបស់វា។
+
+ប៉ុន្តែ Element ដែលស្ថិតនៅខាងក្រៅ `.container` មិនអាចទទួលតម្លៃនេះតាមរយៈ Inheritance បានទេ។
+
+## 4.2. Global Scope
+
+Global Scope គឺជាការកំណត់អថេរដែលអាចប្រើប្រាស់បានទូទាំង Document។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --primary-color: #2563eb;
+    --secondary-color: #64748b;
+    --success-color: #16a34a;
+}
+
+h1 {
+    color: var(--primary-color);
+}
+
+p {
+    color: var(--secondary-color);
+}
+
+.success {
+    color: var(--success-color);
+}
+```
+
+## 4.3. Local Scope
+
+Local Scope គឺជាការកំណត់អថេរនៅក្នុង Selector ជាក់លាក់មួយ។
+
+ឧទាហរណ៍៖
+
+```css
+.card {
+    --card-bg: #f1f5f9;
+    --card-padding: 20px;
+
+    background-color: var(--card-bg);
+    padding: var(--card-padding);
+}
+```
+
+អថេរទាំងពីរនេះមានវិសាលភាពនៅក្នុង `.card` និង Element កូនរបស់វា។
+
+## 4.4. Variable Inheritance
+
+Inheritance មានន័យថា Element កូនអាចទទួលតម្លៃពី Element មេ។
+
+ឧទាហរណ៍៖
+
+```html
+<div class="parent">
+    <h1>Parent Heading</h1>
+
+    <div class="child">
+        <p>Child Paragraph</p>
+    </div>
+</div>
+```
+
+```css
+.parent {
+    --text-color: purple;
+}
+
+.parent h1,
+.parent p {
+    color: var(--text-color);
+}
+```
+
+ទាំង Heading និង Paragraph នឹងប្រើពណ៌ស្វាយ ព្រោះពួកវាស្ថិតនៅក្នុង Element ដែលអាចស្នង Custom Property ពី `.parent`។
+
+## 4.5. Variable Override
+
+Override មានន័យថា កំណត់តម្លៃអថេរឡើងវិញ ដើម្បីជំនួសតម្លៃចាស់។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --primary-color: blue;
+}
+
+.card {
+    --primary-color: red;
+}
+
+button {
+    background-color: var(--primary-color);
+}
+```
+
+ប្រសិនបើប៊ូតុងស្ថិតនៅក្នុង `.card` វានឹងប្រើពណ៌ក្រហម។
+
+ប៉ុន្តែប៊ូតុងដែលស្ថិតនៅខាងក្រៅ `.card` នឹងប្រើពណ៌ខៀវ។
+
+---
+
+# ជំពូកទី៥៖ CSS Custom Properties ជាមួយ calc()
+
+## 5.1. តើ calc() ជាអ្វី?
+
+`calc()` គឺជា CSS Function ដែលអនុញ្ញាតឱ្យគណនាតម្លៃតាមគណិតវិទ្យា។
+
+អ្នកអាចប្រើវាជាមួយ Custom Properties ដើម្បីបង្កើតទំហំដែលអាចគណនាបាន។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --base-size: 16px;
+}
+
+h1 {
+    font-size: calc(var(--base-size) * 2);
+}
+
+p {
+    font-size: var(--base-size);
+}
+```
+
+លទ្ធផល៖
+
+- Heading មានទំហំ 32px។
+- Paragraph មានទំហំ 16px។
+
+## 5.2. ប្រើ calc() សម្រាប់ Spacing
+
+```css
+:root {
+    --spacing-unit: 8px;
+}
+
+.box {
+    padding: calc(var(--spacing-unit) * 2);
+    margin-bottom: calc(var(--spacing-unit) * 3);
+}
+```
+
+លទ្ធផល៖
+
+- Padding = 16px។
+- Margin Bottom = 24px។
+
+## 5.3. ប្រើ calc() សម្រាប់ Layout
+
+```css
+:root {
+    --sidebar-width: 250px;
+}
+
+.main-content {
+    width: calc(100% - var(--sidebar-width));
+}
+```
+
+វាមានប្រយោជន៍សម្រាប់ Layout ដែលមាន Sidebar និង Main Content។
+
+---
+
+# ជំពូកទី៦៖ តើ Theme Tokens ជាអ្វី?
+
+## 6.1. និយមន័យ Theme Tokens
+
+Theme Tokens គឺជាការកំណត់តម្លៃរចនាប័ទ្មដែលមានឈ្មោះច្បាស់លាស់ សម្រាប់ប្រើប្រាស់ក្នុង Design System របស់ Website ឬ Application។
+
+វាអាចរួមបញ្ចូល៖
+
+- Color Tokens
+- Typography Tokens
+- Spacing Tokens
+- Border Tokens
+- Shadow Tokens
+- Radius Tokens
+- Layout Tokens
+- Animation Tokens
+
+Theme Tokens ជួយឱ្យយើងគ្រប់គ្រងរូបរាង និងរចនាប័ទ្មរបស់ Website តាមប្រព័ន្ធតែមួយ។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    /* Color Tokens */
+    --color-primary: #2563eb;
+    --color-secondary: #64748b;
+    --color-success: #16a34a;
+    --color-danger: #dc2626;
+
+    /* Typography Tokens */
+    --font-family: Arial, sans-serif;
+    --font-size-small: 14px;
+    --font-size-medium: 16px;
+    --font-size-large: 24px;
+
+    /* Spacing Tokens */
+    --space-small: 8px;
+    --space-medium: 16px;
+    --space-large: 24px;
+
+    /* Radius Tokens */
+    --radius-small: 4px;
+    --radius-medium: 8px;
+    --radius-large: 16px;
+}
+```
+
+ការបែងចែកជា Tokens បែបនេះធ្វើឱ្យយើងងាយស្រួលស្វែងរក និងកែប្រែតម្លៃនីមួយៗ។
+
+---
+
+# ជំពូកទី៧៖ ប្រភេទនៃ Theme Tokens
+
+## 7.1. Color Tokens
+
+Color Tokens គឺជាអថេរសម្រាប់គ្រប់គ្រងពណ៌។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --color-primary: #2563eb;
+    --color-secondary: #64748b;
+    --color-success: #16a34a;
+    --color-warning: #f59e0b;
+    --color-danger: #dc2626;
+
+    --color-white: #ffffff;
+    --color-black: #000000;
+    --color-gray: #64748b;
+}
+```
+
+ការប្រើប្រាស់៖
+
+```css
+button {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}
+
+.alert {
+    background-color: var(--color-warning);
+}
+```
+
+## 7.2. Typography Tokens
+
+Typography Tokens គឺជាការកំណត់រចនាប័ទ្មអក្សរ។
+
+វារួមមាន៖
+
+- Font Family
+- Font Size
+- Font Weight
+- Line Height
+- Letter Spacing
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --font-family: Arial, sans-serif;
+
+    --font-size-xs: 12px;
+    --font-size-sm: 14px;
+    --font-size-md: 16px;
+    --font-size-lg: 20px;
+    --font-size-xl: 28px;
+
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-bold: 700;
+
+    --line-height-normal: 1.5;
+    --line-height-heading: 1.2;
+}
+```
+
+ការប្រើប្រាស់៖
+
+```css
+body {
+    font-family: var(--font-family);
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-normal);
+}
+
+h1 {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+}
+```
+
+## 7.3. Spacing Tokens
+
+Spacing Tokens គឺជាការកំណត់ចន្លោះសម្រាប់ Element ផ្សេងៗ។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 64px;
+}
+```
+
+ការប្រើប្រាស់៖
+
+```css
+.card {
+    padding: var(--space-4);
+    margin-bottom: var(--space-5);
+}
+
+.section {
+    padding: var(--space-7);
+}
+```
+
+## 7.4. Border Radius Tokens
+
+Border Radius Tokens គឺជាការកំណត់ភាពមូលជ្រុងរបស់ Element។
+
+```css
+:root {
+    --radius-none: 0;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-full: 9999px;
+}
+```
+
+ការប្រើប្រាស់៖
+
+```css
+.card {
+    border-radius: var(--radius-lg);
+}
+
+button {
+    border-radius: var(--radius-md);
+}
+
+.avatar {
+    border-radius: var(--radius-full);
+}
+```
+
+## 7.5. Shadow Tokens
+
+Shadow Tokens គឺជាការកំណត់ស្រមោលរបស់ Element។
+
+```css
+:root {
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+    --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.1);
+
+    --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.15);
+}
+```
+
+ការប្រើប្រាស់៖
+
+```css
+.card {
+    box-shadow: var(--shadow-md);
+}
+
+.modal {
+    box-shadow: var(--shadow-lg);
+}
+```
+
+## 7.6. Animation Tokens
+
+Animation Tokens ជួយគ្រប់គ្រងរយៈពេលនៃចលនា និង Transition។
+
+```css
+:root {
+    --transition-fast: 150ms;
+    --transition-normal: 300ms;
+    --transition-slow: 500ms;
+
+    --ease-default: ease;
+    --ease-smooth: ease-in-out;
+}
+```
+
+ការប្រើប្រាស់៖
+
+```css
+button {
+    transition:
+        background-color var(--transition-normal)
+        var(--ease-smooth);
+}
+```
+
+---
+
+# ជំពូកទី៨៖ ការបង្កើត Light Theme និង Dark Theme
+
+## 8.1. តើ Light Theme ជាអ្វី?
+
+Light Theme គឺជារចនាប័ទ្មដែលប្រើពណ៌ផ្ទៃខាងក្រោយភ្លឺ ដូចជា៖
+
+- ពណ៌ស
+- ប្រផេះស្រាល
+- ពណ៌អក្សរងងឹត
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --background-color: #ffffff;
+    --surface-color: #f8fafc;
+    --text-color: #1e293b;
+    --border-color: #e2e8f0;
+}
+```
+
+## 8.2. តើ Dark Theme ជាអ្វី?
+
+Dark Theme គឺជារចនាប័ទ្មដែលប្រើពណ៌ផ្ទៃខាងក្រោយងងឹត ដូចជា៖
+
+- ខ្មៅ
+- ប្រផេះងងឹត
+- ពណ៌អក្សរស្រាល
+
+ឧទាហរណ៍៖
+
+```css
+[data-theme="dark"] {
+    --background-color: #0f172a;
+    --surface-color: #1e293b;
+    --text-color: #f8fafc;
+    --border-color: #334155;
+}
+```
+
+## 8.3. បង្កើតប្រព័ន្ធ Theme ពេញលេញ
+
+```css
+:root {
+    /* Light Theme */
+
+    color-scheme: light;
+
+    --background-color: #ffffff;
+    --surface-color: #f8fafc;
+    --text-color: #1e293b;
+    --secondary-text: #64748b;
+    --border-color: #e2e8f0;
+
+    --primary-color: #2563eb;
+    --primary-hover: #1d4ed8;
+}
+
+[data-theme="dark"] {
+    /* Dark Theme */
+
+    color-scheme: dark;
+
+    --background-color: #0f172a;
+    --surface-color: #1e293b;
+    --text-color: #f8fafc;
+    --secondary-text: #94a3b8;
+    --border-color: #334155;
+
+    --primary-color: #60a5fa;
+    --primary-hover: #93c5fd;
+}
+
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.card {
+    background-color: var(--surface-color);
+    border: 1px solid var(--border-color);
+}
+
+button {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+button:hover {
+    background-color: var(--primary-hover);
+}
+```
+
+ការពន្យល់៖
+
+នៅក្នុង `:root` យើងកំណត់ Light Theme ជាលំនាំដើម។
+
+នៅក្នុង `[data-theme="dark"]` យើងកំណត់តម្លៃថ្មីសម្រាប់ Dark Theme។
+
+នៅពេល Element មួយមាន Attribute `data-theme="dark"` អថេរដែលស្ថិតក្នុង Scope របស់វានឹងទទួលតម្លៃថ្មី។
+
+---
+
+# ជំពូកទី៩៖ ការប្រើ JavaScript ដើម្បីប្ដូរ Theme
+
+CSS អាចកំណត់ Theme បាន ប៉ុន្តែប្រសិនបើយើងចង់ឱ្យអ្នកប្រើប្រាស់ចុចប៊ូតុងដើម្បីប្ដូរ Theme យើងអាចប្រើ JavaScript បាន។
+
+## 9.1. បង្កើត HTML
+
+```html
+<button id="theme-toggle">
+    Change Theme
+</button>
+
+<div class="card">
+    <h2>CSS Theme System</h2>
+    <p>Learn how to switch themes.</p>
+</div>
+```
+
+## 9.2. បង្កើត CSS
+
+```css
+:root {
+    color-scheme: light;
+
+    --bg: #ffffff;
+    --text: #1e293b;
+    --surface: #f1f5f9;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg: #0f172a;
+    --text: #f8fafc;
+    --surface: #1e293b;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+.card {
+    background: var(--surface);
+    padding: 20px;
+    border-radius: 12px;
+}
+```
+
+## 9.3. បង្កើត JavaScript
+
+```javascript
+const themeButton = document.getElementById("theme-toggle");
+
+themeButton.addEventListener("click", () => {
+
+    const currentTheme =
+        document.documentElement.getAttribute("data-theme");
+
+    const newTheme =
+        currentTheme === "dark" ? "light" : "dark";
+
+    document.documentElement.setAttribute(
+        "data-theme",
+        newTheme
+    );
+
+});
+```
+
+ការពន្យល់៖
+
+1. `getElementById()` ប្រើសម្រាប់ស្វែងរកប៊ូតុង។
+2. `addEventListener()` ប្រើសម្រាប់ចាប់យកព្រឹត្តិការណ៍ Click។
+3. `getAttribute()` ប្រើសម្រាប់អានតម្លៃ Attribute។
+4. Ternary Operator ប្រើសម្រាប់សម្រេចថាត្រូវប្ដូរទៅ Theme ណា។
+5. `setAttribute()` ប្រើសម្រាប់កំណត់ Theme ថ្មី។
+
+លទ្ធផល៖ នៅពេលចុចប៊ូតុង Website នឹងប្ដូររវាង Light Theme និង Dark Theme។
+
+---
+
+## 9.4. រក្សាទុក Theme ដោយប្រើ localStorage
+
+ប្រសិនបើអ្នក Refresh Website Theme នឹងត្រឡប់ទៅសភាពដើម ប្រសិនបើមិនបានរក្សាទុកវា។
+
+ដើម្បីដោះស្រាយបញ្ហានេះ យើងអាចប្រើ `localStorage`។
+
+JavaScript ពេញលេញ៖
+
+```javascript
+const themeButton = document.getElementById("theme-toggle");
+
+const root = document.documentElement;
+
+// Load saved theme
+const savedTheme = localStorage.getItem("theme");
+
+if (savedTheme) {
+    root.setAttribute("data-theme", savedTheme);
+}
+
+// Toggle theme
+themeButton.addEventListener("click", () => {
+
+    const currentTheme =
+        root.getAttribute("data-theme") || "light";
+
+    const newTheme =
+        currentTheme === "dark" ? "light" : "dark";
+
+    root.setAttribute("data-theme", newTheme);
+
+    // Save theme
+    localStorage.setItem("theme", newTheme);
+
+});
+```
+
+អត្ថប្រយោជន៍៖
+
+- Theme ត្រូវបានរក្សាទុក។
+- Refresh Website មិនធ្វើឱ្យបាត់ Theme ដែលបានជ្រើសរើស។
+- បិទ Browser ហើយបើកឡើងវិញ ក៏អាចរក្សាទុក Theme បានដែរ។
+
+ចំណាំ៖ `localStorage` រក្សាទុកទិន្នន័យតាម Origin របស់ Website។
+
+---
+
+# ជំពូកទី១០៖ ការប្រើ @property
+
+## 10.1. តើ @property ជាអ្វី?
+
+`@property` គឺជា CSS At-rule ដែលអនុញ្ញាតឱ្យអ្នកកំណត់លក្ខណៈរបស់ CSS Custom Properties ជាក់លាក់។
+
+វាអាចកំណត់៖
+
+- Syntax របស់តម្លៃ។
+- តម្លៃដំបូង (Initial Value)។
+- ការស្នងតម្លៃ (Inheritance)។
+
+ឧទាហរណ៍៖
+
+```css
+@property --main-color {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: blue;
+}
+```
+
+ការពន្យល់៖
+
+`syntax: "<color>"`
+
+កំណត់ថាអថេរនេះត្រូវទទួលតម្លៃប្រភេទពណ៌។
+
+`inherits: true`
+
+អនុញ្ញាតឱ្យអថេរនេះស្នងតម្លៃទៅ Element កូន។
+
+`initial-value: blue`
+
+កំណត់តម្លៃដំបូងជាពណ៌ខៀវ។
+
+## 10.2. ប្រើ @property ជាមួយ Animation
+
+ឧទាហរណ៍៖
+
+```css
+@property --progress {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+}
+
+.loader {
+    --progress: 0%;
+
+    width: 200px;
+    height: 20px;
+
+    background:
+        linear-gradient(
+            to right,
+            blue var(--progress),
+            lightgray var(--progress)
+        );
+
+    transition: --progress 1s ease;
+}
+
+.loader:hover {
+    --progress: 100%;
+}
+```
+
+ក្នុងឧទាហរណ៍នេះ Custom Property `--progress` អាចធ្វើ Transition ដោយសារយើងបានចុះបញ្ជីវាជាមួយ `@property`។
+
+ចំណាំ៖ Browser ចាស់ៗមួយចំនួនអាចមិនគាំទ្រ `@property`។ គួរពិនិត្យ Browser Compatibility មុនប្រើក្នុង Project ពិត។
+
+---
+
+# ជំពូកទី១១៖ Design Tokens Architecture
+
+## 11.1. តើ Design Tokens Architecture ជាអ្វី?
+
+Design Tokens Architecture គឺជារបៀបរៀបចំ និងគ្រប់គ្រង Design Tokens ឱ្យមានរចនាសម្ព័ន្ធច្បាស់លាស់។
+
+វាមានសារៈសំខាន់សម្រាប់ Project ធំៗ ដូចជា៖
+
+- Dashboard
+- Admin Panel
+- E-commerce Website
+- Learning Management System
+- SaaS Application
+- Enterprise Web Application
+
+## 11.2. បែងចែក Tokens ជា 3 កម្រិត
+
+ការរៀបចំដែលមានប្រយោជន៍មួយ គឺការបែងចែកជា 3 កម្រិត៖
+
+### កម្រិតទី១៖ Primitive Tokens
+
+Primitive Tokens គឺជាតម្លៃដើម ដែលរក្សាទុកតម្លៃពិតៗ។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    /* Primitive Colors */
+
+    --blue-500: #3b82f6;
+    --blue-600: #2563eb;
+
+    --gray-100: #f1f5f9;
+    --gray-300: #cbd5e1;
+    --gray-700: #334155;
+
+    --white: #ffffff;
+    --black: #000000;
+}
+```
+
+### កម្រិតទី២៖ Semantic Tokens
+
+Semantic Tokens គឺជាឈ្មោះដែលបញ្ជាក់ពីតួនាទីរបស់តម្លៃនីមួយៗ។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --color-primary: var(--blue-600);
+    --color-background: var(--white);
+    --color-text: var(--gray-700);
+    --color-border: var(--gray-300);
+}
+```
+
+ឧទាហរណ៍នៃការយល់ដឹង៖
+
+`--blue-600` ប្រាប់ថាវាជាពណ៌ខៀវកម្រិតណាមួយ។
+
+ប៉ុន្តែ `--color-primary` ប្រាប់ថាពណ៌នេះមានតួនាទីជាពណ៌ចម្បងរបស់ Website។
+
+### កម្រិតទី៣៖ Component Tokens
+
+Component Tokens គឺជាអថេរដែលប្រើសម្រាប់ Component ជាក់លាក់។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --button-background: var(--color-primary);
+    --button-text: var(--white);
+    --button-radius: 8px;
+
+    --card-background: var(--color-background);
+    --card-border: var(--color-border);
+    --card-radius: 12px;
+}
+```
+
+ការប្រើប្រាស់៖
+
+```css
+button {
+    background: var(--button-background);
+    color: var(--button-text);
+    border-radius: var(--button-radius);
+}
+
+.card {
+    background: var(--card-background);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+}
+```
+
+អត្ថប្រយោជន៍នៃ Architecture នេះគឺធ្វើឱ្យការកែប្រែ Design មានភាពងាយស្រួល និងមានស្ថិរភាព។
+
+---
+
+# ជំពូកទី១២៖ ការរៀបចំ CSS Files សម្រាប់ Theme System
+
+នៅក្នុង Project ធំៗ យើងមិនគួរដាក់ CSS ទាំងអស់នៅក្នុង File តែមួយទេ។
+
+យើងអាចរៀបចំ Folder ដូចខាងក្រោម៖
+
+```text
+project/
+│
+├── index.html
+│
+├── css/
+│   ├── main.css
+│   │
+│   ├── tokens/
+│   │   ├── colors.css
+│   │   ├── typography.css
+│   │   ├── spacing.css
+│   │   └── shadows.css
+│   │
+│   ├── themes/
+│   │   ├── light.css
+│   │   └── dark.css
+│   │
+│   └── components/
+│       ├── buttons.css
+│       ├── cards.css
+│       └── navbar.css
+│
+└── js/
+    └── theme.js
+```
+
+## 12.1. main.css
+
+```css
+@import url("./tokens/colors.css");
+@import url("./tokens/typography.css");
+@import url("./tokens/spacing.css");
+
+@import url("./themes/light.css");
+@import url("./themes/dark.css");
+
+@import url("./components/buttons.css");
+@import url("./components/cards.css");
+```
+
+## 12.2. colors.css
+
+```css
+:root {
+    --blue-500: #3b82f6;
+    --blue-600: #2563eb;
+
+    --gray-100: #f1f5f9;
+    --gray-500: #64748b;
+    --gray-900: #0f172a;
+}
+```
+
+## 12.3. light.css
+
+```css
+:root {
+    color-scheme: light;
+
+    --background: #ffffff;
+    --surface: #f8fafc;
+    --text: #1e293b;
+    --border: #e2e8f0;
+    --primary: var(--blue-600);
+}
+```
+
+## 12.4. dark.css
+
+```css
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --background: #0f172a;
+    --surface: #1e293b;
+    --text: #f8fafc;
+    --border: #334155;
+    --primary: #60a5fa;
+}
+```
+
+## 12.5. buttons.css
+
+```css
+button {
+    background: var(--primary);
+    color: white;
+
+    padding: 12px 20px;
+
+    border: none;
+    border-radius: 8px;
+
+    cursor: pointer;
+    transition: opacity 0.3s;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+```
+
+ចំណាំ៖ `@import` អាចបង្កើតការផ្ទុក CSS ជាលំដាប់ និងអាចប៉ះពាល់ដល់ Performance។ សម្រាប់ Project ធំៗ អាចប្រើ CSS Bundler ដើម្បីបញ្ចូលឯកសារទាំងនេះជាឯកសារតែមួយ។
+
+---
+
+# ជំពូកទី១៣៖ ការប្រើ prefers-color-scheme
+
+## 13.1. តើ prefers-color-scheme ជាអ្វី?
+
+`prefers-color-scheme` គឺជា CSS Media Feature ដែលអាចពិនិត្យមើលថាតើអ្នកប្រើប្រាស់បានកំណត់ពណ៌ Theme នៅក្នុងប្រព័ន្ធប្រតិបត្តិការ ឬ Browser ជា Light ឬ Dark។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --background: white;
+    --text: black;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: #0f172a;
+        --text: white;
+    }
+}
+
+body {
+    background: var(--background);
+    color: var(--text);
+}
+```
+
+ការពន្យល់៖
+
+- ប្រសិនបើប្រព័ន្ធអ្នកប្រើប្រាស់កំណត់ជា Light Mode នោះ Website ប្រើពណ៌ស។
+- ប្រសិនបើប្រព័ន្ធអ្នកប្រើប្រាស់កំណត់ជា Dark Mode នោះ Website ប្រើពណ៌ងងឹត។
+
+## 13.2. បែងចែក System Theme និង Manual Theme
+
+នៅក្នុង Website ពិតប្រាកដ យើងអាចអនុញ្ញាតឱ្យអ្នកប្រើប្រាស់មានជម្រើស 3៖
+
+1. Light
+2. Dark
+3. System
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    color-scheme: light;
+
+    --bg: white;
+    --text: #1e293b;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        color-scheme: dark;
+
+        --bg: #0f172a;
+        --text: #f8fafc;
+    }
+}
+
+[data-theme="light"] {
+    color-scheme: light;
+
+    --bg: white;
+    --text: #1e293b;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg: #0f172a;
+    --text: #f8fafc;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+```
+
+នៅក្នុងករណីនេះ៖
+
+- មិនមាន `data-theme` គឺប្រើ System Theme។
+- `data-theme="light"` គឺបង្ខំឱ្យប្រើ Light Theme។
+- `data-theme="dark"` គឺបង្ខំឱ្យប្រើ Dark Theme។
+
+---
+
+# ជំពូកទី១៤៖ ការប្រើ CSS Custom Properties ជាមួយ JavaScript ដោយផ្ទាល់
+
+ក្រៅពីការប្រើ `data-theme` អ្នកក៏អាចកែប្រែ Custom Properties តាមរយៈ JavaScript បានដែរ។
+
+## 14.1. កែប្រែតម្លៃ Variable
+
+```javascript
+document.documentElement.style.setProperty(
+    "--primary-color",
+    "red"
+);
+```
+
+កូដនេះនឹងផ្លាស់ប្ដូរ `--primary-color` នៅក្នុង Root Element ទៅជាពណ៌ក្រហម។
+
+## 14.2. អានតម្លៃ Variable
+
+```javascript
+const styles = getComputedStyle(document.documentElement);
+
+const primaryColor = styles.getPropertyValue("--primary-color");
+
+console.log(primaryColor);
+```
+
+`getComputedStyle()` ប្រើសម្រាប់អានរចនាប័ទ្មដែល Browser បានគណនា។
+
+`getPropertyValue()` ប្រើសម្រាប់អានតម្លៃ Custom Property។
+
+## 14.3. លុប Variable Inline
+
+```javascript
+document.documentElement.style.removeProperty(
+    "--primary-color"
+);
+```
+
+វាលុបការកំណត់ Inline របស់ Custom Property នៅលើ Root Element ហើយ Browser នឹងអនុវត្ត Cascade និង Inheritance ដើម្បីស្វែងរកតម្លៃដែលនៅសល់។
+
+---
+
+# ជំពូកទី១៥៖ Best Practices សម្រាប់ CSS Custom Properties
+
+ការប្រើ CSS Custom Properties ឱ្យមានប្រសិទ្ធភាពត្រូវអនុវត្តតាមគោលការណ៍មួយចំនួន។
+
+## 15.1. ប្រើឈ្មោះឱ្យមានន័យ
+
+មិនគួរប្រើឈ្មោះអថេរដែលមិនបញ្ជាក់ពីមុខងារ។
+
+មិនល្អ៖
+
+```css
+:root {
+    --c1: blue;
+    --x2: 16px;
+    --v3: 10px;
+}
+```
+
+ល្អ៖
+
+```css
+:root {
+    --primary-color: blue;
+    --base-font-size: 16px;
+    --card-radius: 10px;
+}
+```
+
+## 15.2. រៀបចំ Variables ជាក្រុម
+
+```css
+:root {
+
+    /* Colors */
+    --primary: #2563eb;
+    --secondary: #64748b;
+
+    /* Typography */
+    --font-size: 16px;
+    --font-weight: 400;
+
+    /* Spacing */
+    --space-sm: 8px;
+    --space-md: 16px;
+
+    /* Radius */
+    --radius: 8px;
+
+}
+```
+
+## 15.3. ប្រើ Semantic Naming
+
+គួរប្រើឈ្មោះដែលបញ្ជាក់ពីតួនាទីរបស់វា។
+
+ឧទាហរណ៍៖
+
+```css
+--background-color
+--text-color
+--border-color
+--button-background
+--card-background
+```
+
+ជាជាងប្រើឈ្មោះដែលបញ្ជាក់តែពណ៌ដូចជា៖
+
+```css
+--blue
+--gray
+--white
+```
+
+ទោះយ៉ាងណា ឈ្មោះពណ៌ដូចជា `--blue-500` នៅតែមានប្រយោជន៍សម្រាប់ Primitive Tokens។
+
+## 15.4. កុំបង្កើត Variables ច្រើនដោយមិនចាំបាច់
+
+ការបង្កើតអថេរច្រើនពេកដោយគ្មានរចនាសម្ព័ន្ធច្បាស់លាស់ អាចធ្វើឱ្យ Project កាន់តែពិបាកគ្រប់គ្រង។
+
+គួរបង្កើតតែ Variables ដែលមានមុខងារច្បាស់លាស់ និងអាចប្រើប្រាស់ឡើងវិញបាន។
+
+## 15.5. គិតគូរអំពី Accessibility
+
+ពេលបង្កើត Theme គួរពិនិត្យភាពផ្ទុយគ្នារវាងពណ៌អក្សរ និងពណ៌ផ្ទៃខាងក្រោយ (Color Contrast)។
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --background: #ffffff;
+    --text: #1e293b;
+}
+```
+
+ការប្រើពណ៌អក្សរងងឹតលើផ្ទៃខាងក្រោយស អាចជួយឱ្យអានបានងាយស្រួល។
+
+គួរប្រើឧបករណ៍ពិនិត្យ Contrast ដើម្បីធានាថាពណ៌មានភាពងាយស្រួលក្នុងការអាន។
+
+---
+
+# ជំពូកទី១៦៖ កំហុសដែលជួបប្រទះញឹកញាប់
+
+## 16.1. ភ្លេចសរសេរ Double Hyphen
+
+ខុស៖
+
+```css
+:root {
+    primary-color: blue;
+}
+```
+
+ត្រូវ៖
+
+```css
+:root {
+    --primary-color: blue;
+}
+```
+
+## 16.2. ភ្លេចប្រើ var()
+
+ខុស៖
+
+```css
+h1 {
+    color: --primary-color;
+}
+```
+
+ត្រូវ៖
+
+```css
+h1 {
+    color: var(--primary-color);
+}
+```
+
+## 16.3. Variable មិនស្ថិតក្នុង Scope
+
+ឧទាហរណ៍៖
+
+```css
+.container {
+    --main-color: red;
+}
+
+h1 {
+    color: var(--main-color);
+}
+```
+
+ប្រសិនបើ `<h1>` ស្ថិតនៅខាងក្រៅ `.container` វានឹងមិនទទួលបានតម្លៃនេះទេ។
+
+ដំណោះស្រាយ៖
+
+```css
+:root {
+    --main-color: red;
+}
+```
+
+ឬដាក់ Element ឱ្យស្ថិតក្នុង Scope ដែលបានកំណត់។
+
+## 16.4. ប្រើតម្លៃមិនត្រឹមត្រូវ
+
+ឧទាហរណ៍៖
+
+```css
+:root {
+    --primary-color: 20px;
+}
+
+button {
+    background-color: var(--primary-color);
+}
+```
+
+បញ្ហាគឺ `background-color` មិនទទួលយក `20px` ជាតម្លៃពណ៌ទេ។
+
+ត្រូវកែទៅជា៖
+
+```css
+:root {
+    --primary-color: blue;
+}
+```
+
+## 16.5. ច្រឡំ Custom Properties ជាមួយ Sass Variables
+
+CSS Custom Properties៖
+
+```css
+:root {
+    --primary-color: blue;
+}
+
+button {
+    color: var(--primary-color);
+}
+```
+
+Sass Variables៖
+
+```scss
+$primary-color: blue;
+
+button {
+    color: $primary-color;
+}
+```
+
+ភាពខុសគ្នា៖
+
+| CSS Custom Properties | Sass Variables |
+|---|---|
+| ប្រើសញ្ញា `--` | ប្រើសញ្ញា `$` |
+| ប្រើ `var()` ដើម្បីហៅ | ប្រើឈ្មោះអថេរដោយផ្ទាល់ |
+| មាននៅក្នុង Browser Runtime | ត្រូវ Compile ជា CSS |
+| គាំទ្រ Inheritance | មិនដំណើរការតាម CSS Inheritance |
+| អាចកែប្រែដោយ JavaScript | មិនមានជា Sass Variable នៅ Runtime |
+
+---
+
+# ជំពូកទី១៧៖ គម្រោងអនុវត្តជាក់ស្តែង
+
+## Project: Modern Theme Dashboard
+
+គោលបំណង៖ បង្កើត Dashboard មួយដែលអាចប្ដូរ Light Theme និង Dark Theme ដោយប្រើ CSS Custom Properties និង JavaScript។
+
+មុខងារដែលត្រូវមាន៖
+
+1. Header
+2. Sidebar
+3. Main Content
+4. Dashboard Cards
+5. Theme Switch Button
+6. Theme Persistence
+7. Responsive Layout
+
+### 17.1. HTML
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Theme Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="header">
+
+        <h1>My Dashboard</h1>
+
+        <button id="theme-toggle">
+            Toggle Theme
+        </button>
+
+    </header>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <h2>Menu</h2>
+
+            <ul>
+                <li>Dashboard</li>
+                <li>Profile</li>
+                <li>Settings</li>
+            </ul>
+
+        </aside>
+
+        <main class="content">
+
+            <h2>Dashboard Overview</h2>
+
+            <div class="cards">
+
+                <div class="card">
+                    <h3>Users</h3>
+                    <p>1,250</p>
+                </div>
+
+                <div class="card">
+                    <h3>Revenue</h3>
+                    <p>$5,200</p>
+                </div>
+
+                <div class="card">
+                    <h3>Orders</h3>
+                    <p>350</p>
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
+```
+
+### 17.2. CSS
+
+```css
+:root {
+
+    color-scheme: light;
+
+    /* Colors */
+
+    --primary: #2563eb;
+
+    --background: #f8fafc;
+    --surface: #ffffff;
+
+    --text: #1e293b;
+    --secondary-text: #64748b;
+
+    --border: #e2e8f0;
+
+    /* Spacing */
+
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+
+    /* Radius */
+
+    --radius: 12px;
+
+    /* Shadow */
+
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+}
+
+[data-theme="dark"] {
+
+    color-scheme: dark;
+
+    --primary: #60a5fa;
+
+    --background: #0f172a;
+    --surface: #1e293b;
+
+    --text: #f8fafc;
+    --secondary-text: #94a3b8;
+
+    --border: #334155;
+
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+
+    margin: 0;
+
+    font-family: Arial, sans-serif;
+
+    background: var(--background);
+    color: var(--text);
+
+    transition:
+        background-color 0.3s,
+        color 0.3s;
+
+}
+
+.header {
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: var(--space-md) var(--space-lg);
+
+    background: var(--surface);
+
+    border-bottom: 1px solid var(--border);
+
+}
+
+button {
+
+    padding: 10px 16px;
+
+    background: var(--primary);
+
+    color: white;
+
+    border: none;
+
+    border-radius: var(--radius);
+
+    cursor: pointer;
+
+}
+
+.layout {
+
+    display: flex;
+
+    min-height: calc(100vh - 70px);
+
+}
+
+.sidebar {
+
+    width: 230px;
+
+    padding: var(--space-lg);
+
+    background: var(--surface);
+
+    border-right: 1px solid var(--border);
+
+}
+
+.sidebar ul {
+
+    padding: 0;
+    list-style: none;
+
+}
+
+.sidebar li {
+
+    padding: var(--space-md) 0;
+
+    color: var(--secondary-text);
+
+}
+
+.content {
+
+    flex: 1;
+
+    padding: var(--space-lg);
+
+}
+
+.cards {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(200px, 1fr));
+
+    gap: var(--space-lg);
+
+}
+
+.card {
+
+    padding: var(--space-lg);
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
+
+}
+
+.card p {
+
+    color: var(--primary);
+
+    font-size: 24px;
+
+    font-weight: bold;
+
+}
+
+@media (max-width: 600px) {
+
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+}
+```
+
+### 17.3. JavaScript
+
+```javascript
+const themeButton = document.getElementById("theme-toggle");
+
+const root = document.documentElement;
+
+// Load saved theme
+const savedTheme = localStorage.getItem("dashboard-theme");
+
+if (savedTheme === "light" || savedTheme === "dark") {
+
+    root.setAttribute("data-theme", savedTheme);
+
+}
+
+// Toggle theme
+themeButton.addEventListener("click", () => {
+
+    const currentTheme =
+        root.getAttribute("data-theme") || "light";
+
+    const newTheme =
+        currentTheme === "light" ? "dark" : "light";
+
+    root.setAttribute("data-theme", newTheme);
+
+    localStorage.setItem("dashboard-theme", newTheme);
+
+});
+```
+
+### 17.4. លទ្ធផលដែលរំពឹងទុក
+
+បន្ទាប់ពីអនុវត្តគម្រោងនេះ អ្នកនឹងទទួលបាន៖
+
+- Dashboard ដែលមានរចនាសម្ព័ន្ធទំនើប។
+- ប្រព័ន្ធ CSS Variables។
+- ប្រព័ន្ធ Theme Tokens។
+- Light Theme និង Dark Theme។
+- ប៊ូតុងប្ដូរ Theme។
+- ប្រព័ន្ធរក្សាទុក Theme។
+- Responsive Layout សម្រាប់ទូរស័ព្ទ និងកុំព្យូទ័រ។
+
+---
+
+# ជំពូកទី១៨៖ លំហាត់អនុវត្ត
+
+## លំហាត់ទី១៖ បង្កើត CSS Variables
+
+បង្កើត Variables ចំនួន 5 ដូចខាងក្រោម៖
+
+1. Primary Color
+2. Secondary Color
+3. Font Size
+4. Border Radius
+5. Background Color
+
+បន្ទាប់មកប្រើវាជាមួយ៖
+
+- `body`
+- `h1`
+- `button`
+- `.card`
+
+## លំហាត់ទី២៖ បង្កើត Theme System
+
+បង្កើតប្រព័ន្ធ Theme ចំនួន 2៖
+
+- Light Theme
+- Dark Theme
+
+តម្រូវឱ្យប្រើ៖
+
+```css
+:root
+```
+
+និង
+
+```css
+[data-theme="dark"]
+```
+
+## លំហាត់ទី៣៖ JavaScript Theme Switcher
+
+បង្កើតប៊ូតុងមួយដែលអាច៖
+
+1. ប្ដូរពី Light ទៅ Dark។
+2. ប្ដូរពី Dark ទៅ Light។
+3. រក្សាទុក Theme ក្នុង localStorage។
+4. អាន Theme ពី localStorage នៅពេលបើក Website។
+
+## លំហាត់ទី៤៖ Design Tokens
+
+បង្កើត Design Tokens ចំនួន 3 ក្រុម៖
+
+- Primitive Tokens
+- Semantic Tokens
+- Component Tokens
+
+ត្រូវប្រើវាជាមួយ Button និង Card។
+
+## លំហាត់ទី៥៖ Advanced Challenge
+
+បង្កើត Website មួយដែលមាន៖
+
+- Light Theme
+- Dark Theme
+- System Theme
+- Primary Color Customization
+- Font Size Customization
+- Spacing Customization
+- Theme Persistence
+- Responsive Design
+
+---
+
+# ជំពូកទី១៩៖ សំណួរត្រួតពិនិត្យចំណេះដឹង
+
+**សំណួរទី១៖** តើ CSS Custom Properties គឺជាអ្វី?
+
+**សំណួរទី២៖** តើសញ្ញាអ្វីដែលត្រូវប្រើសម្រាប់បង្កើត CSS Custom Properties?
+
+**សំណួរទី៣៖** តើ `:root` មានតួនាទីអ្វី?
+
+**សំណួរទី៤៖** តើ `var()` ប្រើសម្រាប់អ្វី?
+
+**សំណួរទី៥៖** តើ Fallback Value មានន័យដូចម្ដេច?
+
+**សំណួរទី៦៖** តើ Global Scope និង Local Scope ខុសគ្នាដូចម្ដេច?
+
+**សំណួរទី៧៖** តើ Variable Inheritance ជាអ្វី?
+
+**សំណួរទី៨៖** តើ Theme Tokens មានតួនាទីអ្វី?
+
+**សំណួរទី៩៖** តើ Primitive Tokens និង Semantic Tokens ខុសគ្នាដូចម្ដេច?
+
+**សំណួរទី១០៖** តើ `@property` ប្រើសម្រាប់អ្វី?
+
+**សំណួរទី១១៖** តើ `prefers-color-scheme` មានតួនាទីអ្វី?
+
+**សំណួរទី១២៖** តើ JavaScript អាចកែប្រែ CSS Custom Properties ដោយរបៀបណា?
+
+**សំណួរទី១៣៖** តើ `localStorage` អាចជួយដល់ Theme System ដូចម្ដេច?
+
+**សំណួរទី១៤៖** ហេតុអ្វីបានជាគួរប្រើ Semantic Naming?
+
+**សំណួរទី១៥៖** តើ Design Tokens Architecture មានអត្ថប្រយោជន៍អ្វីខ្លះ?
+
+---
+
+# ជំពូកទី២០៖ សេចក្ដីសន្និដ្ឋាន
+
+CSS Custom Properties និង Theme Tokens គឺជាបច្ចេកទេសដ៏សំខាន់សម្រាប់ការអភិវឌ្ឍ Website និង Web Application សម័យទំនើប។
+
+CSS Custom Properties ជួយឱ្យយើងអាចរក្សាទុក និងប្រើប្រាស់តម្លៃ CSS ឡើងវិញបាន។ ចំណែក Theme Tokens ជួយរៀបចំតម្លៃទាំងនោះឱ្យមានប្រព័ន្ធ និងមានស្តង់ដារ។
+
+ចំណេះដឹងសំខាន់ៗដែលអ្នកត្រូវចងចាំ៖
+
+1. `--variable-name` ប្រើសម្រាប់បង្កើត Custom Property។
+2. `var()` ប្រើសម្រាប់ហៅយកតម្លៃ Variable។
+3. `:root` ប្រើសម្រាប់កំណត់ Variables នៅកម្រិត Root។
+4. Scope កំណត់វិសាលភាពប្រើប្រាស់របស់ Variables។
+5. Inheritance អនុញ្ញាតឱ្យ Element កូនទទួលតម្លៃពី Element មេ។
+6. `calc()` អនុញ្ញាតឱ្យគណនាតម្លៃ CSS។
+7. Theme Tokens ជួយរៀបចំ Design System។
+8. Light Theme និង Dark Theme អាចគ្រប់គ្រងដោយ Custom Properties។
+9. JavaScript អាចកែប្រែ Variables និងប្ដូរ Theme។
+10. `localStorage` អាចរក្សាទុក Theme ដែលអ្នកប្រើប្រាស់បានជ្រើសរើស។
+11. `@property` អនុញ្ញាតឱ្យកំណត់លក្ខណៈរបស់ Custom Properties។
+12. `prefers-color-scheme` អាចរកឃើញចំណង់ចំណូលចិត្ត Theme របស់ប្រព័ន្ធអ្នកប្រើប្រាស់។
+
+**ដំបូន្មានសម្រាប់អ្នកសិក្សា៖**
+
+កុំត្រឹមតែអានមេរៀននេះប៉ុណ្ណោះ។ អ្នកគួរអនុវត្តសរសេរកូដដោយផ្ទាល់ សាកល្បងកែប្រែ Variables បង្កើត Theme ផ្សេងៗ និងបង្កើត Dashboard តូចមួយដោយប្រើ Design Tokens។
+
+នៅពេលអ្នកយល់ច្បាស់ពី CSS Custom Properties និង Theme Tokens អ្នកនឹងអាចបង្កើត Website ដែលមានរចនាសម្ព័ន្ធ CSS ល្អ ងាយស្រួលថែទាំ និងអាចពង្រីកទៅជា Design System សម្រាប់ Application ធំៗបាន។

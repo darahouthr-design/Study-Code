@@ -238,14 +238,19 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
       const lessonsBatch = writeBatch(db);
       let lessonsBatchCount = 0;
 
+      const existingCoursesMap = new Map(existingCoursesSnap.docs.map((d) => [d.id, d.data() as Course]));
+
       for (const course of SEED_COURSES) {
         const lessons = SEED_LESSONS[course.id] || [];
         if (lessons.length === 0) continue;
+        const deletedSeeds = new Set(existingCoursesMap.get(course.id)?.deletedSeedLessonIds || []);
         const existingLessonsSnap = await getDocs(collection(db, 'courses', course.id, 'lessons'));
-        const existingLessonIds = new Set(existingLessonsSnap.docs.map((d) => d.id));
+        const existingLessonsMap = new Map(existingLessonsSnap.docs.map((d) => [d.id, d.data()]));
         let addedForCourse = 0;
         for (const lesson of lessons) {
-          if (!existingLessonIds.has(lesson.id)) {
+          if (deletedSeeds.has(lesson.id)) continue;
+          const existingDoc = existingLessonsMap.get(lesson.id);
+          if (!existingDoc) {
             lessonsBatch.set(doc(db, 'courses', course.id, 'lessons', lesson.id), {
               ...lesson,
               createdAt: serverTimestamp(),
@@ -253,11 +258,26 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
             });
             lessonsBatchCount += 1;
             addedForCourse += 1;
+          } else if (
+            (lesson.id === 'lesson-css3-1' ||
+              lesson.id === 'lesson-css3-2' ||
+              lesson.id === 'lesson-course-git-github-1' ||
+              lesson.id === 'lesson-html5-0-complete-guide') &&
+            (!Array.isArray(existingDoc.blocks) || existingDoc.blocks.length <= 8) &&
+            lesson.blocks.length > 8 &&
+            existingDoc.createdAt
+          ) {
+            lessonsBatch.set(doc(db, 'courses', course.id, 'lessons', lesson.id), {
+              ...lesson,
+              createdAt: existingDoc.createdAt,
+              updatedAt: serverTimestamp(),
+            });
+            lessonsBatchCount += 1;
           }
         }
         if (addedForCourse > 0 && existingCourseIds.has(course.id)) {
           lessonsBatch.update(doc(db, 'courses', course.id), {
-            lessonCount: existingLessonIds.size + addedForCourse,
+            lessonCount: existingLessonsMap.size + addedForCourse,
             updatedAt: serverTimestamp(),
           });
         }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { deleteDoc, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
-import { Edit3, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
+import { BookOpen, Edit3, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
 import { AdminGuard } from '../../components/auth/AdminGuard';
 import { useAcademy } from '../../contexts/AcademyContext';
@@ -276,6 +277,14 @@ export function AdminCoursesPage() {
                         )}
                       </td>
                       <td className="py-3 px-4 text-right space-x-2 whitespace-nowrap">
+                        <Link
+                          to={`/admin/lessons?courseId=${encodeURIComponent(rawCourse.id)}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-blue-500/30 bg-blue-600/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600/20 text-[11px] font-semibold align-middle"
+                          title={t('admin.manageLessons')}
+                        >
+                          <BookOpen className="w-3 h-3" />
+                          {t('admin.manageLessons')}
+                        </Link>
                         <button
                           type="button"
                           onClick={() => togglePublish(rawCourse)}

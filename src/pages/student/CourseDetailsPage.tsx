@@ -42,7 +42,8 @@ export function CourseDetailsPage() {
           : query(collection(db, 'courses', courseId, 'lessons'), where('published', '==', true));
         const snap = await getDocs(q);
         if (active) {
-          const seedList = SEED_LESSONS[courseId] || [];
+          const deletedSeeds = new Set(rawCourse?.deletedSeedLessonIds || []);
+          const seedList = (SEED_LESSONS[courseId] || []).filter((s) => !deletedSeeds.has(s.id));
           if (!snap.empty) {
             const byId = new Map<string, Lesson>();
             for (const s of seedList) {
@@ -50,7 +51,18 @@ export function CourseDetailsPage() {
             }
             for (const d of snap.docs) {
               const lesson = d.data() as Lesson;
-              byId.set(lesson.id, lesson);
+              const seeded = byId.get(lesson.id);
+              const isStaleStarter =
+                seeded &&
+                (lesson.id === 'lesson-css3-1' ||
+                  lesson.id === 'lesson-css3-2' ||
+                  lesson.id === 'lesson-course-git-github-1' ||
+                  lesson.id === 'lesson-html5-0-complete-guide') &&
+                (lesson.blocks?.length || 0) <= 8 &&
+                seeded.blocks.length > 8;
+              if (!isStaleStarter) {
+                byId.set(lesson.id, lesson);
+              }
             }
             setLessons(Array.from(byId.values()).sort((a, b) => a.orderIndex - b.orderIndex));
           } else {
@@ -59,7 +71,8 @@ export function CourseDetailsPage() {
         }
       } catch {
         if (active) {
-          setLessons(SEED_LESSONS[courseId] || []);
+          const deletedSeeds = new Set(rawCourse?.deletedSeedLessonIds || []);
+          setLessons((SEED_LESSONS[courseId] || []).filter((s) => !deletedSeeds.has(s.id)));
         }
       } finally {
         if (active) setLoading(false);
@@ -69,7 +82,7 @@ export function CourseDetailsPage() {
     return () => {
       active = false;
     };
-  }, [courseId, isAdmin]);
+  }, [courseId, isAdmin, rawCourse?.deletedSeedLessonIds]);
 
   const runChallenge = async (ex: Exercise) => {
     const code = challengeCode[ex.id] ?? ex.starterCode;

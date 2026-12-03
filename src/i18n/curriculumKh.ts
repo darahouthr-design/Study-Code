@@ -1,5 +1,9 @@
 import type { Course, Exercise, Lesson, LessonBlock } from '../types/academy';
 import { HTML_FOUNDATIONS_LESSON_KH } from '../data/htmlFoundationsLesson';
+import { CSS_GRID_LESSON_KH } from '../data/cssGridLesson';
+import { CSS_CUSTOM_PROPERTIES_LESSON_KH } from '../data/cssCustomPropertiesLesson';
+import { GIT_GITHUB_LESSON_KH } from '../data/gitGithubLesson';
+import { SEED_LESSONS } from '../data/curriculumSeed';
 
 interface CourseTranslation {
   title: string;
@@ -224,46 +228,8 @@ export const LESSONS_KH: Record<string, LessonTranslation> = {
       },
     },
   },
-  'lesson-css3-1': {
-    title: 'ស្ថាបត្យកម្ម CSS Grid និង Fluid Tracks',
-    description: 'បង្កើត Grid ច្រើនជួរដែលបត់បែនស្វ័យប្រវត្តិដោយប្រើ repeat(auto-fit, minmax())។',
-    blocks: {
-      'lesson-css3-1-b5': {
-        title: 'ការពន្យល់កូដតាមបន្ទាត់',
-        content: '១. display: grid បើកដំណើរការប្លង់ Grid លើ Container។\n២. repeat(auto-fit, minmax(240px, 1fr)) រៀបចំជួរអោយតូចបំផុត 240px និងរីកស្មើគ្នា 1fr។\n៣. gap: 1.5rem កំណត់ចន្លោះស្មើគ្នារវាង Card នីមួយៗ។',
-      },
-      'lesson-css3-1-b8': {
-        title: 'សំណួរវាស់ស្ទង់ចំណេះដឹង',
-        questions: [
-          {
-            question: 'តើឯកតា 1fr តំណាងអោយអ្វីនៅក្នុង CSS Grid?',
-            options: ['១ ភីកសែល', 'មួយចំណែកនៃទំហំទំនេរដែលនៅសល់', 'ទទឹងថេរ 1rem', '១% នៃទទឹងអេក្រង់'],
-            explanation: 'ឯកតា fr ចែករំលែកទំហំទំនេរដែលនៅសល់តាមសមាមាត្ររវាងជួរនីមួយៗ។',
-          },
-        ],
-      },
-    },
-  },
-  'lesson-css3-2': {
-    title: 'CSS Custom Properties និង Theme Tokens',
-    description: 'រៀបចំអថេរពណ៌សម្រាប់ Light និង Dark Mode ដោយប្រើ :root variables។',
-    blocks: {
-      'lesson-css3-2-b5': {
-        title: 'ការពន្យល់កូដតាមបន្ទាត់',
-        content: '១. :root រក្សាទុកអថេរ CSS សកល (--surface, --text, --accent)។\n២. .panel ទាញយកតម្លៃតាម var(--surface) ដែលធ្វើអោយការប្តូរ Theme ធ្វើបានភ្លាមៗ។',
-      },
-      'lesson-css3-2-b8': {
-        title: 'សំណួរវាស់ស្ទង់ចំណេះដឹង',
-        questions: [
-          {
-            question: 'ហេតុអ្វីបានជា CSS custom properties ល្អជាងការសរសេរលេខពណ៌ hex ថេរ?',
-            options: ['ដំណើរការលឿនជាង HTML', 'វាបន្តមរតកតាម DOM និងប្តូរតម្លៃភ្លាមៗពេលដំណើរការ', 'រំលង Browser cache', 'បង្រួមទំហំរូបភាពស្វ័យប្រវត្តិ'],
-            explanation: 'អថេរ CSS អនុញ្ញាតអោយផ្លាស់ប្តូរពណ៌ Theme ទាំងមូលបានភ្លាមដោយមិនចាំបាច់សរសេរ Style ឡើងវិញ។',
-          },
-        ],
-      },
-    },
-  },
+  'lesson-css3-1': CSS_GRID_LESSON_KH,
+  'lesson-css3-2': CSS_CUSTOM_PROPERTIES_LESSON_KH,
   'lesson-js-1': {
     title: 'Closures, Lexical Scope និង Pure Functions',
     description: 'ស្វែងយល់ពីរបៀបដែលអនុគមន៍រក្សាសិទ្ធិចូលប្រើអថេរខាងក្រៅរបស់វា និងសរសេរកូដស្អាត។',
@@ -364,6 +330,7 @@ export const LESSONS_KH: Record<string, LessonTranslation> = {
       },
     },
   },
+  'lesson-course-git-github-1': GIT_GITHUB_LESSON_KH,
 };
 
 function translateGenericBlock(block: LessonBlock, lesson: Lesson): LessonBlock {
@@ -446,36 +413,69 @@ export function localizeExerciseData(exercise: Exercise, lang: 'en' | 'kh'): Exe
 export function localizeLessonData(lesson: Lesson, lang: 'en' | 'kh'): Lesson {
   if (lang !== 'kh') return lesson;
   const kh = LESSONS_KH[lesson.id];
+  const seedLesson = (SEED_LESSONS[lesson.courseId] || []).find((s) => s.id === lesson.id);
+
+  // If Master Admin edited fields/blocks in Firestore away from the English seed, keep Admin's saved text
+  const titleEdited = Boolean(seedLesson && lesson.title !== seedLesson.title);
+  const descEdited = Boolean(seedLesson && lesson.description !== seedLesson.description);
+  const summaryEdited = Boolean(
+    seedLesson && lesson.summary !== undefined && lesson.summary !== seedLesson.summary
+  );
+  const objectivesEdited = Boolean(
+    seedLesson &&
+      JSON.stringify(lesson.objectives || []) !== JSON.stringify(seedLesson.objectives || [])
+  );
+  const mistakesEdited = Boolean(
+    seedLesson &&
+      JSON.stringify(lesson.commonMistakes || []) !== JSON.stringify(seedLesson.commonMistakes || [])
+  );
 
   // Auto-generated starter lessons for courses without explicit lesson entries
   const isCorePrinciples = lesson.title.endsWith(' Core Principles');
   const categoryName = isCorePrinciples ? lesson.title.replace(' Core Principles', '') : '';
 
-  const localizedTitle = kh?.title || (isCorePrinciples ? `គោលការណ៍ស្នូលនៃ ${categoryName}` : lesson.title);
-  const localizedDesc = kh?.description || (COURSES_KH[lesson.courseId]?.description ?? lesson.description);
+  const localizedTitle = titleEdited
+    ? lesson.title
+    : kh?.title || (isCorePrinciples ? `គោលការណ៍ស្នូលនៃ ${categoryName}` : lesson.title);
+  const localizedDesc = descEdited
+    ? lesson.description
+    : kh?.description || (COURSES_KH[lesson.courseId]?.description ?? lesson.description);
 
   const lessonLang = lesson.blocks.find((b) => b.language)?.language || categoryName || 'កម្មវិធី';
 
-  const localizedObjectives =
-    kh?.objectives || [
-      `យល់ច្បាស់ពីវេយ្យាករណ៍ និងគោលការណ៍ដំណើរការនៃ ${localizedTitle}`,
-      `សរសេរកូដ ${lessonLang} ស្អាត និងមានសុវត្ថិភាព`,
-      'ផ្ទៀងផ្ទាត់លទ្ធផលដោយផ្ទាល់នៅក្នុងប្រអប់សាកល្បងកូដ',
-    ];
+  const localizedObjectives = objectivesEdited
+    ? lesson.objectives || []
+    : kh?.objectives || [
+        `យល់ច្បាស់ពីវេយ្យាករណ៍ និងគោលការណ៍ដំណើរការនៃ ${localizedTitle}`,
+        `សរសេរកូដ ${lessonLang} ស្អាត និងមានសុវត្ថិភាព`,
+        'ផ្ទៀងផ្ទាត់លទ្ធផលដោយផ្ទាល់នៅក្នុងប្រអប់សាកល្បងកូដ',
+      ];
 
-  const localizedMistakes =
-    kh?.commonMistakes || [
-      'ភ្លេចត្រួតពិនិត្យលក្ខខណ្ឌព្រំដែន និងករណីពិសេសនៃទិន្នន័យ',
-      'កែប្រែ State រួមដោយអចេតនាជំនួសការប្រើ Pure Functions',
-      'មើលរំលងសារព្រមានពី Compiler ឬ Runtime មុនពេល Deploy',
-    ];
+  const localizedMistakes = mistakesEdited
+    ? lesson.commonMistakes || []
+    : kh?.commonMistakes || [
+        'ភ្លេចត្រួតពិនិត្យលក្ខខណ្ឌព្រំដែន និងករណីពិសេសនៃទិន្នន័យ',
+        'កែប្រែ State រួមដោយអចេតនាជំនួសការប្រើ Pure Functions',
+        'មើលរំលងសារព្រមានពី Compiler ឬ Runtime មុនពេល Deploy',
+      ];
 
-  const localizedSummary =
-    kh?.summary ||
-    `ក្នុងមេរៀននេះអ្នកបានសិក្សាពី ${localizedTitle} អនុវត្តសរសេរកូដស្តង់ដារ និងផ្ទៀងផ្ទាត់លទ្ធផលរួចរាល់។`;
+  const localizedSummary = summaryEdited
+    ? lesson.summary || ''
+    : kh?.summary ||
+      `ក្នុងមេរៀននេះអ្នកបានសិក្សាពី ${localizedTitle} អនុវត្តសរសេរកូដស្តង់ដារ និងផ្ទៀងផ្ទាត់លទ្ធផលរួចរាល់។`;
 
   const blocks = lesson.blocks.map((block) => {
     const specific = kh?.blocks?.[block.id];
+    const seedBlock = seedLesson?.blocks.find((sb) => sb.id === block.id);
+    const blockTitleEdited = Boolean(seedBlock && (block.title || '') !== (seedBlock.title || ''));
+    const blockContentEdited = Boolean(
+      seedBlock && (block.content || '') !== (seedBlock.content || '')
+    );
+    const blockQuestionsEdited = Boolean(
+      seedBlock &&
+        JSON.stringify(block.questions || []) !== JSON.stringify(seedBlock.questions || [])
+    );
+
     const base = translateGenericBlock(block, { ...lesson, description: localizedDesc });
     if (!specific) {
       if (base.type === 'quiz' && base.questions?.length) {
@@ -503,9 +503,9 @@ export function localizeLessonData(lesson: Lesson, lang: 'en' | 'kh'): Lesson {
 
     return {
       ...base,
-      ...(specific.title ? { title: specific.title } : {}),
-      ...(specific.content ? { content: specific.content } : {}),
-      ...(specific.questions && base.questions
+      ...(!blockTitleEdited && specific.title ? { title: specific.title } : {}),
+      ...(!blockContentEdited && specific.content ? { content: specific.content } : {}),
+      ...(!blockQuestionsEdited && specific.questions && base.questions
         ? {
             questions: base.questions.map((q, idx) => ({
               ...q,

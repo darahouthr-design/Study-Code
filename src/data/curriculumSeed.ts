@@ -1,5 +1,8 @@
 import type { Course, Exercise, Lesson } from '../types/academy';
 import { HTML_FOUNDATIONS_LESSON } from './htmlFoundationsLesson';
+import { CSS_GRID_LESSON } from './cssGridLesson';
+import { CSS_CUSTOM_PROPERTIES_LESSON } from './cssCustomPropertiesLesson';
+import { GIT_GITHUB_LESSON } from './gitGithubLesson';
 
 export const PROGRAMMING_CATEGORIES = [
   'HTML5',
@@ -618,7 +621,7 @@ export const SEED_COURSES: Course[] = [
     description: 'Master commits, branching, rebasing, pull requests, conflict resolution, and automated repository sync workflows.',
     thumbnailUrl: COURSE_IMAGES.web,
     lessonCount: 1,
-    estimatedHours: 6,
+    estimatedHours: 10,
     published: true,
   },
   {
@@ -732,51 +735,8 @@ export const SEED_LESSONS: Record<string, Lesson[]> = {
     ),
   ],
   'course-css3-layouts': [
-    makeLesson(
-      'lesson-css3-1',
-      'course-css3-layouts',
-      1,
-      'CSS Grid Architecture & Fluid Tracks',
-      'Construct adaptive multi-column grids using repeat(auto-fit, minmax()) without brittle media query hacks.',
-      'css',
-      `.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.5rem;
-}`,
-      'Responsive cards that wrap automatically when columns fall below 240px.',
-      {
-        question: 'What does 1fr represent in CSS Grid?',
-        options: ['1 pixel frame', 'One fraction of remaining available space', 'Fixed 1rem width', '1% of viewport width'],
-        correctIndex: 1,
-        explanation: 'The fr unit distributes remaining free space proportionally across grid tracks.',
-      }
-    ),
-    makeLesson(
-      'lesson-css3-2',
-      'course-css3-layouts',
-      2,
-      'CSS Custom Properties & Theme Tokens',
-      'Structure light and dark design tokens cleanly using :root variables.',
-      'css',
-      `:root {
-  --surface: #0d1117;
-  --text: #f0f6fc;
-  --accent: #3b82f6;
-}
-.panel {
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--accent);
-}`,
-      'Consistent dark-mode surface styling driven by CSS custom properties.',
-      {
-        question: 'Why are CSS custom properties preferred over static hex values for theming?',
-        options: ['They run faster than HTML', 'They cascade and update dynamically at runtime', 'They bypass browser caching', 'They compress images automatically'],
-        correctIndex: 1,
-        explanation: 'CSS variables inherit through the DOM and let themes switch instantly without rewriting component styles.',
-      }
-    ),
+    CSS_GRID_LESSON,
+    CSS_CUSTOM_PROPERTIES_LESSON,
   ],
   'course-javascript-core': [
     makeLesson(
@@ -926,6 +886,7 @@ print("Index of 42:", binary_search(arr, 42))`,
       }
     ),
   ],
+  'course-git-github': [GIT_GITHUB_LESSON],
 };
 
 // Automatically generate a rich starter lesson for any remaining course in SEED_COURSES

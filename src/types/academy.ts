@@ -110,6 +110,7 @@ export interface Course {
   featured?: boolean;
   finalProjectTitle?: string;
   finalProjectDescription?: string;
+  deletedSeedLessonIds?: string[];
   createdAt?: unknown;
   updatedAt?: unknown;
 }
