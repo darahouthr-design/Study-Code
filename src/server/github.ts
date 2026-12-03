@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type { Express, Request, Response } from 'express';
-import firebaseConfig from '../../firebase-applet-config.json';
+import { firebaseConfig } from './firebaseConfig.ts';
 import { requireAuth, type AuthRequest } from './auth.ts';
 
 interface GithubSession {

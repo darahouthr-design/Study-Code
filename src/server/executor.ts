@@ -3,7 +3,6 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { transform } from 'esbuild';
 
 const execFileAsync = promisify(execFile);
 
@@ -128,6 +127,7 @@ export async function executeSandboxedCode(req: ExecutionRequest): Promise<Execu
     }
 
     if (lang === 'typescript' || lang === 'ts') {
+      const { transform } = await import('esbuild');
       const compiled = await transform(code, { loader: 'ts', format: 'cjs' });
       const entry = path.join(tempDir, 'main.cjs');
       await fs.writeFile(entry, compiled.code, 'utf8');

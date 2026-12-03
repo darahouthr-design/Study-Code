@@ -12,7 +12,6 @@ import {
   verifyMasterAdminKey,
   type AuthRequest,
 } from './auth.ts';
-import { executeSandboxedCode } from './executor.ts';
 import { registerGithubRoutes } from './github.ts';
 
 dotenv.config();
@@ -129,6 +128,7 @@ export function registerApiRoutes(app: Express): void {
     }
 
     try {
+      const { executeSandboxedCode } = await import('./executor.ts');
       const result = await executeSandboxedCode({ language, code, stdin, timeoutMs });
       res.json(result);
     } catch (error) {
@@ -154,6 +154,15 @@ export function registerApiRoutes(app: Express): void {
 export function createApiApp(): Express {
   const app = express();
   app.set('trust proxy', 1);
+
+  // If serverless runtime already parsed req.body before Express runs, prevent body-parser from re-reading stream
+  app.use((req, _res, next) => {
+    if (req.body !== undefined) {
+      (req as express.Request & { _body?: boolean })._body = true;
+    }
+    next();
+  });
+
   app.use(express.json({ limit: '5mb' }));
 
   // Normalize Vercel rewrite query (?__path=/auth/verify-admin-key) back to /api/* path
@@ -177,5 +186,15 @@ export function createApiApp(): Express {
   });
 
   registerApiRoutes(app);
+
+  // Ensure unexpected server errors return structured JSON instead of crashing the invocation
+  app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    console.error('Unhandled API error:', err);
+    if (res.headersSent) return;
+    res.status(500).json({
+      error: err instanceof Error ? err.message : 'Internal server error.',
+    });
+  });
+
   return app;
 }
