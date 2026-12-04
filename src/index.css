@@ -85,3 +85,61 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(139, 148, 158, 0.45);
 }
+
+/* VS Code Extension Decorations inside Monaco Editor */
+.cma-comment-alert {
+  color: #f87171 !important;
+  font-weight: 700;
+}
+.cma-comment-question {
+  color: #38bdf8 !important;
+  font-weight: 600;
+}
+.cma-comment-highlight {
+  color: #4ade80 !important;
+  font-weight: 600;
+}
+.cma-comment-todo {
+  color: #fbbf24 !important;
+  background-color: rgba(251, 191, 36, 0.14);
+  border-radius: 2px;
+}
+
+.cma-indent-1 {
+  background-color: rgba(250, 204, 21, 0.08);
+}
+.cma-indent-2 {
+  background-color: rgba(74, 222, 128, 0.08);
+}
+.cma-indent-3 {
+  background-color: rgba(192, 132, 252, 0.09);
+}
+.cma-indent-4 {
+  background-color: rgba(56, 189, 248, 0.09);
+}
+
+.cma-errorlens-line-error {
+  background-color: rgba(239, 68, 68, 0.1);
+}
+.cma-errorlens-line-warn {
+  background-color: rgba(245, 158, 11, 0.09);
+}
+.cma-errorlens-line-info {
+  background-color: rgba(56, 189, 248, 0.08);
+}
+.cma-errorlens-text-error {
+  color: #f87171 !important;
+  font-style: italic;
+  font-size: 0.85em;
+}
+.cma-errorlens-text-warn {
+  color: #fbbf24 !important;
+  font-style: italic;
+  font-size: 0.85em;
+}
+.cma-errorlens-text-info {
+  color: #38bdf8 !important;
+  font-style: italic;
+  font-size: 0.85em;
+}
+

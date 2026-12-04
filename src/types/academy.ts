@@ -10,6 +10,14 @@ export interface EditorSettings {
   wordWrap: 'on' | 'off';
   theme: 'vs-dark' | 'light';
   minimap: boolean;
+  installedExtensions?: string[];
+  disabledExtensions?: string[];
+  colorThemeId?: string;
+  iconThemeId?: string;
+  formatOnSave?: boolean;
+  autoCloseTags?: boolean;
+  autoRenameTags?: boolean;
+  indentGuides?: boolean;
 }
 
 export interface UserProfile {

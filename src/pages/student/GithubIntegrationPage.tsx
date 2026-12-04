@@ -4,9 +4,11 @@ import {
   collection,
   doc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 import {
   CheckCircle2,
@@ -331,7 +333,9 @@ export function GithubIntegrationPage() {
     if (!selectedProjectId || !selectedRepo || !firebaseUser) return;
     setSyncing(true);
     try {
-      const filesSnap = await getDocs(collection(db, 'projects', selectedProjectId, 'files'));
+      const filesSnap = await getDocs(
+        query(collection(db, 'projects', selectedProjectId, 'files'), where('ownerId', '==', firebaseUser.uid))
+      );
       const payloadFiles = filesSnap.docs
         .map((d) => d.data() as ProjectFile)
         .filter((f) => f.type === 'file')
@@ -414,7 +418,9 @@ export function GithubIntegrationPage() {
         return;
       }
       const pulled = (data.files || []) as Array<{ path: string; content: string }>;
-      const existingSnap = await getDocs(collection(db, 'projects', selectedProjectId, 'files'));
+      const existingSnap = await getDocs(
+        query(collection(db, 'projects', selectedProjectId, 'files'), where('ownerId', '==', firebaseUser.uid))
+      );
       const existingIds = new Set(existingSnap.docs.map((d) => d.id));
 
       const langMap: Record<string, string> = {

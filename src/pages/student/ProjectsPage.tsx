@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import JSZip from 'jszip';
-import { collection, doc, getDocs, serverTimestamp, setDoc } from 'firebase/firestore';
+import { collection, doc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import {
   Copy,
   Download,
@@ -35,6 +35,7 @@ export function ProjectsPage() {
 
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   if (!firebaseUser || !isVerified) {
     return (
@@ -70,22 +71,45 @@ export function ProjectsPage() {
   };
 
   const handleExportZip = async (project: Project) => {
-    const snap = await getDocs(collection(db, 'projects', project.id, 'files'));
-    const zip = new JSZip();
-    snap.docs.forEach((d) => {
-      const f = d.data() as ProjectFile;
-      if (f.type === 'file') {
-        zip.file(f.path, f.content || '');
-      }
-    });
-    const blob = await zip.generateAsync({ type: 'blob' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${project.name.replace(/[^a-zA-Z0-9_-]/g, '_')}.zip`;
-    a.click();
-    URL.revokeObjectURL(url);
-    pushToast({ title: 'Project exported as ZIP', variant: 'success' });
+    if (!firebaseUser) return;
+    try {
+      const snap = await getDocs(
+        query(collection(db, 'projects', project.id, 'files'), where('ownerId', '==', firebaseUser.uid))
+      );
+      const zip = new JSZip();
+      snap.docs.forEach((d) => {
+        const f = d.data() as ProjectFile;
+        if (f.type === 'file') {
+          zip.file(f.path, f.content || '');
+        }
+      });
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${project.name.replace(/[^a-zA-Z0-9_-]/g, '_')}.zip`;
+      a.click();
+      URL.revokeObjectURL(url);
+      pushToast({ title: 'Project exported as ZIP', variant: 'success' });
+    } catch {
+      pushToast({ title: 'Export failed', description: 'Unable to export project files.', variant: 'error' });
+    }
+  };
+
+  const handleDelete = async (project: Project) => {
+    if (deletingId) return;
+    setDeletingId(project.id);
+    try {
+      await deleteProject(project.id);
+    } catch {
+      pushToast({
+        title: 'Unable to delete project',
+        description: `Could not remove "${project.name}". Please try again.`,
+        variant: 'error',
+      });
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const handleImportZip = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -347,10 +371,12 @@ export function ProjectsPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => deleteProject(proj.id)}
-                      className="inline-flex items-center gap-1 hover:text-rose-500"
+                      onClick={() => handleDelete(proj)}
+                      disabled={deletingId === proj.id}
+                      className="inline-flex items-center gap-1 hover:text-rose-500 disabled:opacity-50"
                     >
-                      <Trash2 className="w-3.5 h-3.5" /> {t('common.delete')}
+                      <Trash2 className="w-3.5 h-3.5" />{' '}
+                      {deletingId === proj.id ? '...' : t('common.delete')}
                     </button>
                   </div>
                 </div>

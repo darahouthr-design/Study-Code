@@ -591,7 +591,9 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
-      const filesSnap = await getDocs(collection(db, 'projects', project.id, 'files'));
+      const filesSnap = await getDocs(
+        query(collection(db, 'projects', project.id, 'files'), where('ownerId', '==', uid))
+      );
       for (const f of filesSnap.docs) {
         const data = f.data();
         const fileId = `file-${Math.random().toString(36).slice(2, 9)}`;
@@ -616,13 +618,30 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
   };
 
   const deleteProject = async (projectId: string) => {
-    if (!firebaseUser || !isVerified) return;
+    if (!firebaseUser || !isVerified) {
+      throw new Error('Sign in required to delete a project.');
+    }
+    const uid = firebaseUser.uid;
     try {
-      const filesSnap = await getDocs(collection(db, 'projects', projectId, 'files'));
-      for (const f of filesSnap.docs) {
-        await deleteDoc(f.ref);
+      const [filesSnap, versionsSnap] = await Promise.all([
+        getDocs(query(collection(db, 'projects', projectId, 'files'), where('ownerId', '==', uid))),
+        getDocs(query(collection(db, 'projects', projectId, 'versions'), where('ownerId', '==', uid))),
+      ]);
+
+      const subDocRefs = [
+        ...filesSnap.docs.map((d) => d.ref),
+        ...versionsSnap.docs.map((d) => d.ref),
+      ];
+      for (let i = 0; i < subDocRefs.length; i += 400) {
+        const batch = writeBatch(db);
+        for (const ref of subDocRefs.slice(i, i + 400)) {
+          batch.delete(ref);
+        }
+        await batch.commit();
       }
+
       await deleteDoc(doc(db, 'projects', projectId));
+      setProjects((prev) => prev.filter((p) => p.id !== projectId));
       pushToast({ title: 'Project deleted', variant: 'info' });
     } catch (err) {
       handleFirestoreError(err, OperationType.DELETE, `projects/${projectId}`);

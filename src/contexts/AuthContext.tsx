@@ -27,6 +27,18 @@ export const DEFAULT_EDITOR_SETTINGS: EditorSettings = {
   wordWrap: 'off',
   theme: 'vs-dark',
   minimap: true,
+  installedExtensions: [
+    'esbenp.prettier-vscode',
+    'dbaeumer.vscode-eslint',
+    'pkief.material-icon-theme',
+  ],
+  disabledExtensions: [],
+  colorThemeId: 'default-dark',
+  iconThemeId: 'pkief.material-icon-theme',
+  formatOnSave: false,
+  autoCloseTags: true,
+  autoRenameTags: true,
+  indentGuides: true,
 };
 
 interface AuthContextValue {
