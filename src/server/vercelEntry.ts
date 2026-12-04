@@ -1,24 +1,19 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createApiApp } from './app';
+import { handleApiRequest } from './app';
+import { sendJson } from './httpUtils';
 
-let cachedApp: ReturnType<typeof createApiApp> | null = null;
-
-export default function handler(req: IncomingMessage, res: ServerResponse) {
+export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
-    if (!cachedApp) {
-      cachedApp = createApiApp();
+    const handled = await handleApiRequest(req, res);
+    if (!handled && !res.headersSent) {
+      sendJson(res, 404, { error: 'API route not found.' });
     }
-    return cachedApp(req as never, res as never);
   } catch (error) {
     console.error('Serverless API invocation error:', error);
     if (!res.headersSent) {
-      res.statusCode = 500;
-      res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(
-        JSON.stringify({
-          error: error instanceof Error ? error.message : 'Internal server error.',
-        })
-      );
+      sendJson(res, 500, {
+        error: error instanceof Error ? error.message : 'Internal server error.',
+      });
     }
   }
 }

@@ -1,9 +1,5 @@
-var __create = Object.create;
 var __defProp = Object.defineProperty;
-var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
-var __getProtoOf = Object.getPrototypeOf;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __esm = (fn, res) => function __init() {
   return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
 };
@@ -11,35 +7,23 @@ var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
 };
-var __copyProps = (to, from, except, desc) => {
-  if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-  }
-  return to;
-};
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
-  // If the importer is in node compatibility mode or this is not an ESM
-  // file that has been converted to a CommonJS file using a Babel-
-  // compatible transform (i.e. "__esModule" has not been set), then set
-  // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
-  mod
-));
-var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
 // src/server/executor.ts
 var executor_exports = {};
 __export(executor_exports, {
   executeSandboxedCode: () => executeSandboxedCode
 });
+import { execFile } from "node:child_process";
+import fs2 from "node:fs/promises";
+import os from "node:os";
+import path2 from "node:path";
+import { promisify } from "node:util";
 function sanitizeErrorText(text, tempDir) {
   return text.split(tempDir).join("/workspace");
 }
 async function runProcess(command, args, cwd, timeoutMs, stdin) {
   return new Promise((resolve) => {
-    const child = (0, import_node_child_process.execFile)(
+    const child = execFile(
       command,
       args,
       {
@@ -83,11 +67,11 @@ async function executeSandboxedCode(req) {
     throw new Error("Code payload exceeds 100KB safety limit.");
   }
   const startedAt = Date.now();
-  const tempDir = await import_promises.default.mkdtemp(import_node_path2.default.join(import_node_os.default.tmpdir(), "cma-exec-"));
+  const tempDir = await fs2.mkdtemp(path2.join(os.tmpdir(), "cma-exec-"));
   try {
     if (lang === "python" || lang === "py") {
-      const entry = import_node_path2.default.join(tempDir, "main.py");
-      await import_promises.default.writeFile(entry, code, "utf8");
+      const entry = path2.join(tempDir, "main.py");
+      await fs2.writeFile(entry, code, "utf8");
       const res = await runProcess("/usr/bin/python3", ["-I", entry], tempDir, timeoutMs, req.stdin);
       return {
         stdout: sanitizeErrorText(res.stdout, tempDir),
@@ -99,8 +83,8 @@ async function executeSandboxedCode(req) {
       };
     }
     if (lang === "javascript" || lang === "js") {
-      const entry = import_node_path2.default.join(tempDir, "main.cjs");
-      await import_promises.default.writeFile(entry, code, "utf8");
+      const entry = path2.join(tempDir, "main.cjs");
+      await fs2.writeFile(entry, code, "utf8");
       const res = await runProcess(process.execPath, [entry], tempDir, timeoutMs, req.stdin);
       return {
         stdout: sanitizeErrorText(res.stdout, tempDir),
@@ -114,8 +98,8 @@ async function executeSandboxedCode(req) {
     if (lang === "typescript" || lang === "ts") {
       const { transform } = await import("esbuild");
       const compiled = await transform(code, { loader: "ts", format: "cjs" });
-      const entry = import_node_path2.default.join(tempDir, "main.cjs");
-      await import_promises.default.writeFile(entry, compiled.code, "utf8");
+      const entry = path2.join(tempDir, "main.cjs");
+      await fs2.writeFile(entry, compiled.code, "utf8");
       const res = await runProcess(process.execPath, [entry], tempDir, timeoutMs, req.stdin);
       return {
         stdout: sanitizeErrorText(res.stdout, tempDir),
@@ -127,9 +111,9 @@ async function executeSandboxedCode(req) {
       };
     }
     if (lang === "c") {
-      const source = import_node_path2.default.join(tempDir, "main.c");
-      const binary = import_node_path2.default.join(tempDir, "main");
-      await import_promises.default.writeFile(source, code, "utf8");
+      const source = path2.join(tempDir, "main.c");
+      const binary = path2.join(tempDir, "main");
+      await fs2.writeFile(source, code, "utf8");
       const compileRes = await runProcess("/usr/bin/gcc", [source, "-O2", "-Wall", "-o", binary], tempDir, 5e3);
       if (compileRes.exitCode !== 0) {
         return {
@@ -152,9 +136,9 @@ async function executeSandboxedCode(req) {
       };
     }
     if (lang === "cpp" || lang === "c++") {
-      const source = import_node_path2.default.join(tempDir, "main.cpp");
-      const binary = import_node_path2.default.join(tempDir, "main");
-      await import_promises.default.writeFile(source, code, "utf8");
+      const source = path2.join(tempDir, "main.cpp");
+      const binary = path2.join(tempDir, "main");
+      await fs2.writeFile(source, code, "utf8");
       const compileRes = await runProcess("/usr/bin/g++", ["-std=c++17", source, "-O2", "-Wall", "-o", binary], tempDir, 5e3);
       if (compileRes.exitCode !== 0) {
         return {
@@ -179,8 +163,8 @@ async function executeSandboxedCode(req) {
     if (lang === "php") {
       try {
         await execFileAsync("which", ["php"]);
-        const entry = import_node_path2.default.join(tempDir, "main.php");
-        await import_promises.default.writeFile(entry, code, "utf8");
+        const entry = path2.join(tempDir, "main.php");
+        await fs2.writeFile(entry, code, "utf8");
         const res = await runProcess("php", [entry], tempDir, timeoutMs, req.stdin);
         return {
           stdout: sanitizeErrorText(res.stdout, tempDir),
@@ -210,19 +194,14 @@ async function executeSandboxedCode(req) {
       runtime: lang
     };
   } finally {
-    await import_promises.default.rm(tempDir, { recursive: true, force: true }).catch(() => {
+    await fs2.rm(tempDir, { recursive: true, force: true }).catch(() => {
     });
   }
 }
-var import_node_child_process, import_promises, import_node_os, import_node_path2, import_node_util, execFileAsync, MAX_CODE_BYTES, MAX_OUTPUT_BYTES, SAFE_ENV;
+var execFileAsync, MAX_CODE_BYTES, MAX_OUTPUT_BYTES, SAFE_ENV;
 var init_executor = __esm({
   "src/server/executor.ts"() {
-    import_node_child_process = require("node:child_process");
-    import_promises = __toESM(require("node:fs/promises"), 1);
-    import_node_os = __toESM(require("node:os"), 1);
-    import_node_path2 = __toESM(require("node:path"), 1);
-    import_node_util = require("node:util");
-    execFileAsync = (0, import_node_util.promisify)(import_node_child_process.execFile);
+    execFileAsync = promisify(execFile);
     MAX_CODE_BYTES = 1e5;
     MAX_OUTPUT_BYTES = 128 * 1024;
     SAFE_ENV = {
@@ -232,47 +211,32 @@ var init_executor = __esm({
   }
 });
 
-// src/server/vercelEntry.ts
-var vercelEntry_exports = {};
-__export(vercelEntry_exports, {
-  default: () => handler
-});
-module.exports = __toCommonJS(vercelEntry_exports);
-
-// src/server/app.ts
-var import_express = __toESM(require("express"), 1);
-var import_dotenv = __toESM(require("dotenv"), 1);
-
 // src/server/auth.ts
-var import_node_crypto = __toESM(require("node:crypto"), 1);
-var import_app = require("firebase-admin/app");
-var import_auth = require("firebase-admin/auth");
-var import_firestore = require("firebase-admin/firestore");
+import crypto from "node:crypto";
 
 // src/server/firebaseConfig.ts
-var import_node_fs = __toESM(require("node:fs"), 1);
-var import_node_path = __toESM(require("node:path"), 1);
-var import_node_url = require("node:url");
-var import_meta = {};
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 var DEFAULT_CONFIG = {
   projectId: "gen-lang-client-0040046163",
   apiKey: "",
   firestoreDatabaseId: "ai-studio-578135c2-33f8-4945-926d-6fc06549f759"
 };
 function loadFirebaseConfig() {
-  const candidates = [import_node_path.default.resolve(process.cwd(), "firebase-applet-config.json")];
+  const candidates = [path.resolve(process.cwd(), "firebase-applet-config.json")];
   try {
-    if (typeof import_meta?.url === "string") {
+    if (typeof import.meta?.url === "string") {
       candidates.push(
-        import_node_path.default.resolve(import_node_path.default.dirname((0, import_node_url.fileURLToPath)(import_meta.url)), "../../firebase-applet-config.json")
+        path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../firebase-applet-config.json")
       );
     }
   } catch {
   }
   for (const filePath of candidates) {
     try {
-      if (import_node_fs.default.existsSync(filePath)) {
-        const raw = import_node_fs.default.readFileSync(filePath, "utf8");
+      if (fs.existsSync(filePath)) {
+        const raw = fs.readFileSync(filePath, "utf8");
         const parsed = JSON.parse(raw);
         if (parsed.projectId) {
           return {
@@ -293,43 +257,291 @@ function loadFirebaseConfig() {
 }
 var firebaseConfig = loadFirebaseConfig();
 
+// src/server/httpUtils.ts
+var HttpRequestError = class extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+};
+function sendJson(res, status, payload) {
+  if (res.headersSent) return;
+  const body = JSON.stringify(payload);
+  res.statusCode = status;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.end(body);
+}
+function sendHtml(res, status, html) {
+  if (res.headersSent) return;
+  res.statusCode = status;
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.end(html);
+}
+function appendSetCookie(res, cookieValue) {
+  const existing = res.getHeader("Set-Cookie");
+  if (!existing) {
+    res.setHeader("Set-Cookie", [cookieValue]);
+    return;
+  }
+  if (Array.isArray(existing)) {
+    res.setHeader("Set-Cookie", [...existing.map(String), cookieValue]);
+    return;
+  }
+  res.setHeader("Set-Cookie", [String(existing), cookieValue]);
+}
+function getFirstHeader(req, name) {
+  const val = req.headers[name.toLowerCase()];
+  if (Array.isArray(val)) return val[0] || "";
+  return typeof val === "string" ? val : "";
+}
+function getClientIp(req) {
+  const forwarded = getFirstHeader(req, "x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = getFirstHeader(req, "x-real-ip");
+  if (realIp) return realIp.trim();
+  return req.socket?.remoteAddress || "anonymous";
+}
+function getAppBaseUrl(req) {
+  if (process.env.APP_URL && process.env.APP_URL !== "MY_APP_URL") {
+    return process.env.APP_URL.replace(/\/$/, "");
+  }
+  const forwardedProto = getFirstHeader(req, "x-forwarded-proto").split(",")[0]?.trim();
+  const proto = forwardedProto || (req.headers.host?.includes("localhost") ? "http" : "https");
+  const host = getFirstHeader(req, "x-forwarded-host").split(",")[0]?.trim() || getFirstHeader(req, "host") || "localhost:3000";
+  return `${proto}://${host}`;
+}
+function resolveApiRequestUrl(req) {
+  const rawUrl = req.url || "/";
+  const parsed = new URL(rawUrl, "http://localhost");
+  const searchParams = new URLSearchParams(parsed.searchParams);
+  const rawOverride = searchParams.get("__path");
+  if (rawOverride !== null) {
+    searchParams.delete("__path");
+    const cleaned = rawOverride.trim().replace(/^\/+/, "/");
+    if (cleaned === "/__github_callback" || cleaned === "__github_callback") {
+      return { pathname: "/auth/github/callback", searchParams };
+    }
+    const normalized = cleaned.startsWith("/") ? cleaned : `/${cleaned}`;
+    const trimmed = normalized.length > 1 ? normalized.replace(/\/+$/, "") : normalized;
+    const pathname2 = trimmed.startsWith("/api/") || trimmed === "/api" ? trimmed : `/api${trimmed}`;
+    return { pathname: pathname2, searchParams };
+  }
+  const pathname = parsed.pathname.length > 1 ? parsed.pathname.replace(/\/+$/, "") : parsed.pathname;
+  return { pathname, searchParams };
+}
+async function readJsonBody(req, maxBytes = 5 * 1024 * 1024) {
+  try {
+    const maybeBody = req.body;
+    if (maybeBody !== void 0) {
+      if (maybeBody === null) return {};
+      if (typeof maybeBody === "string") {
+        const trimmed = maybeBody.trim();
+        if (!trimmed) return {};
+        const parsed = JSON.parse(trimmed);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      }
+      if (Buffer.isBuffer(maybeBody)) {
+        const text = maybeBody.toString("utf8").trim();
+        if (!text) return {};
+        const parsed = JSON.parse(text);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      }
+      if (typeof maybeBody === "object") {
+        return maybeBody;
+      }
+    }
+  } catch (err) {
+    if (err instanceof SyntaxError) {
+      throw new HttpRequestError(400, "Invalid JSON request body.");
+    }
+  }
+  if (req.readableEnded) {
+    return {};
+  }
+  const chunks = [];
+  let totalBytes = 0;
+  try {
+    for await (const chunk of req) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.length;
+      if (totalBytes > maxBytes) {
+        throw new HttpRequestError(413, "Request payload too large.");
+      }
+      chunks.push(buf);
+    }
+  } catch (err) {
+    if (err instanceof HttpRequestError) throw err;
+    return {};
+  }
+  if (chunks.length === 0) return {};
+  const rawText = Buffer.concat(chunks).toString("utf8").trim();
+  if (!rawText) return {};
+  try {
+    const parsed = JSON.parse(rawText);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    throw new HttpRequestError(400, "Invalid JSON request body.");
+  }
+}
+
 // src/server/auth.ts
-function getFirebaseAdminApp() {
-  if (!(0, import_app.getApps)().length) {
-    return (0, import_app.initializeApp)({
+var DEFAULT_ADMIN_KEY_SHA256 = "53fc787730462dd4f3f090788a2b61506ca995558b1355a49addcb4c57c3cead";
+function getAdminSessionSecret() {
+  if (process.env.ADMIN_SESSION_SECRET) return process.env.ADMIN_SESSION_SECRET;
+  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+  return crypto.createHmac("sha256", `${firebaseConfig.projectId}:${firebaseConfig.apiKey}`).update(DEFAULT_ADMIN_KEY_SHA256).digest("hex");
+}
+var SESSION_MODE_COOKIE = "cma_session_mode";
+var FIREBASE_CERTS_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+var cachedCerts = null;
+async function fetchGooglePublicCerts(forceRefresh = false) {
+  if (!forceRefresh && cachedCerts && cachedCerts.expiresAt > Date.now()) {
+    return cachedCerts.certs;
+  }
+  const res = await fetch(FIREBASE_CERTS_URL);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch Firebase public keys (${res.status})`);
+  }
+  const certs = await res.json();
+  const cacheControl = res.headers.get("cache-control") || "";
+  const match = cacheControl.match(/max-age=(\d+)/i);
+  const maxAgeSec = match ? Number(match[1]) : 3600;
+  cachedCerts = {
+    certs,
+    expiresAt: Date.now() + Math.max(60, maxAgeSec) * 1e3
+  };
+  return certs;
+}
+async function verifyFirebaseJwtWithGoogleCerts(token) {
+  const parts = token.split(".");
+  if (parts.length !== 3) {
+    throw new Error("Malformed JWT.");
+  }
+  const [headerB64, payloadB64, sigB64] = parts;
+  if (!headerB64 || !payloadB64 || !sigB64) {
+    throw new Error("Incomplete JWT.");
+  }
+  const header = JSON.parse(Buffer.from(headerB64, "base64url").toString("utf8"));
+  if (header.alg !== "RS256" || typeof header.kid !== "string" || !header.kid) {
+    throw new Error("Unsupported JWT algorithm or missing key ID.");
+  }
+  let certs = await fetchGooglePublicCerts(false);
+  let pem = certs[header.kid];
+  if (!pem) {
+    certs = await fetchGooglePublicCerts(true);
+    pem = certs[header.kid];
+  }
+  if (!pem) {
+    throw new Error("Signing certificate not found for Firebase token.");
+  }
+  const verifier = crypto.createVerify("RSA-SHA256");
+  verifier.update(`${headerB64}.${payloadB64}`);
+  verifier.end();
+  const signature = Buffer.from(sigB64, "base64url");
+  if (!verifier.verify(pem, signature)) {
+    throw new Error("Invalid Firebase token signature.");
+  }
+  const payload = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8"));
+  const nowSec = Math.floor(Date.now() / 1e3);
+  const projectId = firebaseConfig.projectId;
+  const expectedIssuer = `https://securetoken.google.com/${projectId}`;
+  if (payload.aud !== projectId) {
+    throw new Error("Firebase token audience mismatch.");
+  }
+  if (payload.iss !== expectedIssuer) {
+    throw new Error("Firebase token issuer mismatch.");
+  }
+  if (typeof payload.sub !== "string" || payload.sub.length === 0 || payload.sub.length > 128) {
+    throw new Error("Invalid Firebase token subject.");
+  }
+  if (typeof payload.exp !== "number" || payload.exp <= nowSec) {
+    throw new Error("Firebase token expired.");
+  }
+  if (typeof payload.iat !== "number" || payload.iat > nowSec + 300) {
+    throw new Error("Firebase token issued in the future.");
+  }
+  if (typeof payload.auth_time === "number" && payload.auth_time > nowSec + 300) {
+    throw new Error("Firebase auth_time is in the future.");
+  }
+  return {
+    ...payload,
+    uid: payload.sub,
+    email: typeof payload.email === "string" ? payload.email : void 0,
+    email_verified: payload.email_verified === true
+  };
+}
+async function getFirebaseAdminApp() {
+  const { getApps, initializeApp } = await import("firebase-admin/app");
+  if (!getApps().length) {
+    return initializeApp({
       projectId: firebaseConfig.projectId
     });
   }
-  return (0, import_app.getApps)()[0];
+  return getApps()[0];
 }
-function getAdminAuth() {
-  return (0, import_auth.getAuth)(getFirebaseAdminApp());
+async function verifyFirebaseIdToken(token) {
+  let adminAuthModule = null;
+  let adminApp = null;
+  try {
+    adminApp = await getFirebaseAdminApp();
+    adminAuthModule = await import("firebase-admin/auth");
+  } catch (sdkLoadError) {
+    console.warn(
+      "firebase-admin SDK unavailable in this runtime, using pure crypto JWT verification:",
+      sdkLoadError instanceof Error ? sdkLoadError.message : sdkLoadError
+    );
+    return verifyFirebaseJwtWithGoogleCerts(token);
+  }
+  const decoded = await adminAuthModule.getAuth(adminApp).verifyIdToken(token);
+  return decoded;
 }
-function getAdminDb() {
-  return (0, import_firestore.getFirestore)(getFirebaseAdminApp(), firebaseConfig.firestoreDatabaseId);
+async function provisionAdminRecord(uid, email) {
+  try {
+    const app = await getFirebaseAdminApp();
+    const { getFirestore, FieldValue } = await import("firebase-admin/firestore");
+    const db = firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== "(default)" ? getFirestore(app, firebaseConfig.firestoreDatabaseId) : getFirestore(app);
+    await db.collection("admins").doc(uid).set(
+      {
+        uid,
+        email,
+        grantedAt: FieldValue.serverTimestamp()
+      },
+      { merge: true }
+    );
+    await db.collection("users").doc(uid).set(
+      {
+        uid,
+        role: "admin",
+        updatedAt: FieldValue.serverTimestamp()
+      },
+      { merge: true }
+    );
+  } catch (err) {
+    console.warn("Non-fatal adminDb provisioning skip:", err instanceof Error ? err.message : err);
+  }
 }
-var DEFAULT_ADMIN_KEY_SHA256 = "53fc787730462dd4f3f090788a2b61506ca995558b1355a49addcb4c57c3cead";
-var FALLBACK_AUTH_SECRET = import_node_crypto.default.createHmac("sha256", `${firebaseConfig.projectId}:${firebaseConfig.apiKey}`).update(DEFAULT_ADMIN_KEY_SHA256).digest("hex");
-var ADMIN_SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || process.env.SESSION_SECRET || FALLBACK_AUTH_SECRET;
-var SESSION_MODE_COOKIE = "cma_session_mode";
 function verifyMasterAdminKey(candidateKey) {
   const trimmed = candidateKey.trim();
   if (!trimmed) return false;
-  const candidateDigest = import_node_crypto.default.createHash("sha256").update(trimmed).digest();
+  const candidateDigest = crypto.createHash("sha256").update(trimmed).digest();
   const envKey = (process.env.ADMIN_ACCESS_KEY || "").trim();
-  const expectedDigest = envKey ? import_node_crypto.default.createHash("sha256").update(envKey).digest() : Buffer.from(DEFAULT_ADMIN_KEY_SHA256, "hex");
+  const expectedDigest = envKey ? crypto.createHash("sha256").update(envKey).digest() : Buffer.from(DEFAULT_ADMIN_KEY_SHA256, "hex");
   if (candidateDigest.length !== expectedDigest.length) return false;
-  return import_node_crypto.default.timingSafeEqual(candidateDigest, expectedDigest);
+  return crypto.timingSafeEqual(candidateDigest, expectedDigest);
 }
 function signPayload(payloadB64) {
-  return import_node_crypto.default.createHmac("sha256", ADMIN_SESSION_SECRET).update(payloadB64).digest("base64url");
+  return crypto.createHmac("sha256", getAdminSessionSecret()).update(payloadB64).digest("base64url");
 }
 function createAdminUnlockToken() {
   const payload = Buffer.from(
     JSON.stringify({
       scope: "master_admin_unlock",
       exp: Date.now() + 12 * 60 * 60 * 1e3,
-      nonce: import_node_crypto.default.randomBytes(8).toString("hex")
+      nonce: crypto.randomBytes(8).toString("hex")
     })
   ).toString("base64url");
   return `${payload}.${signPayload(payload)}`;
@@ -341,7 +553,7 @@ function verifyAdminUnlockToken(token) {
   const expectedSig = signPayload(payloadB64);
   const sigBuf = Buffer.from(sig);
   const expBuf = Buffer.from(expectedSig);
-  if (sigBuf.length !== expBuf.length || !import_node_crypto.default.timingSafeEqual(sigBuf, expBuf)) {
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
     return false;
   }
   try {
@@ -357,7 +569,7 @@ function createAdminSessionToken(uid) {
       scope: "master_admin_session",
       uid,
       exp: Date.now() + 12 * 60 * 60 * 1e3,
-      nonce: import_node_crypto.default.randomBytes(8).toString("hex")
+      nonce: crypto.randomBytes(8).toString("hex")
     })
   ).toString("base64url");
   return `${payload}.${signPayload(payload)}`;
@@ -369,7 +581,7 @@ function verifyAdminSessionToken(token, expectedUid) {
   const expectedSig = signPayload(payloadB64);
   const sigBuf = Buffer.from(sig);
   const expBuf = Buffer.from(expectedSig);
-  if (sigBuf.length !== expBuf.length || !import_node_crypto.default.timingSafeEqual(sigBuf, expBuf)) {
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
     return false;
   }
   try {
@@ -397,7 +609,7 @@ function readSessionModeFromCookies(cookieHeader, expectedUid) {
   const expectedSig = signPayload(payloadB64);
   const sigBuf = Buffer.from(sig);
   const expBuf = Buffer.from(expectedSig);
-  if (sigBuf.length !== expBuf.length || !import_node_crypto.default.timingSafeEqual(sigBuf, expBuf)) {
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
     return null;
   }
   try {
@@ -411,97 +623,74 @@ function readSessionModeFromCookies(cookieHeader, expectedUid) {
 function setSessionModeCookie(res, mode, uid) {
   const value = encodeURIComponent(createSessionModeCookieValue(mode, uid));
   const maxAgeSec = 12 * 60 * 60;
-  res.append(
-    "Set-Cookie",
+  appendSetCookie(
+    res,
     `${SESSION_MODE_COOKIE}=${value}; Path=/; Max-Age=${maxAgeSec}; HttpOnly; Secure; SameSite=None; Partitioned`
   );
 }
 function clearSessionModeCookie(res) {
-  res.append(
-    "Set-Cookie",
+  appendSetCookie(
+    res,
     `${SESSION_MODE_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=None; Partitioned`
   );
 }
-async function provisionAdminRecord(uid, email) {
-  try {
-    const db = getAdminDb();
-    await db.collection("admins").doc(uid).set(
-      {
-        uid,
-        email,
-        grantedAt: import_firestore.FieldValue.serverTimestamp()
-      },
-      { merge: true }
-    );
-    await db.collection("users").doc(uid).set(
-      {
-        uid,
-        role: "admin",
-        updatedAt: import_firestore.FieldValue.serverTimestamp()
-      },
-      { merge: true }
-    );
-  } catch (err) {
-    console.warn("Non-fatal adminDb provisioning skip:", err instanceof Error ? err.message : err);
-  }
-}
-async function requireAuth(req, res, next) {
-  const authHeader = req.headers.authorization;
+async function authenticateRequest(req, res) {
+  const authHeader = getFirstHeader(req, "authorization");
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    res.status(401).json({ error: "Authentication required. Missing Bearer token." });
-    return;
+    sendJson(res, 401, { error: "Authentication required. Missing Bearer token." });
+    return null;
   }
   const token = authHeader.slice(7).trim();
   if (!token) {
-    res.status(401).json({ error: "Authentication required. Empty token." });
-    return;
+    sendJson(res, 401, { error: "Authentication required. Empty token." });
+    return null;
   }
   try {
-    const decoded = await getAdminAuth().verifyIdToken(token);
-    req.user = decoded;
-    next();
+    return await verifyFirebaseIdToken(token);
   } catch (error) {
     console.error("Firebase ID token verification failed:", error);
-    res.status(401).json({ error: "Invalid or expired authentication token." });
+    sendJson(res, 401, { error: "Invalid or expired authentication token." });
+    return null;
   }
 }
-async function requireAdmin(req, res, next) {
-  if (!req.user) {
-    res.status(401).json({ error: "Authentication required." });
-    return;
+function authorizeAdminRequest(req, res, user) {
+  if (user.email_verified !== true) {
+    sendJson(res, 403, { error: "Verified email required for Master Admin access." });
+    return false;
   }
-  const isVerified = req.user.email_verified === true;
-  if (!isVerified) {
-    res.status(403).json({ error: "Verified email required for Master Admin access." });
-    return;
-  }
-  const cookieMode = readSessionModeFromCookies(req.headers.cookie, req.user.uid);
-  const unlockHeader = typeof req.headers["x-admin-unlock"] === "string" ? req.headers["x-admin-unlock"] : void 0;
-  const sessionHeader = typeof req.headers["x-admin-session"] === "string" ? req.headers["x-admin-session"] : void 0;
+  const cookieMode = readSessionModeFromCookies(getFirstHeader(req, "cookie") || void 0, user.uid);
+  const unlockHeader = getFirstHeader(req, "x-admin-unlock") || void 0;
+  const sessionHeader = getFirstHeader(req, "x-admin-session") || void 0;
   const hasUnlockToken = verifyAdminUnlockToken(unlockHeader);
-  const hasSessionToken = verifyAdminSessionToken(sessionHeader, req.user.uid);
+  const hasSessionToken = verifyAdminSessionToken(sessionHeader, user.uid);
   if (cookieMode === "student" && !hasUnlockToken && !hasSessionToken) {
-    res.status(403).json({ error: "Session is in Student mode. Sign in via Master Admin with key." });
-    return;
+    sendJson(res, 403, {
+      error: "Session is in Student mode. Sign in via Master Admin with key."
+    });
+    return false;
   }
   if (hasUnlockToken || hasSessionToken || cookieMode === "admin") {
-    next();
-    return;
+    return true;
   }
-  res.status(403).json({ error: "Master Admin privileges and active key verification required." });
+  sendJson(res, 403, {
+    error: "Master Admin privileges and active key verification required."
+  });
+  return false;
 }
 
 // src/server/github.ts
-var import_node_crypto2 = __toESM(require("node:crypto"), 1);
-var FALLBACK_GH_SECRET = import_node_crypto2.default.createHmac("sha256", `${firebaseConfig.projectId}:github:${firebaseConfig.apiKey}`).update("cma-github-session-key").digest("hex");
-var SESSION_SECRET = process.env.GITHUB_TOKEN_SECRET || process.env.SESSION_SECRET || FALLBACK_GH_SECRET;
-var ENCRYPTION_KEY = import_node_crypto2.default.createHash("sha256").update(SESSION_SECRET).digest();
+import crypto2 from "node:crypto";
+function getEncryptionKey() {
+  const fallback = crypto2.createHmac("sha256", `${firebaseConfig.projectId}:github:${firebaseConfig.apiKey}`).update("cma-github-session-key").digest("hex");
+  const secret = process.env.GITHUB_TOKEN_SECRET || process.env.SESSION_SECRET || fallback;
+  return crypto2.createHash("sha256").update(secret).digest();
+}
 var COOKIE_NAME = "cma_gh_session";
 var githubSessions = /* @__PURE__ */ new Map();
 var pendingOAuthStates = /* @__PURE__ */ new Map();
 function encryptSession(payload) {
-  const iv = import_node_crypto2.default.randomBytes(12);
-  const cipher = import_node_crypto2.default.createCipheriv("aes-256-gcm", ENCRYPTION_KEY, iv);
+  const iv = crypto2.randomBytes(12);
+  const cipher = crypto2.createCipheriv("aes-256-gcm", getEncryptionKey(), iv);
   const plaintext = JSON.stringify(payload);
   const encrypted = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
   const tag = cipher.getAuthTag();
@@ -514,7 +703,7 @@ function decryptSession(token) {
     const iv = raw.subarray(0, 12);
     const tag = raw.subarray(12, 28);
     const data = raw.subarray(28);
-    const decipher = import_node_crypto2.default.createDecipheriv("aes-256-gcm", ENCRYPTION_KEY, iv);
+    const decipher = crypto2.createDecipheriv("aes-256-gcm", getEncryptionKey(), iv);
     decipher.setAuthTag(tag);
     const decrypted = Buffer.concat([decipher.update(data), decipher.final()]).toString("utf8");
     return JSON.parse(decrypted);
@@ -523,7 +712,7 @@ function decryptSession(token) {
   }
 }
 function parseCookies(req) {
-  const header = req.headers.cookie;
+  const header = getFirstHeader(req, "cookie");
   if (!header) return {};
   const result = {};
   for (const part of header.split(";")) {
@@ -531,13 +720,17 @@ function parseCookies(req) {
     if (idx > 0) {
       const k = part.slice(0, idx).trim();
       const v = part.slice(idx + 1).trim();
-      result[k] = decodeURIComponent(v);
+      try {
+        result[k] = decodeURIComponent(v);
+      } catch {
+        result[k] = v;
+      }
     }
   }
   return result;
 }
-function getSessionForUser(req) {
-  const uid = req.user?.uid;
+function getSessionForUser(req, user) {
+  const uid = user.uid;
   if (!uid) return null;
   const cached = githubSessions.get(uid);
   if (cached) return cached;
@@ -560,27 +753,19 @@ function getSessionForUser(req) {
 }
 function setSessionCookie(res, uid, session) {
   const encoded = encryptSession({ uid, ...session });
-  res.append(
-    "Set-Cookie",
+  appendSetCookie(
+    res,
     `${COOKIE_NAME}=${encodeURIComponent(encoded)}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=2592000`
   );
 }
 function clearSessionCookie(res) {
-  res.append(
-    "Set-Cookie",
+  appendSetCookie(
+    res,
     `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=0`
   );
 }
 function escapeHtml(input) {
   return input.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-function getAppBaseUrl(req) {
-  if (process.env.APP_URL && process.env.APP_URL !== "MY_APP_URL") {
-    return process.env.APP_URL.replace(/\/$/, "");
-  }
-  const proto = req.headers["x-forwarded-proto"] || req.protocol || "https";
-  const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost:3000";
-  return `${proto}://${host}`;
 }
 async function githubFetchWithHeaders(token, urlPath, options = {}) {
   const res = await fetch(`https://api.github.com${urlPath}`, {
@@ -612,29 +797,32 @@ async function githubFetch(token, urlPath, options = {}) {
   const { data } = await githubFetchWithHeaders(token, urlPath, options);
   return data;
 }
-function registerGithubRoutes(app) {
-  app.get("/api/github/config", (req, res) => {
+async function handleGithubRoute(method, pathname, searchParams, req, res) {
+  if (method === "GET" && pathname === "/api/github/config") {
     const baseUrl = getAppBaseUrl(req);
     const clientId = process.env.GITHUB_CLIENT_ID;
     const clientSecret = process.env.GITHUB_CLIENT_SECRET;
-    res.json({
+    sendJson(res, 200, {
       oauthConfigured: Boolean(clientId && clientSecret),
       callbackUrl: `${baseUrl}/auth/github/callback`
     });
-  });
-  app.get("/api/github/auth-url", requireAuth, (req, res) => {
+    return true;
+  }
+  if (method === "GET" && pathname === "/api/github/auth-url") {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
     const clientId = process.env.GITHUB_CLIENT_ID;
     const clientSecret = process.env.GITHUB_CLIENT_SECRET;
     if (!clientId || !clientSecret) {
-      res.status(400).json({
+      sendJson(res, 400, {
         error: "GitHub OAuth credentials (GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET) are not configured on the server yet.",
         callbackUrl: `${getAppBaseUrl(req)}/auth/github/callback`
       });
-      return;
+      return true;
     }
-    const state = import_node_crypto2.default.randomBytes(24).toString("hex");
+    const state = crypto2.randomBytes(24).toString("hex");
     pendingOAuthStates.set(state, {
-      uid: req.user.uid,
+      uid: user.uid,
       expiresAt: Date.now() + 10 * 60 * 1e3
     });
     const redirectUri = `${getAppBaseUrl(req)}/auth/github/callback`;
@@ -644,23 +832,26 @@ function registerGithubRoutes(app) {
       scope: "repo read:user",
       state
     });
-    res.json({
+    sendJson(res, 200, {
       url: `https://github.com/login/oauth/authorize?${params.toString()}`
     });
-  });
-  const callbackHandler = async (req, res) => {
-    const code = typeof req.query.code === "string" ? req.query.code : "";
-    const state = typeof req.query.state === "string" ? req.query.state : "";
+    return true;
+  }
+  if (method === "GET" && pathname === "/auth/github/callback") {
+    const code = searchParams.get("code") || "";
+    const state = searchParams.get("state") || "";
     const pending = pendingOAuthStates.get(state);
     pendingOAuthStates.delete(state);
     if (!code || !pending || pending.expiresAt < Date.now()) {
-      res.status(400).send(`
-        <html><body style="font-family:sans-serif;padding:24px;background:#0D1117;color:#F0F6FC;">
+      sendHtml(
+        res,
+        400,
+        `<html><body style="font-family:sans-serif;padding:24px;background:#0D1117;color:#F0F6FC;">
           <h3>GitHub Authorization Failed</h3>
           <p>Invalid or expired OAuth state. Please close this window and try again.</p>
-        </body></html>
-      `);
-      return;
+        </body></html>`
+      );
+      return true;
     }
     try {
       const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
@@ -689,8 +880,10 @@ function registerGithubRoutes(app) {
       };
       githubSessions.set(pending.uid, session);
       setSessionCookie(res, pending.uid, session);
-      res.send(`
-        <html>
+      sendHtml(
+        res,
+        200,
+        `<html>
           <body style="font-family:sans-serif;padding:24px;background:#0D1117;color:#F0F6FC;">
             <script>
               if (window.opener) {
@@ -698,7 +891,7 @@ function registerGithubRoutes(app) {
                   type: 'GITHUB_OAUTH_SUCCESS',
                   username: ${JSON.stringify(ghUser.login)},
                   avatarUrl: ${JSON.stringify(ghUser.avatar_url)}
-                }, '*');
+                }, window.location.origin);
                 window.close();
               } else {
                 window.location.href = '/github';
@@ -706,24 +899,29 @@ function registerGithubRoutes(app) {
             </script>
             <p>GitHub connected as ${escapeHtml(ghUser.login)}. Closing window...</p>
           </body>
-        </html>
-      `);
+        </html>`
+      );
     } catch (error) {
       console.error("GitHub OAuth callback error:", error);
-      res.status(500).send(`
-        <html><body style="font-family:sans-serif;padding:24px;background:#0D1117;color:#F0F6FC;">
+      sendHtml(
+        res,
+        500,
+        `<html><body style="font-family:sans-serif;padding:24px;background:#0D1117;color:#F0F6FC;">
           <h3>GitHub Connection Error</h3>
           <p>Could not complete GitHub authorization. Close this window and retry.</p>
-        </body></html>
-      `);
+        </body></html>`
+      );
     }
-  };
-  app.get(["/auth/github/callback", "/auth/github/callback/"], callbackHandler);
-  app.post("/api/github/connect-token", requireAuth, async (req, res) => {
-    const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+    return true;
+  }
+  if (method === "POST" && pathname === "/api/github/connect-token") {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+    const body = await readJsonBody(req);
+    const token = typeof body.token === "string" ? body.token.trim() : "";
     if (!token || token.length < 10) {
-      res.status(400).json({ error: "Please provide a valid GitHub Personal Access Token." });
-      return;
+      sendJson(res, 400, { error: "Please provide a valid GitHub Personal Access Token." });
+      return true;
     }
     try {
       const { data, headers } = await githubFetchWithHeaders(token, "/user");
@@ -735,9 +933,9 @@ function registerGithubRoutes(app) {
         avatarUrl: ghUser.avatar_url,
         connectedAt: (/* @__PURE__ */ new Date()).toISOString()
       };
-      githubSessions.set(req.user.uid, session);
-      setSessionCookie(res, req.user.uid, session);
-      res.json({
+      githubSessions.set(user.uid, session);
+      setSessionCookie(res, user.uid, session);
+      sendJson(res, 200, {
         connected: true,
         username: session.username,
         avatarUrl: session.avatarUrl,
@@ -746,38 +944,50 @@ function registerGithubRoutes(app) {
         connectedAt: session.connectedAt
       });
     } catch (error) {
-      res.status(401).json({
+      sendJson(res, 401, {
         error: error instanceof Error ? error.message : "GitHub token verification failed."
       });
     }
-  });
-  app.post("/api/github/disconnect", requireAuth, (req, res) => {
-    githubSessions.delete(req.user.uid);
+    return true;
+  }
+  if (method === "POST" && pathname === "/api/github/disconnect") {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+    githubSessions.delete(user.uid);
     clearSessionCookie(res);
-    res.json({ connected: false });
-  });
-  app.get("/api/github/status", requireAuth, (req, res) => {
-    const session = getSessionForUser(req);
+    sendJson(res, 200, { connected: false });
+    return true;
+  }
+  if (method === "GET" && pathname === "/api/github/status") {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.json({ connected: false });
-      return;
+      sendJson(res, 200, { connected: false });
+      return true;
     }
-    res.json({
+    sendJson(res, 200, {
       connected: true,
       username: session.username,
       avatarUrl: session.avatarUrl,
       connectedAt: session.connectedAt
     });
-  });
-  app.get("/api/github/repos", requireAuth, async (req, res) => {
-    const session = getSessionForUser(req);
+    return true;
+  }
+  if (method === "GET" && pathname === "/api/github/repos") {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.status(401).json({ error: "GitHub account is not connected." });
-      return;
+      sendJson(res, 401, { error: "GitHub account is not connected." });
+      return true;
     }
     try {
-      const repos = await githubFetch(session.accessToken, "/user/repos?sort=updated&per_page=50");
-      res.json({
+      const repos = await githubFetch(
+        session.accessToken,
+        "/user/repos?sort=updated&per_page=50"
+      );
+      sendJson(res, 200, {
         repos: repos.map((r) => ({
           id: r.id,
           name: r.name,
@@ -790,21 +1000,29 @@ function registerGithubRoutes(app) {
         }))
       });
     } catch (error) {
-      res.status(502).json({ error: error instanceof Error ? error.message : "Failed to fetch repositories." });
+      sendJson(res, 502, {
+        error: error instanceof Error ? error.message : "Failed to fetch repositories."
+      });
     }
-  });
-  app.post("/api/github/repos/create", requireAuth, async (req, res) => {
-    const session = getSessionForUser(req);
+    return true;
+  }
+  if (method === "POST" && pathname === "/api/github/repos/create") {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.status(401).json({ error: "GitHub account is not connected." });
-      return;
+      sendJson(res, 401, { error: "GitHub account is not connected." });
+      return true;
     }
-    const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
-    const description = typeof req.body?.description === "string" ? req.body.description.trim() : "";
-    const isPrivate = Boolean(req.body?.isPrivate);
+    const body = await readJsonBody(req);
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const description = typeof body.description === "string" ? body.description.trim() : "";
+    const isPrivate = Boolean(body.isPrivate);
     if (!name || !/^[a-zA-Z0-9._-]+$/.test(name)) {
-      res.status(400).json({ error: "Invalid repository name. Use letters, numbers, dots, underscores, or hyphens." });
-      return;
+      sendJson(res, 400, {
+        error: "Invalid repository name. Use letters, numbers, dots, underscores, or hyphens."
+      });
+      return true;
     }
     try {
       const created = await githubFetch(session.accessToken, "/user/repos", {
@@ -817,7 +1035,7 @@ function registerGithubRoutes(app) {
           auto_init: true
         })
       });
-      res.json({
+      sendJson(res, 200, {
         repo: {
           id: created.id,
           name: created.name,
@@ -829,50 +1047,63 @@ function registerGithubRoutes(app) {
         }
       });
     } catch (error) {
-      res.status(502).json({ error: error instanceof Error ? error.message : "Failed to create repository." });
+      sendJson(res, 502, {
+        error: error instanceof Error ? error.message : "Failed to create repository."
+      });
     }
-  });
-  app.get("/api/github/branches", requireAuth, async (req, res) => {
-    const session = getSessionForUser(req);
+    return true;
+  }
+  if (method === "GET" && pathname === "/api/github/branches") {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.status(401).json({ error: "GitHub account is not connected." });
-      return;
+      sendJson(res, 401, { error: "GitHub account is not connected." });
+      return true;
     }
-    const repoFullName = typeof req.query.repo === "string" ? req.query.repo.trim() : "";
+    const repoFullName = (searchParams.get("repo") || "").trim();
     if (!/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(repoFullName)) {
-      res.status(400).json({ error: "Invalid repository identifier." });
-      return;
+      sendJson(res, 400, { error: "Invalid repository identifier." });
+      return true;
     }
     try {
-      const branches = await githubFetch(session.accessToken, `/repos/${repoFullName}/branches`);
-      res.json({ branches: branches.map((b) => b.name) });
+      const branches = await githubFetch(
+        session.accessToken,
+        `/repos/${repoFullName}/branches`
+      );
+      sendJson(res, 200, { branches: branches.map((b) => b.name) });
     } catch (error) {
       const status = error.status;
       if (status === 404 || status === 409) {
-        res.json({ branches: [] });
-        return;
+        sendJson(res, 200, { branches: [] });
+        return true;
       }
-      res.status(502).json({ error: error instanceof Error ? error.message : "Failed to load branches." });
+      sendJson(res, 502, {
+        error: error instanceof Error ? error.message : "Failed to load branches."
+      });
     }
-  });
-  app.get("/api/github/commits", requireAuth, async (req, res) => {
-    const session = getSessionForUser(req);
+    return true;
+  }
+  if (method === "GET" && pathname === "/api/github/commits") {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.status(401).json({ error: "GitHub account is not connected." });
-      return;
+      sendJson(res, 401, { error: "GitHub account is not connected." });
+      return true;
     }
-    const repoFullName = typeof req.query.repo === "string" ? req.query.repo.trim() : "";
-    const branch = typeof req.query.branch === "string" ? req.query.branch.trim() : "main";
+    const repoFullName = (searchParams.get("repo") || "").trim();
+    const branch = (searchParams.get("branch") || "").trim() || "main";
     if (!/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(repoFullName)) {
-      res.status(400).json({ error: "Invalid repository identifier." });
-      return;
+      sendJson(res, 400, { error: "Invalid repository identifier." });
+      return true;
     }
     try {
       const commits = await githubFetch(
         session.accessToken,
         `/repos/${repoFullName}/commits?sha=${encodeURIComponent(branch)}&per_page=15`
       );
-      res.json({
+      sendJson(res, 200, {
         commits: commits.map((c) => ({
           sha: c.sha.slice(0, 7),
           fullSha: c.sha,
@@ -885,31 +1116,37 @@ function registerGithubRoutes(app) {
     } catch (error) {
       const status = error.status;
       if (status === 404 || status === 409) {
-        res.json({ commits: [] });
-        return;
+        sendJson(res, 200, { commits: [] });
+        return true;
       }
-      res.status(502).json({ error: error instanceof Error ? error.message : "Failed to fetch commits." });
+      sendJson(res, 502, {
+        error: error instanceof Error ? error.message : "Failed to fetch commits."
+      });
     }
-  });
-  app.post("/api/github/push", requireAuth, async (req, res) => {
-    const session = getSessionForUser(req);
+    return true;
+  }
+  if (method === "POST" && pathname === "/api/github/push") {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.status(401).json({ error: "GitHub account is not connected." });
-      return;
+      sendJson(res, 401, { error: "GitHub account is not connected." });
+      return true;
     }
-    const repoFullName = typeof req.body?.repoFullName === "string" ? req.body.repoFullName.trim() : "";
-    const branch = typeof req.body?.branch === "string" && req.body.branch.trim() ? req.body.branch.trim() : "main";
-    const commitMessage = typeof req.body?.commitMessage === "string" && req.body.commitMessage.trim() ? req.body.commitMessage.trim() : "Sync project from Code Master Academy";
-    const files = Array.isArray(req.body?.files) ? req.body.files.filter(
+    const body = await readJsonBody(req);
+    const repoFullName = typeof body.repoFullName === "string" ? body.repoFullName.trim() : "";
+    const branch = typeof body.branch === "string" && body.branch.trim() ? body.branch.trim() : "main";
+    const commitMessage = typeof body.commitMessage === "string" && body.commitMessage.trim() ? body.commitMessage.trim() : "Sync project from Code Master Academy";
+    const files = Array.isArray(body.files) ? body.files.filter(
       (f) => typeof f.path === "string" && typeof f.content === "string" && !f.path.includes("..")
     ) : [];
     if (!/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(repoFullName)) {
-      res.status(400).json({ error: "Invalid repository name." });
-      return;
+      sendJson(res, 400, { error: "Invalid repository name." });
+      return true;
     }
     if (files.length === 0) {
-      res.status(400).json({ error: "No files to push." });
-      return;
+      sendJson(res, 400, { error: "No files to push." });
+      return true;
     }
     try {
       let baseCommitSha;
@@ -926,16 +1163,20 @@ function registerGithubRoutes(app) {
         );
         baseTreeSha = commitData.tree.sha;
       } catch {
-        const initRes = await githubFetch(session.accessToken, `/repos/${repoFullName}/contents/README.md`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: "Initial commit from Code Master Academy",
-            content: Buffer.from(`# ${repoFullName.split("/")[1]}
+        const initRes = await githubFetch(
+          session.accessToken,
+          `/repos/${repoFullName}/contents/README.md`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: "Initial commit from Code Master Academy",
+              content: Buffer.from(`# ${repoFullName.split("/")[1]}
 `).toString("base64"),
-            branch
-          })
-        });
+              branch
+            })
+          }
+        );
         baseCommitSha = initRes.commit.sha;
         const commitData = await githubFetch(
           session.accessToken,
@@ -987,7 +1228,7 @@ function registerGithubRoutes(app) {
           body: JSON.stringify({ sha: newCommit.sha })
         }
       );
-      res.json({
+      sendJson(res, 200, {
         success: true,
         commitSha: newCommit.sha,
         commitUrl: newCommit.html_url,
@@ -995,31 +1236,33 @@ function registerGithubRoutes(app) {
         syncedAt: (/* @__PURE__ */ new Date()).toISOString()
       });
     } catch (error) {
-      res.status(502).json({
+      sendJson(res, 502, {
         error: error instanceof Error ? error.message : "GitHub push failed."
       });
     }
-  });
-  app.post("/api/github/pull", requireAuth, async (req, res) => {
-    const session = getSessionForUser(req);
+    return true;
+  }
+  if (method === "POST" && pathname === "/api/github/pull") {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.status(401).json({ error: "GitHub account is not connected." });
-      return;
+      sendJson(res, 401, { error: "GitHub account is not connected." });
+      return true;
     }
-    const repoFullName = typeof req.body?.repoFullName === "string" ? req.body.repoFullName.trim() : "";
-    const branch = typeof req.body?.branch === "string" && req.body.branch.trim() ? req.body.branch.trim() : "main";
+    const body = await readJsonBody(req);
+    const repoFullName = typeof body.repoFullName === "string" ? body.repoFullName.trim() : "";
+    const branch = typeof body.branch === "string" && body.branch.trim() ? body.branch.trim() : "main";
     if (!/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(repoFullName)) {
-      res.status(400).json({ error: "Invalid repository name." });
-      return;
+      sendJson(res, 400, { error: "Invalid repository name." });
+      return true;
     }
     try {
       const treeData = await githubFetch(
         session.accessToken,
         `/repos/${repoFullName}/git/trees/${encodeURIComponent(branch)}?recursive=1`
       );
-      const blobs = treeData.tree.filter(
-        (node) => node.type === "blob" && (node.size || 0) <= 2e5
-      ).slice(0, 40);
+      const blobs = treeData.tree.filter((node) => node.type === "blob" && (node.size || 0) <= 2e5).slice(0, 40);
       const pulledFiles = [];
       for (const blob of blobs) {
         const blobData = await githubFetch(
@@ -1032,25 +1275,26 @@ function registerGithubRoutes(app) {
           content: decoded
         });
       }
-      res.json({
+      sendJson(res, 200, {
         success: true,
         files: pulledFiles,
         pulledAt: (/* @__PURE__ */ new Date()).toISOString()
       });
     } catch (error) {
-      res.status(502).json({
+      sendJson(res, 502, {
         error: error instanceof Error ? error.message : "GitHub pull failed."
       });
     }
-  });
+    return true;
+  }
+  return false;
 }
 
 // src/server/app.ts
-import_dotenv.default.config();
 function hasValidSameOriginOrHeader(req) {
-  if (req.headers["x-requested-with"] === "XMLHttpRequest") return true;
-  const origin = req.headers.origin;
-  const host = req.headers["x-forwarded-host"] || req.headers.host;
+  if (getFirstHeader(req, "x-requested-with") === "XMLHttpRequest") return true;
+  const origin = getFirstHeader(req, "origin");
+  const host = getFirstHeader(req, "x-forwarded-host") || getFirstHeader(req, "host");
   if (!origin || !host) return false;
   try {
     return new URL(origin).host === String(host);
@@ -1070,154 +1314,143 @@ function checkExecRateLimit(key) {
   entry.count += 1;
   return true;
 }
-function registerApiRoutes(app) {
-  app.get("/api/health", (_req, res) => {
-    res.json({ ok: true, timestamp: (/* @__PURE__ */ new Date()).toISOString() });
-  });
-  app.post("/api/auth/verify-admin-key", (req, res) => {
-    const key = typeof req.body?.key === "string" ? req.body.key : "";
-    if (!verifyMasterAdminKey(key)) {
-      res.status(403).json({ error: "Invalid Master Admin access key." });
-      return;
+async function handleApiRequest(req, res) {
+  const method = (req.method || "GET").toUpperCase();
+  const { pathname, searchParams } = resolveApiRequestUrl(req);
+  const isApiOrOAuthRoute = pathname === "/api" || pathname.startsWith("/api/") || pathname === "/auth/github/callback";
+  if (!isApiOrOAuthRoute) {
+    return false;
+  }
+  try {
+    if (method === "GET" && pathname === "/api/health") {
+      sendJson(res, 200, { ok: true, timestamp: (/* @__PURE__ */ new Date()).toISOString() });
+      return true;
     }
-    const adminKeyToken = createAdminUnlockToken();
-    res.json({ unlocked: true, adminKeyToken });
-  });
-  app.post("/api/auth/student-session", requireAuth, (req, res) => {
-    if (!req.user) {
-      res.status(401).json({ error: "Authentication required." });
-      return;
+    if (method === "POST" && pathname === "/api/auth/verify-admin-key") {
+      const body = await readJsonBody(req);
+      const key = typeof body.key === "string" ? body.key : "";
+      if (!verifyMasterAdminKey(key)) {
+        sendJson(res, 403, { error: "Invalid Master Admin access key." });
+        return true;
+      }
+      const adminKeyToken = createAdminUnlockToken();
+      sendJson(res, 200, { unlocked: true, adminKeyToken });
+      return true;
     }
-    setSessionModeCookie(res, "student", req.user.uid);
-    res.json({ mode: "student", uid: req.user.uid });
-  });
-  app.post("/api/auth/activate-admin-session", requireAuth, async (req, res) => {
-    if (!req.user || req.user.email_verified !== true) {
-      res.status(403).json({ error: "Verified Firebase account required." });
-      return;
+    if (method === "POST" && pathname === "/api/auth/student-session") {
+      const user = await authenticateRequest(req, res);
+      if (!user) return true;
+      setSessionModeCookie(res, "student", user.uid);
+      sendJson(res, 200, { mode: "student", uid: user.uid });
+      return true;
     }
-    const adminKeyToken = typeof req.body?.adminKeyToken === "string" ? req.body.adminKeyToken : typeof req.headers["x-admin-unlock"] === "string" ? req.headers["x-admin-unlock"] : "";
-    if (!verifyAdminUnlockToken(adminKeyToken)) {
-      res.status(403).json({ error: "Valid Master Admin key verification required." });
-      return;
-    }
-    await provisionAdminRecord(req.user.uid, req.user.email || "");
-    setSessionModeCookie(res, "admin", req.user.uid);
-    const adminSessionToken = createAdminSessionToken(req.user.uid);
-    res.json({
-      authorized: true,
-      mode: "admin",
-      adminSessionToken,
-      uid: req.user.uid,
-      email: req.user.email
-    });
-  });
-  app.post("/api/auth/logout", (req, res) => {
-    if (!hasValidSameOriginOrHeader(req)) {
-      res.status(403).json({ error: "Invalid request origin." });
-      return;
-    }
-    clearSessionModeCookie(res);
-    res.json({ ok: true });
-  });
-  app.post("/api/execute", async (req, res) => {
-    const clientKey = req.ip || "anonymous";
-    if (!checkExecRateLimit(clientKey)) {
-      res.status(429).json({ error: "Execution rate limit reached. Please wait a few seconds." });
-      return;
-    }
-    const language = typeof req.body?.language === "string" ? req.body.language : "";
-    const code = typeof req.body?.code === "string" ? req.body.code : "";
-    const stdin = typeof req.body?.stdin === "string" ? req.body.stdin : void 0;
-    const timeoutMs = typeof req.body?.timeoutMs === "number" ? req.body.timeoutMs : 3e3;
-    if (!language || !code.trim()) {
-      res.status(400).json({ error: "Both language and non-empty code are required." });
-      return;
-    }
-    try {
-      const { executeSandboxedCode: executeSandboxedCode2 } = await Promise.resolve().then(() => (init_executor(), executor_exports));
-      const result = await executeSandboxedCode2({ language, code, stdin, timeoutMs });
-      res.json(result);
-    } catch (error) {
-      res.status(400).json({
-        error: error instanceof Error ? error.message : "Code execution failed."
+    if (method === "POST" && pathname === "/api/auth/activate-admin-session") {
+      const user = await authenticateRequest(req, res);
+      if (!user) return true;
+      if (user.email_verified !== true) {
+        sendJson(res, 403, { error: "Verified Firebase account required." });
+        return true;
+      }
+      const body = await readJsonBody(req);
+      const headerUnlock = getFirstHeader(req, "x-admin-unlock");
+      const adminKeyToken = typeof body.adminKeyToken === "string" ? body.adminKeyToken : headerUnlock;
+      if (!verifyAdminUnlockToken(adminKeyToken)) {
+        sendJson(res, 403, { error: "Valid Master Admin key verification required." });
+        return true;
+      }
+      await provisionAdminRecord(user.uid, user.email || "");
+      setSessionModeCookie(res, "admin", user.uid);
+      const adminSessionToken = createAdminSessionToken(user.uid);
+      sendJson(res, 200, {
+        authorized: true,
+        mode: "admin",
+        adminSessionToken,
+        uid: user.uid,
+        email: user.email
       });
+      return true;
     }
-  });
-  app.get("/api/admin/verify", requireAuth, requireAdmin, (req, res) => {
-    res.json({
-      authorized: true,
-      email: req.user?.email,
-      uid: req.user?.uid
-    });
-  });
-  registerGithubRoutes(app);
-}
-function createApiApp() {
-  const app = (0, import_express.default)();
-  app.set("trust proxy", 1);
-  app.use((req, _res, next) => {
-    if (typeof req.body === "string") {
+    if (method === "POST" && pathname === "/api/auth/logout") {
+      if (!hasValidSameOriginOrHeader(req)) {
+        sendJson(res, 403, { error: "Invalid request origin." });
+        return true;
+      }
+      clearSessionModeCookie(res);
+      sendJson(res, 200, { ok: true });
+      return true;
+    }
+    if (method === "POST" && pathname === "/api/execute") {
+      const clientKey = getClientIp(req);
+      if (!checkExecRateLimit(clientKey)) {
+        sendJson(res, 429, {
+          error: "Execution rate limit reached. Please wait a few seconds."
+        });
+        return true;
+      }
+      const body = await readJsonBody(req);
+      const language = typeof body.language === "string" ? body.language : "";
+      const code = typeof body.code === "string" ? body.code : "";
+      const stdin = typeof body.stdin === "string" ? body.stdin : void 0;
+      const timeoutMs = typeof body.timeoutMs === "number" ? body.timeoutMs : 3e3;
+      if (!language || !code.trim()) {
+        sendJson(res, 400, { error: "Both language and non-empty code are required." });
+        return true;
+      }
       try {
-        req.body = req.body.trim() ? JSON.parse(req.body) : {};
-      } catch {
+        const { executeSandboxedCode: executeSandboxedCode2 } = await Promise.resolve().then(() => (init_executor(), executor_exports));
+        const result = await executeSandboxedCode2({ language, code, stdin, timeoutMs });
+        sendJson(res, 200, result);
+      } catch (error) {
+        sendJson(res, 400, {
+          error: error instanceof Error ? error.message : "Code execution failed."
+        });
       }
-      req._body = true;
-    } else if (req.body !== void 0) {
-      req._body = true;
+      return true;
     }
-    next();
-  });
-  app.use(import_express.default.json({ limit: "5mb" }));
-  app.use((req, _res, next) => {
-    const rawParam = req.query?.__path;
-    const rawPath = Array.isArray(rawParam) ? rawParam.join("/") : rawParam;
-    if (typeof rawPath === "string" && rawPath.length > 0) {
-      const normalized = rawPath.startsWith("/") ? rawPath : `/${rawPath}`;
-      const params = new URLSearchParams();
-      for (const [k, v] of Object.entries(req.query)) {
-        if (k === "__path") continue;
-        if (Array.isArray(v)) {
-          for (const item of v) params.append(k, String(item));
-        } else if (v !== void 0) {
-          params.append(k, String(v));
-        }
-      }
-      const qs = params.toString();
-      req.url = `/api${normalized}${qs ? `?${qs}` : ""}`;
+    if (method === "GET" && pathname === "/api/admin/verify") {
+      const user = await authenticateRequest(req, res);
+      if (!user) return true;
+      if (!authorizeAdminRequest(req, res, user)) return true;
+      sendJson(res, 200, {
+        authorized: true,
+        email: user.email,
+        uid: user.uid
+      });
+      return true;
     }
-    next();
-  });
-  registerApiRoutes(app);
-  app.use((err, _req, res, _next) => {
-    console.error("Unhandled API error:", err);
-    if (res.headersSent) return;
-    res.status(500).json({
-      error: err instanceof Error ? err.message : "Internal server error."
+    const handledByGithub = await handleGithubRoute(method, pathname, searchParams, req, res);
+    if (handledByGithub) return true;
+    sendJson(res, 404, { error: `API route not found: ${pathname}` });
+    return true;
+  } catch (error) {
+    if (error instanceof HttpRequestError) {
+      sendJson(res, error.status, { error: error.message });
+      return true;
+    }
+    console.error("Unhandled API error:", error);
+    sendJson(res, 500, {
+      error: error instanceof Error ? error.message : "Internal server error."
     });
-  });
-  return app;
+    return true;
+  }
 }
 
 // src/server/vercelEntry.ts
-var cachedApp = null;
-function handler(req, res) {
+async function handler(req, res) {
   try {
-    if (!cachedApp) {
-      cachedApp = createApiApp();
+    const handled = await handleApiRequest(req, res);
+    if (!handled && !res.headersSent) {
+      sendJson(res, 404, { error: "API route not found." });
     }
-    return cachedApp(req, res);
   } catch (error) {
     console.error("Serverless API invocation error:", error);
     if (!res.headersSent) {
-      res.statusCode = 500;
-      res.setHeader("Content-Type", "application/json; charset=utf-8");
-      res.end(
-        JSON.stringify({
-          error: error instanceof Error ? error.message : "Internal server error."
-        })
-      );
+      sendJson(res, 500, {
+        error: error instanceof Error ? error.message : "Internal server error."
+      });
     }
   }
 }
-if (module.exports && module.exports.default) { const fn = module.exports.default; Object.assign(fn, module.exports); module.exports = fn; }
+export {
+  handler as default
+};

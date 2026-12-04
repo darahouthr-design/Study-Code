@@ -1,25 +1,29 @@
-import express, { type Express } from 'express';
-import dotenv from 'dotenv';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
+  authenticateRequest,
+  authorizeAdminRequest,
   clearSessionModeCookie,
   createAdminSessionToken,
   createAdminUnlockToken,
   provisionAdminRecord,
-  requireAdmin,
-  requireAuth,
   setSessionModeCookie,
   verifyAdminUnlockToken,
   verifyMasterAdminKey,
-  type AuthRequest,
 } from './auth';
-import { registerGithubRoutes } from './github';
+import { handleGithubRoute } from './github';
+import {
+  HttpRequestError,
+  getClientIp,
+  getFirstHeader,
+  readJsonBody,
+  resolveApiRequestUrl,
+  sendJson,
+} from './httpUtils';
 
-dotenv.config();
-
-function hasValidSameOriginOrHeader(req: express.Request): boolean {
-  if (req.headers['x-requested-with'] === 'XMLHttpRequest') return true;
-  const origin = req.headers.origin;
-  const host = req.headers['x-forwarded-host'] || req.headers.host;
+function hasValidSameOriginOrHeader(req: IncomingMessage): boolean {
+  if (getFirstHeader(req, 'x-requested-with') === 'XMLHttpRequest') return true;
+  const origin = getFirstHeader(req, 'origin');
+  const host = getFirstHeader(req, 'x-forwarded-host') || getFirstHeader(req, 'host');
   if (!origin || !host) return false;
   try {
     return new URL(origin).host === String(host);
@@ -42,167 +46,154 @@ function checkExecRateLimit(key: string): boolean {
   return true;
 }
 
-export function registerApiRoutes(app: Express): void {
-  // Health check
-  app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, timestamp: new Date().toISOString() });
-  });
+export async function handleApiRequest(
+  req: IncomingMessage,
+  res: ServerResponse
+): Promise<boolean> {
+  const method = (req.method || 'GET').toUpperCase();
+  const { pathname, searchParams } = resolveApiRequestUrl(req);
 
-  // Verify Master Admin entry key on the server (never exposed in client bundle)
-  app.post('/api/auth/verify-admin-key', (req, res) => {
-    const key = typeof req.body?.key === 'string' ? req.body.key : '';
-    if (!verifyMasterAdminKey(key)) {
-      res.status(403).json({ error: 'Invalid Master Admin access key.' });
-      return;
-    }
-    const adminKeyToken = createAdminUnlockToken();
-    res.json({ unlocked: true, adminKeyToken });
-  });
+  const isApiOrOAuthRoute =
+    pathname === '/api' ||
+    pathname.startsWith('/api/') ||
+    pathname === '/auth/github/callback';
 
-  // Explicitly lock session to Student-only mode
-  app.post('/api/auth/student-session', requireAuth, (req: AuthRequest, res) => {
-    if (!req.user) {
-      res.status(401).json({ error: 'Authentication required.' });
-      return;
-    }
-    setSessionModeCookie(res, 'student', req.user.uid);
-    res.json({ mode: 'student', uid: req.user.uid });
-  });
+  if (!isApiOrOAuthRoute) {
+    return false;
+  }
 
-  // Activate Master Admin session after Firebase Auth + verified adminKeyToken
-  app.post('/api/auth/activate-admin-session', requireAuth, async (req: AuthRequest, res) => {
-    if (!req.user || req.user.email_verified !== true) {
-      res.status(403).json({ error: 'Verified Firebase account required.' });
-      return;
-    }
-    const adminKeyToken =
-      typeof req.body?.adminKeyToken === 'string'
-        ? req.body.adminKeyToken
-        : typeof req.headers['x-admin-unlock'] === 'string'
-        ? req.headers['x-admin-unlock']
-        : '';
-
-    if (!verifyAdminUnlockToken(adminKeyToken)) {
-      res.status(403).json({ error: 'Valid Master Admin key verification required.' });
-      return;
+  try {
+    if (method === 'GET' && pathname === '/api/health') {
+      sendJson(res, 200, { ok: true, timestamp: new Date().toISOString() });
+      return true;
     }
 
-    await provisionAdminRecord(req.user.uid, req.user.email || '');
-    setSessionModeCookie(res, 'admin', req.user.uid);
-    const adminSessionToken = createAdminSessionToken(req.user.uid);
-    res.json({
-      authorized: true,
-      mode: 'admin',
-      adminSessionToken,
-      uid: req.user.uid,
-      email: req.user.email,
-    });
-  });
-
-  // Clear session mode cookie on logout
-  app.post('/api/auth/logout', (req, res) => {
-    if (!hasValidSameOriginOrHeader(req)) {
-      res.status(403).json({ error: 'Invalid request origin.' });
-      return;
-    }
-    clearSessionModeCookie(res);
-    res.json({ ok: true });
-  });
-
-  // Isolated server-side code execution (Python, JS, TS, C, C++)
-  app.post('/api/execute', async (req: AuthRequest, res) => {
-    const clientKey = req.ip || 'anonymous';
-    if (!checkExecRateLimit(clientKey)) {
-      res.status(429).json({ error: 'Execution rate limit reached. Please wait a few seconds.' });
-      return;
+    // Verify Master Admin entry key on the server (never exposed in client bundle)
+    if (method === 'POST' && pathname === '/api/auth/verify-admin-key') {
+      const body = await readJsonBody(req);
+      const key = typeof body.key === 'string' ? body.key : '';
+      if (!verifyMasterAdminKey(key)) {
+        sendJson(res, 403, { error: 'Invalid Master Admin access key.' });
+        return true;
+      }
+      const adminKeyToken = createAdminUnlockToken();
+      sendJson(res, 200, { unlocked: true, adminKeyToken });
+      return true;
     }
 
-    const language = typeof req.body?.language === 'string' ? req.body.language : '';
-    const code = typeof req.body?.code === 'string' ? req.body.code : '';
-    const stdin = typeof req.body?.stdin === 'string' ? req.body.stdin : undefined;
-    const timeoutMs = typeof req.body?.timeoutMs === 'number' ? req.body.timeoutMs : 3000;
-
-    if (!language || !code.trim()) {
-      res.status(400).json({ error: 'Both language and non-empty code are required.' });
-      return;
+    // Explicitly lock session to Student-only mode
+    if (method === 'POST' && pathname === '/api/auth/student-session') {
+      const user = await authenticateRequest(req, res);
+      if (!user) return true;
+      setSessionModeCookie(res, 'student', user.uid);
+      sendJson(res, 200, { mode: 'student', uid: user.uid });
+      return true;
     }
 
-    try {
-      const { executeSandboxedCode } = await import('./executor');
-      const result = await executeSandboxedCode({ language, code, stdin, timeoutMs });
-      res.json(result);
-    } catch (error) {
-      res.status(400).json({
-        error: error instanceof Error ? error.message : 'Code execution failed.',
+    // Activate Master Admin session after Firebase Auth + verified adminKeyToken
+    if (method === 'POST' && pathname === '/api/auth/activate-admin-session') {
+      const user = await authenticateRequest(req, res);
+      if (!user) return true;
+      if (user.email_verified !== true) {
+        sendJson(res, 403, { error: 'Verified Firebase account required.' });
+        return true;
+      }
+
+      const body = await readJsonBody(req);
+      const headerUnlock = getFirstHeader(req, 'x-admin-unlock');
+      const adminKeyToken =
+        typeof body.adminKeyToken === 'string' ? body.adminKeyToken : headerUnlock;
+
+      if (!verifyAdminUnlockToken(adminKeyToken)) {
+        sendJson(res, 403, { error: 'Valid Master Admin key verification required.' });
+        return true;
+      }
+
+      await provisionAdminRecord(user.uid, user.email || '');
+      setSessionModeCookie(res, 'admin', user.uid);
+      const adminSessionToken = createAdminSessionToken(user.uid);
+      sendJson(res, 200, {
+        authorized: true,
+        mode: 'admin',
+        adminSessionToken,
+        uid: user.uid,
+        email: user.email,
       });
+      return true;
     }
-  });
 
-  // Server-side Master Admin verification endpoint
-  app.get('/api/admin/verify', requireAuth, requireAdmin, (req: AuthRequest, res) => {
-    res.json({
-      authorized: true,
-      email: req.user?.email,
-      uid: req.user?.uid,
-    });
-  });
+    // Clear session mode cookie on logout
+    if (method === 'POST' && pathname === '/api/auth/logout') {
+      if (!hasValidSameOriginOrHeader(req)) {
+        sendJson(res, 403, { error: 'Invalid request origin.' });
+        return true;
+      }
+      clearSessionModeCookie(res);
+      sendJson(res, 200, { ok: true });
+      return true;
+    }
 
-  // GitHub OAuth & Repository Sync routes
-  registerGithubRoutes(app);
-}
+    // Isolated server-side code execution (Python, JS, TS, C, C++)
+    if (method === 'POST' && pathname === '/api/execute') {
+      const clientKey = getClientIp(req);
+      if (!checkExecRateLimit(clientKey)) {
+        sendJson(res, 429, {
+          error: 'Execution rate limit reached. Please wait a few seconds.',
+        });
+        return true;
+      }
 
-export function createApiApp(): Express {
-  const app = express();
-  app.set('trust proxy', 1);
+      const body = await readJsonBody(req);
+      const language = typeof body.language === 'string' ? body.language : '';
+      const code = typeof body.code === 'string' ? body.code : '';
+      const stdin = typeof body.stdin === 'string' ? body.stdin : undefined;
+      const timeoutMs = typeof body.timeoutMs === 'number' ? body.timeoutMs : 3000;
 
-  // If serverless runtime already parsed req.body before Express runs, prevent body-parser from re-reading stream
-  app.use((req, _res, next) => {
-    if (typeof req.body === 'string') {
+      if (!language || !code.trim()) {
+        sendJson(res, 400, { error: 'Both language and non-empty code are required.' });
+        return true;
+      }
+
       try {
-        req.body = req.body.trim() ? JSON.parse(req.body) : {};
-      } catch {
-        // Leave non-JSON string intact
+        const { executeSandboxedCode } = await import('./executor');
+        const result = await executeSandboxedCode({ language, code, stdin, timeoutMs });
+        sendJson(res, 200, result);
+      } catch (error) {
+        sendJson(res, 400, {
+          error: error instanceof Error ? error.message : 'Code execution failed.',
+        });
       }
-      (req as express.Request & { _body?: boolean })._body = true;
-    } else if (req.body !== undefined) {
-      (req as express.Request & { _body?: boolean })._body = true;
+      return true;
     }
-    next();
-  });
 
-  app.use(express.json({ limit: '5mb' }));
+    // Server-side Master Admin verification endpoint
+    if (method === 'GET' && pathname === '/api/admin/verify') {
+      const user = await authenticateRequest(req, res);
+      if (!user) return true;
+      if (!authorizeAdminRequest(req, res, user)) return true;
 
-  // Normalize Vercel rewrite query (?__path=/auth/verify-admin-key) back to /api/* path
-  app.use((req, _res, next) => {
-    const rawParam = req.query?.__path;
-    const rawPath = Array.isArray(rawParam) ? rawParam.join('/') : rawParam;
-    if (typeof rawPath === 'string' && rawPath.length > 0) {
-      const normalized = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
-      const params = new URLSearchParams();
-      for (const [k, v] of Object.entries(req.query)) {
-        if (k === '__path') continue;
-        if (Array.isArray(v)) {
-          for (const item of v) params.append(k, String(item));
-        } else if (v !== undefined) {
-          params.append(k, String(v));
-        }
-      }
-      const qs = params.toString();
-      req.url = `/api${normalized}${qs ? `?${qs}` : ''}`;
+      sendJson(res, 200, {
+        authorized: true,
+        email: user.email,
+        uid: user.uid,
+      });
+      return true;
     }
-    next();
-  });
 
-  registerApiRoutes(app);
+    const handledByGithub = await handleGithubRoute(method, pathname, searchParams, req, res);
+    if (handledByGithub) return true;
 
-  // Ensure unexpected server errors return structured JSON instead of crashing the invocation
-  app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    console.error('Unhandled API error:', err);
-    if (res.headersSent) return;
-    res.status(500).json({
-      error: err instanceof Error ? err.message : 'Internal server error.',
+    sendJson(res, 404, { error: `API route not found: ${pathname}` });
+    return true;
+  } catch (error) {
+    if (error instanceof HttpRequestError) {
+      sendJson(res, error.status, { error: error.message });
+      return true;
+    }
+    console.error('Unhandled API error:', error);
+    sendJson(res, 500, {
+      error: error instanceof Error ? error.message : 'Internal server error.',
     });
-  });
-
-  return app;
+    return true;
+  }
 }

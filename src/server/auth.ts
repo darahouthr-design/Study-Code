@@ -1,25 +1,13 @@
 import crypto from 'node:crypto';
-import { initializeApp, getApps } from 'firebase-admin/app';
-import { getAuth, type Auth, type DecodedIdToken } from 'firebase-admin/auth';
-import { getFirestore, FieldValue, type Firestore } from 'firebase-admin/firestore';
-import type { Request, Response, NextFunction } from 'express';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { firebaseConfig } from './firebaseConfig';
+import { appendSetCookie, getFirstHeader, sendJson } from './httpUtils';
 
-function getFirebaseAdminApp() {
-  if (!getApps().length) {
-    return initializeApp({
-      projectId: firebaseConfig.projectId,
-    });
-  }
-  return getApps()[0];
-}
-
-export function getAdminAuth(): Auth {
-  return getAuth(getFirebaseAdminApp());
-}
-
-export function getAdminDb(): Firestore {
-  return getFirestore(getFirebaseAdminApp(), firebaseConfig.firestoreDatabaseId);
+export interface DecodedFirebaseToken {
+  uid: string;
+  email?: string;
+  email_verified?: boolean;
+  [key: string]: unknown;
 }
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'otpcambodia@gmail.com';
@@ -28,20 +16,172 @@ export const BOOTSTRAPPED_ADMIN_EMAIL = 'otpcambodia@gmail.com';
 const DEFAULT_ADMIN_KEY_SHA256 =
   '53fc787730462dd4f3f090788a2b61506ca995558b1355a49addcb4c57c3cead';
 
-const FALLBACK_AUTH_SECRET = crypto
-  .createHmac('sha256', `${firebaseConfig.projectId}:${firebaseConfig.apiKey}`)
-  .update(DEFAULT_ADMIN_KEY_SHA256)
-  .digest('hex');
-
-const ADMIN_SESSION_SECRET =
-  process.env.ADMIN_SESSION_SECRET ||
-  process.env.SESSION_SECRET ||
-  FALLBACK_AUTH_SECRET;
+function getAdminSessionSecret(): string {
+  if (process.env.ADMIN_SESSION_SECRET) return process.env.ADMIN_SESSION_SECRET;
+  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+  return crypto
+    .createHmac('sha256', `${firebaseConfig.projectId}:${firebaseConfig.apiKey}`)
+    .update(DEFAULT_ADMIN_KEY_SHA256)
+    .digest('hex');
+}
 
 const SESSION_MODE_COOKIE = 'cma_session_mode';
 
-export interface AuthRequest extends Request {
-  user?: DecodedIdToken;
+// Cached Google public certificates for zero-dependency Firebase JWT fallback
+const FIREBASE_CERTS_URL =
+  'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
+let cachedCerts: { certs: Record<string, string>; expiresAt: number } | null = null;
+
+async function fetchGooglePublicCerts(forceRefresh = false): Promise<Record<string, string>> {
+  if (!forceRefresh && cachedCerts && cachedCerts.expiresAt > Date.now()) {
+    return cachedCerts.certs;
+  }
+
+  const res = await fetch(FIREBASE_CERTS_URL);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch Firebase public keys (${res.status})`);
+  }
+
+  const certs = (await res.json()) as Record<string, string>;
+  const cacheControl = res.headers.get('cache-control') || '';
+  const match = cacheControl.match(/max-age=(\d+)/i);
+  const maxAgeSec = match ? Number(match[1]) : 3600;
+  cachedCerts = {
+    certs,
+    expiresAt: Date.now() + Math.max(60, maxAgeSec) * 1000,
+  };
+  return certs;
+}
+
+async function verifyFirebaseJwtWithGoogleCerts(token: string): Promise<DecodedFirebaseToken> {
+  const parts = token.split('.');
+  if (parts.length !== 3) {
+    throw new Error('Malformed JWT.');
+  }
+  const [headerB64, payloadB64, sigB64] = parts;
+  if (!headerB64 || !payloadB64 || !sigB64) {
+    throw new Error('Incomplete JWT.');
+  }
+
+  const header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8')) as {
+    alg?: string;
+    kid?: string;
+  };
+  if (header.alg !== 'RS256' || typeof header.kid !== 'string' || !header.kid) {
+    throw new Error('Unsupported JWT algorithm or missing key ID.');
+  }
+
+  let certs = await fetchGooglePublicCerts(false);
+  let pem = certs[header.kid];
+  if (!pem) {
+    certs = await fetchGooglePublicCerts(true);
+    pem = certs[header.kid];
+  }
+  if (!pem) {
+    throw new Error('Signing certificate not found for Firebase token.');
+  }
+
+  const verifier = crypto.createVerify('RSA-SHA256');
+  verifier.update(`${headerB64}.${payloadB64}`);
+  verifier.end();
+  const signature = Buffer.from(sigB64, 'base64url');
+  if (!verifier.verify(pem, signature)) {
+    throw new Error('Invalid Firebase token signature.');
+  }
+
+  const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as Record<
+    string,
+    unknown
+  >;
+  const nowSec = Math.floor(Date.now() / 1000);
+  const projectId = firebaseConfig.projectId;
+  const expectedIssuer = `https://securetoken.google.com/${projectId}`;
+
+  if (payload.aud !== projectId) {
+    throw new Error('Firebase token audience mismatch.');
+  }
+  if (payload.iss !== expectedIssuer) {
+    throw new Error('Firebase token issuer mismatch.');
+  }
+  if (typeof payload.sub !== 'string' || payload.sub.length === 0 || payload.sub.length > 128) {
+    throw new Error('Invalid Firebase token subject.');
+  }
+  if (typeof payload.exp !== 'number' || payload.exp <= nowSec) {
+    throw new Error('Firebase token expired.');
+  }
+  if (typeof payload.iat !== 'number' || payload.iat > nowSec + 300) {
+    throw new Error('Firebase token issued in the future.');
+  }
+  if (typeof payload.auth_time === 'number' && payload.auth_time > nowSec + 300) {
+    throw new Error('Firebase auth_time is in the future.');
+  }
+
+  return {
+    ...payload,
+    uid: payload.sub,
+    email: typeof payload.email === 'string' ? payload.email : undefined,
+    email_verified: payload.email_verified === true,
+  };
+}
+
+async function getFirebaseAdminApp() {
+  const { getApps, initializeApp } = await import('firebase-admin/app');
+  if (!getApps().length) {
+    return initializeApp({
+      projectId: firebaseConfig.projectId,
+    });
+  }
+  return getApps()[0];
+}
+
+export async function verifyFirebaseIdToken(token: string): Promise<DecodedFirebaseToken> {
+  let adminAuthModule: typeof import('firebase-admin/auth') | null = null;
+  let adminApp: Awaited<ReturnType<typeof getFirebaseAdminApp>> | null = null;
+
+  try {
+    adminApp = await getFirebaseAdminApp();
+    adminAuthModule = await import('firebase-admin/auth');
+  } catch (sdkLoadError) {
+    console.warn(
+      'firebase-admin SDK unavailable in this runtime, using pure crypto JWT verification:',
+      sdkLoadError instanceof Error ? sdkLoadError.message : sdkLoadError
+    );
+    return verifyFirebaseJwtWithGoogleCerts(token);
+  }
+
+  const decoded = await adminAuthModule.getAuth(adminApp).verifyIdToken(token);
+  return decoded as unknown as DecodedFirebaseToken;
+}
+
+export async function provisionAdminRecord(uid: string, email: string): Promise<void> {
+  try {
+    const app = await getFirebaseAdminApp();
+    const { getFirestore, FieldValue } = await import('firebase-admin/firestore');
+    const db =
+      firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '(default)'
+        ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
+        : getFirestore(app);
+
+    await db.collection('admins').doc(uid).set(
+      {
+        uid,
+        email,
+        grantedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true }
+    );
+    await db.collection('users').doc(uid).set(
+      {
+        uid,
+        role: 'admin',
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true }
+    );
+  } catch (err) {
+    // Serverless or Starter-Tier containers may not have Firestore Admin IAM; client SDK & signed server tokens remain active.
+    console.warn('Non-fatal adminDb provisioning skip:', err instanceof Error ? err.message : err);
+  }
 }
 
 export function verifyMasterAdminKey(candidateKey: string): boolean {
@@ -58,7 +198,7 @@ export function verifyMasterAdminKey(candidateKey: string): boolean {
 
 function signPayload(payloadB64: string): string {
   return crypto
-    .createHmac('sha256', ADMIN_SESSION_SECRET)
+    .createHmac('sha256', getAdminSessionSecret())
     .update(payloadB64)
     .digest('base64url');
 }
@@ -160,101 +300,77 @@ export function readSessionModeFromCookies(
   }
 }
 
-export function setSessionModeCookie(res: Response, mode: 'student' | 'admin', uid: string) {
+export function setSessionModeCookie(res: ServerResponse, mode: 'student' | 'admin', uid: string): void {
   const value = encodeURIComponent(createSessionModeCookieValue(mode, uid));
   const maxAgeSec = 12 * 60 * 60;
-  res.append(
-    'Set-Cookie',
+  appendSetCookie(
+    res,
     `${SESSION_MODE_COOKIE}=${value}; Path=/; Max-Age=${maxAgeSec}; HttpOnly; Secure; SameSite=None; Partitioned`
   );
 }
 
-export function clearSessionModeCookie(res: Response) {
-  res.append(
-    'Set-Cookie',
+export function clearSessionModeCookie(res: ServerResponse): void {
+  appendSetCookie(
+    res,
     `${SESSION_MODE_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=None; Partitioned`
   );
 }
 
-export async function provisionAdminRecord(uid: string, email: string) {
-  try {
-    const db = getAdminDb();
-    await db.collection('admins').doc(uid).set(
-      {
-        uid,
-        email,
-        grantedAt: FieldValue.serverTimestamp(),
-      },
-      { merge: true }
-    );
-    await db.collection('users').doc(uid).set(
-      {
-        uid,
-        role: 'admin',
-        updatedAt: FieldValue.serverTimestamp(),
-      },
-      { merge: true }
-    );
-  } catch (err) {
-    // Serverless or preview containers may not have Firestore Admin IAM; client SDK & signed server tokens remain active.
-    console.warn('Non-fatal adminDb provisioning skip:', err instanceof Error ? err.message : err);
-  }
-}
-
-export async function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
-  const authHeader = req.headers.authorization;
+export async function authenticateRequest(
+  req: IncomingMessage,
+  res: ServerResponse
+): Promise<DecodedFirebaseToken | null> {
+  const authHeader = getFirstHeader(req, 'authorization');
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    res.status(401).json({ error: 'Authentication required. Missing Bearer token.' });
-    return;
+    sendJson(res, 401, { error: 'Authentication required. Missing Bearer token.' });
+    return null;
   }
 
   const token = authHeader.slice(7).trim();
   if (!token) {
-    res.status(401).json({ error: 'Authentication required. Empty token.' });
-    return;
+    sendJson(res, 401, { error: 'Authentication required. Empty token.' });
+    return null;
   }
 
   try {
-    const decoded = await getAdminAuth().verifyIdToken(token);
-    req.user = decoded;
-    next();
+    return await verifyFirebaseIdToken(token);
   } catch (error) {
     console.error('Firebase ID token verification failed:', error);
-    res.status(401).json({ error: 'Invalid or expired authentication token.' });
+    sendJson(res, 401, { error: 'Invalid or expired authentication token.' });
+    return null;
   }
 }
 
-export async function requireAdmin(req: AuthRequest, res: Response, next: NextFunction) {
-  if (!req.user) {
-    res.status(401).json({ error: 'Authentication required.' });
-    return;
-  }
-  const isVerified = req.user.email_verified === true;
-  if (!isVerified) {
-    res.status(403).json({ error: 'Verified email required for Master Admin access.' });
-    return;
+export function authorizeAdminRequest(
+  req: IncomingMessage,
+  res: ServerResponse,
+  user: DecodedFirebaseToken
+): boolean {
+  if (user.email_verified !== true) {
+    sendJson(res, 403, { error: 'Verified email required for Master Admin access.' });
+    return false;
   }
 
-  const cookieMode = readSessionModeFromCookies(req.headers.cookie, req.user.uid);
-  const unlockHeader = typeof req.headers['x-admin-unlock'] === 'string'
-    ? req.headers['x-admin-unlock']
-    : undefined;
-  const sessionHeader = typeof req.headers['x-admin-session'] === 'string'
-    ? req.headers['x-admin-session']
-    : undefined;
+  const cookieMode = readSessionModeFromCookies(getFirstHeader(req, 'cookie') || undefined, user.uid);
+  const unlockHeader = getFirstHeader(req, 'x-admin-unlock') || undefined;
+  const sessionHeader = getFirstHeader(req, 'x-admin-session') || undefined;
 
   const hasUnlockToken = verifyAdminUnlockToken(unlockHeader);
-  const hasSessionToken = verifyAdminSessionToken(sessionHeader, req.user.uid);
+  const hasSessionToken = verifyAdminSessionToken(sessionHeader, user.uid);
 
   if (cookieMode === 'student' && !hasUnlockToken && !hasSessionToken) {
-    res.status(403).json({ error: 'Session is in Student mode. Sign in via Master Admin with key.' });
-    return;
+    sendJson(res, 403, {
+      error: 'Session is in Student mode. Sign in via Master Admin with key.',
+    });
+    return false;
   }
 
   if (hasUnlockToken || hasSessionToken || cookieMode === 'admin') {
-    next();
-    return;
+    return true;
   }
 
-  res.status(403).json({ error: 'Master Admin privileges and active key verification required.' });
+  sendJson(res, 403, {
+    error: 'Master Admin privileges and active key verification required.',
+  });
+  return false;
 }

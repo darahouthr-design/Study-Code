@@ -7,6 +7,10 @@
   },
   "rewrites": [
     {
+      "source": "/auth/github/callback",
+      "destination": "/api/index?__path=/__github_callback"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api/index?__path=/:path*"
     },

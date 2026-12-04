@@ -1,7 +1,15 @@
 import crypto from 'node:crypto';
-import type { Express, Request, Response } from 'express';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { firebaseConfig } from './firebaseConfig';
-import { requireAuth, type AuthRequest } from './auth';
+import { authenticateRequest, type DecodedFirebaseToken } from './auth';
+import {
+  appendSetCookie,
+  getAppBaseUrl,
+  getFirstHeader,
+  readJsonBody,
+  sendHtml,
+  sendJson,
+} from './httpUtils';
 
 interface GithubSession {
   accessToken: string;
@@ -15,16 +23,16 @@ interface PendingState {
   expiresAt: number;
 }
 
-const FALLBACK_GH_SECRET = crypto
-  .createHmac('sha256', `${firebaseConfig.projectId}:github:${firebaseConfig.apiKey}`)
-  .update('cma-github-session-key')
-  .digest('hex');
+function getEncryptionKey(): Buffer {
+  const fallback = crypto
+    .createHmac('sha256', `${firebaseConfig.projectId}:github:${firebaseConfig.apiKey}`)
+    .update('cma-github-session-key')
+    .digest('hex');
+  const secret =
+    process.env.GITHUB_TOKEN_SECRET || process.env.SESSION_SECRET || fallback;
+  return crypto.createHash('sha256').update(secret).digest();
+}
 
-const SESSION_SECRET =
-  process.env.GITHUB_TOKEN_SECRET ||
-  process.env.SESSION_SECRET ||
-  FALLBACK_GH_SECRET;
-const ENCRYPTION_KEY = crypto.createHash('sha256').update(SESSION_SECRET).digest();
 const COOKIE_NAME = 'cma_gh_session';
 
 // Server-side in-memory store keyed by Firebase UID + encrypted cookie persistence
@@ -33,7 +41,7 @@ const pendingOAuthStates = new Map<string, PendingState>();
 
 function encryptSession(payload: GithubSession & { uid: string }): string {
   const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv('aes-256-gcm', ENCRYPTION_KEY, iv);
+  const cipher = crypto.createCipheriv('aes-256-gcm', getEncryptionKey(), iv);
   const plaintext = JSON.stringify(payload);
   const encrypted = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
   const tag = cipher.getAuthTag();
@@ -47,7 +55,7 @@ function decryptSession(token: string): (GithubSession & { uid: string }) | null
     const iv = raw.subarray(0, 12);
     const tag = raw.subarray(12, 28);
     const data = raw.subarray(28);
-    const decipher = crypto.createDecipheriv('aes-256-gcm', ENCRYPTION_KEY, iv);
+    const decipher = crypto.createDecipheriv('aes-256-gcm', getEncryptionKey(), iv);
     decipher.setAuthTag(tag);
     const decrypted = Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
     return JSON.parse(decrypted);
@@ -56,8 +64,8 @@ function decryptSession(token: string): (GithubSession & { uid: string }) | null
   }
 }
 
-function parseCookies(req: Request): Record<string, string> {
-  const header = req.headers.cookie;
+function parseCookies(req: IncomingMessage): Record<string, string> {
+  const header = getFirstHeader(req, 'cookie');
   if (!header) return {};
   const result: Record<string, string> = {};
   for (const part of header.split(';')) {
@@ -65,14 +73,18 @@ function parseCookies(req: Request): Record<string, string> {
     if (idx > 0) {
       const k = part.slice(0, idx).trim();
       const v = part.slice(idx + 1).trim();
-      result[k] = decodeURIComponent(v);
+      try {
+        result[k] = decodeURIComponent(v);
+      } catch {
+        result[k] = v;
+      }
     }
   }
   return result;
 }
 
-function getSessionForUser(req: AuthRequest): GithubSession | null {
-  const uid = req.user?.uid;
+function getSessionForUser(req: IncomingMessage, user: DecodedFirebaseToken): GithubSession | null {
+  const uid = user.uid;
   if (!uid) return null;
   const cached = githubSessions.get(uid);
   if (cached) return cached;
@@ -95,17 +107,17 @@ function getSessionForUser(req: AuthRequest): GithubSession | null {
   return null;
 }
 
-function setSessionCookie(res: Response, uid: string, session: GithubSession) {
+function setSessionCookie(res: ServerResponse, uid: string, session: GithubSession): void {
   const encoded = encryptSession({ uid, ...session });
-  res.append(
-    'Set-Cookie',
+  appendSetCookie(
+    res,
     `${COOKIE_NAME}=${encodeURIComponent(encoded)}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=2592000`
   );
 }
 
-function clearSessionCookie(res: Response) {
-  res.append(
-    'Set-Cookie',
+function clearSessionCookie(res: ServerResponse): void {
+  appendSetCookie(
+    res,
     `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=0`
   );
 }
@@ -117,15 +129,6 @@ function escapeHtml(input: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-function getAppBaseUrl(req: Request): string {
-  if (process.env.APP_URL && process.env.APP_URL !== 'MY_APP_URL') {
-    return process.env.APP_URL.replace(/\/$/, '');
-  }
-  const proto = (req.headers['x-forwarded-proto'] as string) || req.protocol || 'https';
-  const host = (req.headers['x-forwarded-host'] as string) || req.headers.host || 'localhost:3000';
-  return `${proto}://${host}`;
 }
 
 async function githubFetchWithHeaders(token: string, urlPath: string, options: RequestInit = {}) {
@@ -163,33 +166,42 @@ async function githubFetch(token: string, urlPath: string, options: RequestInit 
   return data;
 }
 
-export function registerGithubRoutes(app: Express) {
-  // Configuration status (safe metadata only)
-  app.get('/api/github/config', (req, res) => {
+export async function handleGithubRoute(
+  method: string,
+  pathname: string,
+  searchParams: URLSearchParams,
+  req: IncomingMessage,
+  res: ServerResponse
+): Promise<boolean> {
+  if (method === 'GET' && pathname === '/api/github/config') {
     const baseUrl = getAppBaseUrl(req);
     const clientId = process.env.GITHUB_CLIENT_ID;
     const clientSecret = process.env.GITHUB_CLIENT_SECRET;
-    res.json({
+    sendJson(res, 200, {
       oauthConfigured: Boolean(clientId && clientSecret),
       callbackUrl: `${baseUrl}/auth/github/callback`,
     });
-  });
+    return true;
+  }
 
-  // Step 1-2: Return GitHub OAuth URL for popup window
-  app.get('/api/github/auth-url', requireAuth, (req: AuthRequest, res) => {
+  if (method === 'GET' && pathname === '/api/github/auth-url') {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+
     const clientId = process.env.GITHUB_CLIENT_ID;
     const clientSecret = process.env.GITHUB_CLIENT_SECRET;
     if (!clientId || !clientSecret) {
-      res.status(400).json({
-        error: 'GitHub OAuth credentials (GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET) are not configured on the server yet.',
+      sendJson(res, 400, {
+        error:
+          'GitHub OAuth credentials (GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET) are not configured on the server yet.',
         callbackUrl: `${getAppBaseUrl(req)}/auth/github/callback`,
       });
-      return;
+      return true;
     }
 
     const state = crypto.randomBytes(24).toString('hex');
     pendingOAuthStates.set(state, {
-      uid: req.user!.uid,
+      uid: user.uid,
       expiresAt: Date.now() + 10 * 60 * 1000,
     });
 
@@ -201,27 +213,29 @@ export function registerGithubRoutes(app: Express) {
       state,
     });
 
-    res.json({
+    sendJson(res, 200, {
       url: `https://github.com/login/oauth/authorize?${params.toString()}`,
     });
-  });
+    return true;
+  }
 
-  // Step 3-4: OAuth Callback Handler (handles trailing slash too)
-  const callbackHandler = async (req: Request, res: Response) => {
-    const code = typeof req.query.code === 'string' ? req.query.code : '';
-    const state = typeof req.query.state === 'string' ? req.query.state : '';
+  if (method === 'GET' && pathname === '/auth/github/callback') {
+    const code = searchParams.get('code') || '';
+    const state = searchParams.get('state') || '';
 
     const pending = pendingOAuthStates.get(state);
     pendingOAuthStates.delete(state);
 
     if (!code || !pending || pending.expiresAt < Date.now()) {
-      res.status(400).send(`
-        <html><body style="font-family:sans-serif;padding:24px;background:#0D1117;color:#F0F6FC;">
+      sendHtml(
+        res,
+        400,
+        `<html><body style="font-family:sans-serif;padding:24px;background:#0D1117;color:#F0F6FC;">
           <h3>GitHub Authorization Failed</h3>
           <p>Invalid or expired OAuth state. Please close this window and try again.</p>
-        </body></html>
-      `);
-      return;
+        </body></html>`
+      );
+      return true;
     }
 
     try {
@@ -238,7 +252,10 @@ export function registerGithubRoutes(app: Express) {
           redirect_uri: `${getAppBaseUrl(req)}/auth/github/callback`,
         }),
       });
-      const tokenJson = (await tokenRes.json()) as { access_token?: string; error_description?: string };
+      const tokenJson = (await tokenRes.json()) as {
+        access_token?: string;
+        error_description?: string;
+      };
       if (!tokenJson.access_token) {
         throw new Error(tokenJson.error_description || 'Token exchange failed');
       }
@@ -257,8 +274,10 @@ export function registerGithubRoutes(app: Express) {
       githubSessions.set(pending.uid, session);
       setSessionCookie(res, pending.uid, session);
 
-      res.send(`
-        <html>
+      sendHtml(
+        res,
+        200,
+        `<html>
           <body style="font-family:sans-serif;padding:24px;background:#0D1117;color:#F0F6FC;">
             <script>
               if (window.opener) {
@@ -266,7 +285,7 @@ export function registerGithubRoutes(app: Express) {
                   type: 'GITHUB_OAUTH_SUCCESS',
                   username: ${JSON.stringify(ghUser.login)},
                   avatarUrl: ${JSON.stringify(ghUser.avatar_url)}
-                }, '*');
+                }, window.location.origin);
                 window.close();
               } else {
                 window.location.href = '/github';
@@ -274,27 +293,31 @@ export function registerGithubRoutes(app: Express) {
             </script>
             <p>GitHub connected as ${escapeHtml(ghUser.login)}. Closing window...</p>
           </body>
-        </html>
-      `);
+        </html>`
+      );
     } catch (error) {
       console.error('GitHub OAuth callback error:', error);
-      res.status(500).send(`
-        <html><body style="font-family:sans-serif;padding:24px;background:#0D1117;color:#F0F6FC;">
+      sendHtml(
+        res,
+        500,
+        `<html><body style="font-family:sans-serif;padding:24px;background:#0D1117;color:#F0F6FC;">
           <h3>GitHub Connection Error</h3>
           <p>Could not complete GitHub authorization. Close this window and retry.</p>
-        </body></html>
-      `);
+        </body></html>`
+      );
     }
-  };
+    return true;
+  }
 
-  app.get(['/auth/github/callback', '/auth/github/callback/'], callbackHandler);
+  if (method === 'POST' && pathname === '/api/github/connect-token') {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
 
-  // Connect via Personal Access Token (server-side verified & encrypted; token never returned)
-  app.post('/api/github/connect-token', requireAuth, async (req: AuthRequest, res) => {
-    const token = typeof req.body?.token === 'string' ? req.body.token.trim() : '';
+    const body = await readJsonBody(req);
+    const token = typeof body.token === 'string' ? body.token.trim() : '';
     if (!token || token.length < 10) {
-      res.status(400).json({ error: 'Please provide a valid GitHub Personal Access Token.' });
-      return;
+      sendJson(res, 400, { error: 'Please provide a valid GitHub Personal Access Token.' });
+      return true;
     }
 
     try {
@@ -307,9 +330,9 @@ export function registerGithubRoutes(app: Express) {
         avatarUrl: ghUser.avatar_url,
         connectedAt: new Date().toISOString(),
       };
-      githubSessions.set(req.user!.uid, session);
-      setSessionCookie(res, req.user!.uid, session);
-      res.json({
+      githubSessions.set(user.uid, session);
+      setSessionCookie(res, user.uid, session);
+      sendJson(res, 200, {
         connected: true,
         username: session.username,
         avatarUrl: session.avatarUrl,
@@ -318,40 +341,55 @@ export function registerGithubRoutes(app: Express) {
         connectedAt: session.connectedAt,
       });
     } catch (error) {
-      res.status(401).json({
+      sendJson(res, 401, {
         error: error instanceof Error ? error.message : 'GitHub token verification failed.',
       });
     }
-  });
+    return true;
+  }
 
-  app.post('/api/github/disconnect', requireAuth, (req: AuthRequest, res) => {
-    githubSessions.delete(req.user!.uid);
+  if (method === 'POST' && pathname === '/api/github/disconnect') {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+
+    githubSessions.delete(user.uid);
     clearSessionCookie(res);
-    res.json({ connected: false });
-  });
+    sendJson(res, 200, { connected: false });
+    return true;
+  }
 
-  app.get('/api/github/status', requireAuth, (req: AuthRequest, res) => {
-    const session = getSessionForUser(req);
+  if (method === 'GET' && pathname === '/api/github/status') {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.json({ connected: false });
-      return;
+      sendJson(res, 200, { connected: false });
+      return true;
     }
-    res.json({
+    sendJson(res, 200, {
       connected: true,
       username: session.username,
       avatarUrl: session.avatarUrl,
       connectedAt: session.connectedAt,
     });
-  });
+    return true;
+  }
 
-  app.get('/api/github/repos', requireAuth, async (req: AuthRequest, res) => {
-    const session = getSessionForUser(req);
+  if (method === 'GET' && pathname === '/api/github/repos') {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.status(401).json({ error: 'GitHub account is not connected.' });
-      return;
+      sendJson(res, 401, { error: 'GitHub account is not connected.' });
+      return true;
     }
     try {
-      const repos = (await githubFetch(session.accessToken, '/user/repos?sort=updated&per_page=50')) as Array<{
+      const repos = (await githubFetch(
+        session.accessToken,
+        '/user/repos?sort=updated&per_page=50'
+      )) as Array<{
         id: number;
         name: string;
         full_name: string;
@@ -361,7 +399,7 @@ export function registerGithubRoutes(app: Express) {
         description: string | null;
         updated_at: string;
       }>;
-      res.json({
+      sendJson(res, 200, {
         repos: repos.map((r) => ({
           id: r.id,
           name: r.name,
@@ -374,22 +412,31 @@ export function registerGithubRoutes(app: Express) {
         })),
       });
     } catch (error) {
-      res.status(502).json({ error: error instanceof Error ? error.message : 'Failed to fetch repositories.' });
+      sendJson(res, 502, {
+        error: error instanceof Error ? error.message : 'Failed to fetch repositories.',
+      });
     }
-  });
+    return true;
+  }
 
-  app.post('/api/github/repos/create', requireAuth, async (req: AuthRequest, res) => {
-    const session = getSessionForUser(req);
+  if (method === 'POST' && pathname === '/api/github/repos/create') {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.status(401).json({ error: 'GitHub account is not connected.' });
-      return;
+      sendJson(res, 401, { error: 'GitHub account is not connected.' });
+      return true;
     }
-    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
-    const description = typeof req.body?.description === 'string' ? req.body.description.trim() : '';
-    const isPrivate = Boolean(req.body?.isPrivate);
+    const body = await readJsonBody(req);
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const description = typeof body.description === 'string' ? body.description.trim() : '';
+    const isPrivate = Boolean(body.isPrivate);
     if (!name || !/^[a-zA-Z0-9._-]+$/.test(name)) {
-      res.status(400).json({ error: 'Invalid repository name. Use letters, numbers, dots, underscores, or hyphens.' });
-      return;
+      sendJson(res, 400, {
+        error: 'Invalid repository name. Use letters, numbers, dots, underscores, or hyphens.',
+      });
+      return true;
     }
     try {
       const created = (await githubFetch(session.accessToken, '/user/repos', {
@@ -410,7 +457,7 @@ export function registerGithubRoutes(app: Express) {
         html_url: string;
         description: string | null;
       };
-      res.json({
+      sendJson(res, 200, {
         repo: {
           id: created.id,
           name: created.name,
@@ -422,47 +469,60 @@ export function registerGithubRoutes(app: Express) {
         },
       });
     } catch (error) {
-      res.status(502).json({ error: error instanceof Error ? error.message : 'Failed to create repository.' });
+      sendJson(res, 502, {
+        error: error instanceof Error ? error.message : 'Failed to create repository.',
+      });
     }
-  });
+    return true;
+  }
 
-  app.get('/api/github/branches', requireAuth, async (req: AuthRequest, res) => {
-    const session = getSessionForUser(req);
+  if (method === 'GET' && pathname === '/api/github/branches') {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.status(401).json({ error: 'GitHub account is not connected.' });
-      return;
+      sendJson(res, 401, { error: 'GitHub account is not connected.' });
+      return true;
     }
-    const repoFullName = typeof req.query.repo === 'string' ? req.query.repo.trim() : '';
+    const repoFullName = (searchParams.get('repo') || '').trim();
     if (!/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(repoFullName)) {
-      res.status(400).json({ error: 'Invalid repository identifier.' });
-      return;
+      sendJson(res, 400, { error: 'Invalid repository identifier.' });
+      return true;
     }
     try {
-      const branches = (await githubFetch(session.accessToken, `/repos/${repoFullName}/branches`)) as Array<{
-        name: string;
-      }>;
-      res.json({ branches: branches.map((b) => b.name) });
+      const branches = (await githubFetch(
+        session.accessToken,
+        `/repos/${repoFullName}/branches`
+      )) as Array<{ name: string }>;
+      sendJson(res, 200, { branches: branches.map((b) => b.name) });
     } catch (error) {
       const status = (error as Error & { status?: number }).status;
       if (status === 404 || status === 409) {
-        res.json({ branches: [] });
-        return;
+        sendJson(res, 200, { branches: [] });
+        return true;
       }
-      res.status(502).json({ error: error instanceof Error ? error.message : 'Failed to load branches.' });
+      sendJson(res, 502, {
+        error: error instanceof Error ? error.message : 'Failed to load branches.',
+      });
     }
-  });
+    return true;
+  }
 
-  app.get('/api/github/commits', requireAuth, async (req: AuthRequest, res) => {
-    const session = getSessionForUser(req);
+  if (method === 'GET' && pathname === '/api/github/commits') {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.status(401).json({ error: 'GitHub account is not connected.' });
-      return;
+      sendJson(res, 401, { error: 'GitHub account is not connected.' });
+      return true;
     }
-    const repoFullName = typeof req.query.repo === 'string' ? req.query.repo.trim() : '';
-    const branch = typeof req.query.branch === 'string' ? req.query.branch.trim() : 'main';
+    const repoFullName = (searchParams.get('repo') || '').trim();
+    const branch = (searchParams.get('branch') || '').trim() || 'main';
     if (!/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(repoFullName)) {
-      res.status(400).json({ error: 'Invalid repository identifier.' });
-      return;
+      sendJson(res, 400, { error: 'Invalid repository identifier.' });
+      return true;
     }
     try {
       const commits = (await githubFetch(
@@ -473,7 +533,7 @@ export function registerGithubRoutes(app: Express) {
         commit: { message: string; author: { name: string; date: string } };
         html_url: string;
       }>;
-      res.json({
+      sendJson(res, 200, {
         commits: commits.map((c) => ({
           sha: c.sha.slice(0, 7),
           fullSha: c.sha,
@@ -486,44 +546,50 @@ export function registerGithubRoutes(app: Express) {
     } catch (error) {
       const status = (error as Error & { status?: number }).status;
       if (status === 404 || status === 409) {
-        res.json({ commits: [] });
-        return;
+        sendJson(res, 200, { commits: [] });
+        return true;
       }
-      res.status(502).json({ error: error instanceof Error ? error.message : 'Failed to fetch commits.' });
+      sendJson(res, 502, {
+        error: error instanceof Error ? error.message : 'Failed to fetch commits.',
+      });
     }
-  });
+    return true;
+  }
 
-  // Push project files to GitHub using Git Data API for atomic multi-file commits
-  app.post('/api/github/push', requireAuth, async (req: AuthRequest, res) => {
-    const session = getSessionForUser(req);
+  if (method === 'POST' && pathname === '/api/github/push') {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.status(401).json({ error: 'GitHub account is not connected.' });
-      return;
+      sendJson(res, 401, { error: 'GitHub account is not connected.' });
+      return true;
     }
 
-    const repoFullName = typeof req.body?.repoFullName === 'string' ? req.body.repoFullName.trim() : '';
-    const branch = typeof req.body?.branch === 'string' && req.body.branch.trim() ? req.body.branch.trim() : 'main';
+    const body = await readJsonBody(req);
+    const repoFullName = typeof body.repoFullName === 'string' ? body.repoFullName.trim() : '';
+    const branch =
+      typeof body.branch === 'string' && body.branch.trim() ? body.branch.trim() : 'main';
     const commitMessage =
-      typeof req.body?.commitMessage === 'string' && req.body.commitMessage.trim()
-        ? req.body.commitMessage.trim()
+      typeof body.commitMessage === 'string' && body.commitMessage.trim()
+        ? body.commitMessage.trim()
         : 'Sync project from Code Master Academy';
-    const files = Array.isArray(req.body?.files)
-      ? (req.body.files as Array<{ path: string; content: string }>).filter(
+    const files = Array.isArray(body.files)
+      ? (body.files as Array<{ path: string; content: string }>).filter(
           (f) => typeof f.path === 'string' && typeof f.content === 'string' && !f.path.includes('..')
         )
       : [];
 
     if (!/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(repoFullName)) {
-      res.status(400).json({ error: 'Invalid repository name.' });
-      return;
+      sendJson(res, 400, { error: 'Invalid repository name.' });
+      return true;
     }
     if (files.length === 0) {
-      res.status(400).json({ error: 'No files to push.' });
-      return;
+      sendJson(res, 400, { error: 'No files to push.' });
+      return true;
     }
 
     try {
-      // Ensure repo has an initial commit if empty
       let baseCommitSha: string;
       let baseTreeSha: string;
       try {
@@ -538,16 +604,19 @@ export function registerGithubRoutes(app: Express) {
         )) as { tree: { sha: string } };
         baseTreeSha = commitData.tree.sha;
       } catch {
-        // Initialize empty repo with README.md
-        const initRes = (await githubFetch(session.accessToken, `/repos/${repoFullName}/contents/README.md`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: 'Initial commit from Code Master Academy',
-            content: Buffer.from(`# ${repoFullName.split('/')[1]}\n`).toString('base64'),
-            branch,
-          }),
-        })) as { commit: { sha: string } };
+        const initRes = (await githubFetch(
+          session.accessToken,
+          `/repos/${repoFullName}/contents/README.md`,
+          {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: 'Initial commit from Code Master Academy',
+              content: Buffer.from(`# ${repoFullName.split('/')[1]}\n`).toString('base64'),
+              branch,
+            }),
+          }
+        )) as { commit: { sha: string } };
         baseCommitSha = initRes.commit.sha;
         const commitData = (await githubFetch(
           session.accessToken,
@@ -556,7 +625,6 @@ export function registerGithubRoutes(app: Express) {
         baseTreeSha = commitData.tree.sha;
       }
 
-      // Create blobs for each file
       const treeEntries: Array<{ path: string; mode: string; type: string; sha: string }> = [];
       for (const file of files) {
         const cleanPath = file.path.replace(/^\/+/, '');
@@ -605,7 +673,7 @@ export function registerGithubRoutes(app: Express) {
         }
       );
 
-      res.json({
+      sendJson(res, 200, {
         success: true,
         commitSha: newCommit.sha,
         commitUrl: newCommit.html_url,
@@ -613,25 +681,30 @@ export function registerGithubRoutes(app: Express) {
         syncedAt: new Date().toISOString(),
       });
     } catch (error) {
-      res.status(502).json({
+      sendJson(res, 502, {
         error: error instanceof Error ? error.message : 'GitHub push failed.',
       });
     }
-  });
+    return true;
+  }
 
-  // Pull files from GitHub repository
-  app.post('/api/github/pull', requireAuth, async (req: AuthRequest, res) => {
-    const session = getSessionForUser(req);
+  if (method === 'POST' && pathname === '/api/github/pull') {
+    const user = await authenticateRequest(req, res);
+    if (!user) return true;
+
+    const session = getSessionForUser(req, user);
     if (!session) {
-      res.status(401).json({ error: 'GitHub account is not connected.' });
-      return;
+      sendJson(res, 401, { error: 'GitHub account is not connected.' });
+      return true;
     }
 
-    const repoFullName = typeof req.body?.repoFullName === 'string' ? req.body.repoFullName.trim() : '';
-    const branch = typeof req.body?.branch === 'string' && req.body.branch.trim() ? req.body.branch.trim() : 'main';
+    const body = await readJsonBody(req);
+    const repoFullName = typeof body.repoFullName === 'string' ? body.repoFullName.trim() : '';
+    const branch =
+      typeof body.branch === 'string' && body.branch.trim() ? body.branch.trim() : 'main';
     if (!/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(repoFullName)) {
-      res.status(400).json({ error: 'Invalid repository name.' });
-      return;
+      sendJson(res, 400, { error: 'Invalid repository name.' });
+      return true;
     }
 
     try {
@@ -642,9 +715,9 @@ export function registerGithubRoutes(app: Express) {
         tree: Array<{ path: string; type: string; sha: string; size?: number }>;
       };
 
-      const blobs = treeData.tree.filter(
-        (node) => node.type === 'blob' && (node.size || 0) <= 200_000
-      ).slice(0, 40);
+      const blobs = treeData.tree
+        .filter((node) => node.type === 'blob' && (node.size || 0) <= 200_000)
+        .slice(0, 40);
 
       const pulledFiles: Array<{ path: string; content: string }> = [];
       for (const blob of blobs) {
@@ -662,15 +735,18 @@ export function registerGithubRoutes(app: Express) {
         });
       }
 
-      res.json({
+      sendJson(res, 200, {
         success: true,
         files: pulledFiles,
         pulledAt: new Date().toISOString(),
       });
     } catch (error) {
-      res.status(502).json({
+      sendJson(res, 502, {
         error: error instanceof Error ? error.message : 'GitHub pull failed.',
       });
     }
-  });
+    return true;
+  }
+
+  return false;
 }
