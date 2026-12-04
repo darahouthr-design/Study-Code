@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, Code2, GitBranch, Layers, Play, ShieldCheck } from 'lucide-react';
 import { PublicHeader } from '../components/layout/PublicHeader';
+import { HeroMediaShowcase } from '../components/landing/HeroMediaShowcase';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { Icon3D, type Icon3DVariant } from '../components/ui/Icon3D';
 import { useAcademy } from '../contexts/AcademyContext';
@@ -52,14 +53,7 @@ export function LandingPage() {
             </div>
 
             <div className="lg:col-span-6 flex">
-              <div className="w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900">
-                <img
-                  src={COURSE_IMAGES.hero}
-                  alt="Code Master Academy developer workstation showing dark-mode code editor"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-72 sm:h-96 lg:h-full object-cover"
-                />
-              </div>
+              <HeroMediaShowcase />
             </div>
           </div>
 
