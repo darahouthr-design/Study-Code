@@ -122,6 +122,13 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
       () => {}
     );
 
+    let settled = false;
+    const fallbackTimer = window.setTimeout(() => {
+      if (!settled) {
+        setLoadingData(false);
+      }
+    }, 3000);
+
     const coursesQuery = isAdmin
       ? query(collection(db, 'courses'))
       : query(collection(db, 'courses'), where('published', '==', true));
@@ -129,6 +136,8 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
     const unsubCourses = onSnapshot(
       coursesQuery,
       (snap) => {
+        settled = true;
+        window.clearTimeout(fallbackTimer);
         if (!snap.empty) {
           const list = snap.docs.map((d) => d.data() as Course);
           list.sort((a, b) => {
@@ -143,6 +152,8 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
         setLoadingData(false);
       },
       () => {
+        settled = true;
+        window.clearTimeout(fallbackTimer);
         setCourses(SEED_COURSES);
         setLoadingData(false);
       }
@@ -167,6 +178,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
     );
 
     return () => {
+      window.clearTimeout(fallbackTimer);
       unsubSettings();
       unsubCourses();
       unsubExercises();

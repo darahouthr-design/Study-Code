@@ -32,6 +32,7 @@ import { RichLessonContent } from '../../components/lessons/RichLessonContent';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { SEED_COURSES, SEED_LESSONS } from '../../data/curriculumSeed';
+import { fetchCourseLessonsResilient, getSeedLessonsForCourse } from '../../lib/courseLessons';
 import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
 import { compactBlocksToLimit, sanitizeLessonForFirestore } from '../../lib/lessonParser';
 import type { Lesson, LessonBlock, LessonBlockType } from '../../types/academy';
@@ -135,43 +136,18 @@ export function AdminLessonsPage() {
     async (cid: string, preferredLessonId?: string) => {
       if (!cid) return;
       const courseObj = courses.find((c) => c.id === cid);
-      const deletedSeeds = new Set(courseObj?.deletedSeedLessonIds || []);
-      const seedList = (SEED_LESSONS[cid] || []).filter((s) => !deletedSeeds.has(s.id));
+      const seedList = getSeedLessonsForCourse(cid, courseObj?.deletedSeedLessonIds, true);
 
       let loaded: Lesson[] = [];
       try {
-        const snap = await getDocs(
-          query(collection(db, 'courses', cid, 'lessons'), orderBy('orderIndex', 'asc'))
-        );
-        if (!snap.empty) {
-          const byId = new Map<string, Lesson>();
-          for (const s of seedList) byId.set(s.id, s);
-          for (const d of snap.docs) {
-            const l = d.data() as Lesson;
-            const seeded = byId.get(l.id);
-            const isStaleStarter =
-              seeded &&
-              (l.id === 'lesson-css3-1' ||
-                l.id === 'lesson-css3-2' ||
-                l.id === 'lesson-course-git-github-1' ||
-                l.id === 'lesson-html5-1' ||
-                l.id === 'lesson-html5-2' ||
-                l.id === 'lesson-js-1' ||
-                l.id === 'lesson-js-2' ||
-                l.id === 'lesson-course-php-backend-1' ||
-                l.id === 'lesson-html5-0-complete-guide') &&
-              (l.blocks?.length || 0) <= 8 &&
-              seeded.blocks.length > 8;
-            if (!isStaleStarter) {
-              byId.set(l.id, l);
-            }
-          }
-          loaded = Array.from(byId.values()).sort((a, b) => a.orderIndex - b.orderIndex);
-        } else {
-          loaded = [...seedList].sort((a, b) => a.orderIndex - b.orderIndex);
-        }
+        loaded = await fetchCourseLessonsResilient(cid, {
+          isAdmin: true,
+          deletedSeedLessonIds: courseObj?.deletedSeedLessonIds,
+          ordered: true,
+          timeoutMs: 6000,
+        });
       } catch {
-        loaded = [...seedList].sort((a, b) => a.orderIndex - b.orderIndex);
+        loaded = seedList;
       }
 
       setLessons(loaded);

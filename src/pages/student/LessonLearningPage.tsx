@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { collection, getDocs, query, where } from 'firebase/firestore';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -18,8 +17,7 @@ import { useAcademy } from '../../contexts/AcademyContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { readApiJson } from '../../lib/api';
-import { db } from '../../lib/firebase';
-import { SEED_LESSONS } from '../../data/curriculumSeed';
+import { fetchCourseLessonsResilient, getSeedLessonsForCourse } from '../../lib/courseLessons';
 import { RichLessonContent } from '../../components/lessons/RichLessonContent';
 import type { Lesson, LessonBlock } from '../../types/academy';
 
@@ -29,7 +27,11 @@ export function LessonLearningPage() {
   const { courses, progress, markLessonCompleted, pushToast } = useAcademy();
   const { isAdmin, firebaseUser, isVerified } = useAuth();
   const { t, localizeCourse, localizeLesson, localizeLevel } = useLanguage();
-  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const rawCourse = courses.find((c) => c.id === courseId);
+  const deletedSeedsKey = (rawCourse?.deletedSeedLessonIds || []).join(',');
+  const [lessons, setLessons] = useState<Lesson[]>(() =>
+    courseId ? getSeedLessonsForCourse(courseId, rawCourse?.deletedSeedLessonIds, isAdmin) : []
+  );
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [quizSelections, setQuizSelections] = useState<Record<string, number>>({});
   const [quizChecked, setQuizChecked] = useState<Record<string, boolean>>({});
@@ -39,55 +41,30 @@ export function LessonLearningPage() {
   >({});
   const [runningBlockId, setRunningBlockId] = useState<string | null>(null);
 
-  const rawCourse = courses.find((c) => c.id === courseId);
   const course = rawCourse ? localizeCourse(rawCourse) : undefined;
 
   useEffect(() => {
     if (!courseId) return;
     let active = true;
+    const deletedList = deletedSeedsKey ? deletedSeedsKey.split(',') : undefined;
+    const immediateSeeds = getSeedLessonsForCourse(courseId, deletedList, isAdmin);
+    if (immediateSeeds.length > 0) {
+      setLessons((prev) => (prev.length > 0 ? prev : immediateSeeds));
+    }
+
     const load = async () => {
       try {
-        const q = isAdmin
-          ? query(collection(db, 'courses', courseId, 'lessons'))
-          : query(collection(db, 'courses', courseId, 'lessons'), where('published', '==', true));
-        const snap = await getDocs(q);
+        const merged = await fetchCourseLessonsResilient(courseId, {
+          isAdmin,
+          deletedSeedLessonIds: deletedList,
+          timeoutMs: 5000,
+        });
         if (active) {
-          const deletedSeeds = new Set(rawCourse?.deletedSeedLessonIds || []);
-          const seedList = (SEED_LESSONS[courseId] || []).filter((s) => !deletedSeeds.has(s.id));
-          if (!snap.empty) {
-            const byId = new Map<string, Lesson>();
-            for (const s of seedList) {
-              if (s.published || isAdmin) byId.set(s.id, s);
-            }
-            for (const d of snap.docs) {
-              const lesson = d.data() as Lesson;
-              const seeded = byId.get(lesson.id);
-              const isStaleStarter =
-                seeded &&
-                (lesson.id === 'lesson-css3-1' ||
-                  lesson.id === 'lesson-css3-2' ||
-                  lesson.id === 'lesson-course-git-github-1' ||
-                  lesson.id === 'lesson-html5-1' ||
-                  lesson.id === 'lesson-html5-2' ||
-                  lesson.id === 'lesson-js-1' ||
-                  lesson.id === 'lesson-js-2' ||
-                  lesson.id === 'lesson-course-php-backend-1' ||
-                  lesson.id === 'lesson-html5-0-complete-guide') &&
-                (lesson.blocks?.length || 0) <= 8 &&
-                seeded.blocks.length > 8;
-              if (!isStaleStarter) {
-                byId.set(lesson.id, lesson);
-              }
-            }
-            setLessons(Array.from(byId.values()).sort((a, b) => a.orderIndex - b.orderIndex));
-          } else {
-            setLessons([...seedList].sort((a, b) => a.orderIndex - b.orderIndex));
-          }
+          setLessons(merged);
         }
       } catch {
         if (active) {
-          const deletedSeeds = new Set(rawCourse?.deletedSeedLessonIds || []);
-          setLessons((SEED_LESSONS[courseId] || []).filter((s) => !deletedSeeds.has(s.id)));
+          setLessons((prev) => (prev.length > 0 ? prev : immediateSeeds));
         }
       }
     };
@@ -95,7 +72,7 @@ export function LessonLearningPage() {
     return () => {
       active = false;
     };
-  }, [courseId, isAdmin, rawCourse?.deletedSeedLessonIds]);
+  }, [courseId, isAdmin, deletedSeedsKey]);
 
   const currentIndex = lessons.findIndex((l) => l.id === lessonId);
   const rawLesson = currentIndex >= 0 ? lessons[currentIndex] : lessons[0];
@@ -596,7 +573,7 @@ export function LessonLearningPage() {
         </section>
 
         {/* Bottom Lesson Navigation */}
-        <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
           <Link
             to={`/courses/${course.id}`}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-[#8B949E] hover:text-slate-900 dark:hover:text-white"
@@ -605,7 +582,7 @@ export function LessonLearningPage() {
             {t('courses.syllabus')}
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {!isCompleted && (
               <button
                 type="button"
