@@ -221,9 +221,57 @@ export async function executeSandboxedCode(req: ExecutionRequest): Promise<Execu
       }
     }
 
+    if (lang === 'sql') {
+      const sqlFile = path.join(tempDir, 'query.sql');
+      const runnerFile = path.join(tempDir, 'run_sql.py');
+      const runnerScript = [
+        'import sqlite3, sys',
+        'with open(sys.argv[1], "r", encoding="utf-8") as f:',
+        '    sql_text = f.read()',
+        'conn = sqlite3.connect(":memory:")',
+        'conn.execute("PRAGMA foreign_keys = ON;")',
+        'cur = conn.cursor()',
+        'buf = ""',
+        'statements = []',
+        'for line in sql_text.splitlines(True):',
+        '    buf += line',
+        '    if sqlite3.complete_statement(buf):',
+        '        if buf.strip():',
+        '            statements.append(buf.strip())',
+        '        buf = ""',
+        'if buf.strip():',
+        '    statements.append(buf.strip())',
+        'for idx, stmt in enumerate(statements):',
+        '    try:',
+        '        cur.execute(stmt)',
+        '        if cur.description:',
+        '            headers = [d[0] for d in cur.description]',
+        '            rows = cur.fetchall()',
+        '            print(" | ".join(headers))',
+        '            for row in rows:',
+        '                print(" | ".join("NULL" if v is None else str(v) for v in row))',
+        '    except sqlite3.Error as exc:',
+        '        print(f"SQL Error (statement {idx + 1}): {exc}", file=sys.stderr)',
+        '        sys.exit(1)',
+        'conn.commit()',
+        'conn.close()',
+      ].join('\n');
+      await fs.writeFile(sqlFile, code, 'utf8');
+      await fs.writeFile(runnerFile, runnerScript, 'utf8');
+      const res = await runProcess('/usr/bin/python3', ['-I', runnerFile, sqlFile], tempDir, timeoutMs, req.stdin);
+      return {
+        stdout: sanitizeErrorText(res.stdout, tempDir),
+        stderr: sanitizeErrorText(res.stderr, tempDir),
+        exitCode: res.exitCode,
+        durationMs: Date.now() - startedAt,
+        timedOut: res.timedOut,
+        runtime: 'SQLite 3 SQL Engine',
+      };
+    }
+
     return {
       stdout: '',
-      stderr: `Server execution for "${lang}" requires a dedicated runtime plugin. HTML, CSS, JavaScript, TypeScript, Python, C, and C++ are active natively.`,
+      stderr: `Server execution for "${lang}" requires a dedicated runtime plugin. HTML, CSS, JavaScript, TypeScript, Python, C, C++, and SQL are active natively.`,
       exitCode: 1,
       durationMs: Date.now() - startedAt,
       timedOut: false,

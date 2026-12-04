@@ -11,16 +11,23 @@ export function PublicHeader() {
   const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const signInLabel = t('common.signIn');
+  const signInMobileLabel = signInLabel.replace(/\s*\([^)]*\)$/, '');
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/80 bg-[#F8FAFC]/90 dark:bg-[#0D1117]/90 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
-        {/* Zone 1: Brand Title */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
+        {/* Zone 1: Brand Title (allowed to truncate cleanly on narrow mobile viewports) */}
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
+          className="min-w-0 flex-1 md:flex-none flex items-center hover:opacity-90 transition-opacity"
         >
-          <BrandLogo size="md" textClassName="text-base sm:text-lg" />
+          <BrandLogo
+            size="sm"
+            className="min-w-0 max-w-full sm:[&>img]:w-9 sm:[&>img]:h-9"
+            textClassName="text-sm sm:text-lg"
+          />
         </Link>
 
         {/* Zone 2: Concise Single-Line Navigation Links */}
@@ -60,28 +67,29 @@ export function PublicHeader() {
         </nav>
 
         {/* Zone 3: Language Switcher + Primary Action + Mobile Menu Toggle */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <LanguageToggle compact />
           {firebaseUser && isVerified ? (
             <Link
               to="/dashboard"
-              className="px-3.5 sm:px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all active:scale-95 whitespace-nowrap shrink-0"
+              className="px-2.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all active:scale-95 whitespace-nowrap shrink-0 max-w-[124px] sm:max-w-none truncate"
             >
               {t('common.openDashboard')}
             </Link>
           ) : (
             <Link
               to="/login"
-              className="px-3.5 sm:px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all active:scale-95 whitespace-nowrap shrink-0"
+              className="px-2.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all active:scale-95 whitespace-nowrap shrink-0"
             >
-              {t('common.signIn')}
+              <span className="sm:hidden">{signInMobileLabel}</span>
+              <span className="hidden sm:inline">{signInLabel}</span>
             </Link>
           )}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#161B22]"
+            className="md:hidden p-1.5 sm:p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#161B22] shrink-0"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>

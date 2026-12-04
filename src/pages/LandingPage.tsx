@@ -16,12 +16,12 @@ export function LandingPage() {
   const featured = courses.filter((c) => c.published).slice(0, 6);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0D1117] text-slate-900 dark:text-[#F0F6FC]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0D1117] text-slate-900 dark:text-[#F0F6FC] overflow-x-clip">
       <PublicHeader />
 
       <main className="flex-1">
         {/* Hero Split Section */}
-        <section className="max-w-7xl mx-auto px-6 pt-12 pb-12 lg:pt-20 lg:pb-16">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-12 lg:pt-20 lg:pb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
               <p className="text-xs font-medium tracking-wide text-blue-600 dark:text-blue-400">

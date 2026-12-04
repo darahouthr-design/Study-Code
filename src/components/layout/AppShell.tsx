@@ -233,7 +233,7 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC] dark:bg-[#0D1117] text-slate-900 dark:text-[#F0F6FC]">
+    <div className="min-h-screen flex bg-[#F8FAFC] dark:bg-[#0D1117] text-slate-900 dark:text-[#F0F6FC] overflow-x-clip">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] sticky top-0 h-screen">
         {renderNavContent()}
@@ -273,34 +273,34 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col pb-16 lg:pb-0">
-        <header className="sticky top-0 z-20 h-14 px-4 sm:px-6 border-b border-slate-200 dark:border-slate-800 bg-[#F8FAFC]/90 dark:bg-[#0D1117]/90 backdrop-blur-md flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-20 h-14 px-3 sm:px-6 border-b border-slate-200 dark:border-slate-800 bg-[#F8FAFC]/90 dark:bg-[#0D1117]/90 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 overflow-hidden">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 dark:text-[#8B949E] hover:bg-slate-200/60 dark:hover:bg-[#1C2128]"
+              className="lg:hidden p-2 -ml-1.5 rounded-lg text-slate-600 dark:text-[#8B949E] hover:bg-slate-200/60 dark:hover:bg-[#1C2128] shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
             <Link to="/" className="lg:hidden shrink-0">
               <BrandLogo size="sm" showText={false} />
             </Link>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1 overflow-hidden">
               {breadcrumbs && breadcrumbs.length > 0 ? (
-                <div className="flex items-center gap-2 text-sm truncate">
+                <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm min-w-0 overflow-hidden">
                   {breadcrumbs.map((bc, idx) => (
                     <React.Fragment key={`${bc.label}-${idx}`}>
-                      {idx > 0 && <span className="text-slate-400">/</span>}
+                      {idx > 0 && <span className="text-slate-400 shrink-0">/</span>}
                       {bc.to ? (
                         <Link
                           to={bc.to}
-                          className="text-slate-500 dark:text-[#8B949E] hover:text-slate-900 dark:hover:text-white truncate"
+                          className="text-slate-500 dark:text-[#8B949E] hover:text-slate-900 dark:hover:text-white truncate min-w-0"
                         >
                           {bc.label}
                         </Link>
                       ) : (
-                        <span className="font-semibold text-slate-900 dark:text-[#F0F6FC] truncate">
+                        <span className="font-semibold text-slate-900 dark:text-[#F0F6FC] truncate min-w-0">
                           {bc.label}
                         </span>
                       )}
@@ -315,8 +315,12 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {actions}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 max-w-[66%] sm:max-w-none">
+            {actions && (
+              <div className="min-w-0 flex items-center gap-1.5 overflow-x-auto">
+                {actions}
+              </div>
+            )}
             <LanguageToggle compact />
           </div>
         </header>

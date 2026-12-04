@@ -294,7 +294,10 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
           }
         }
         const needsCourseMetaUpgrade =
-          course.id === 'course-php-backend' &&
+          (course.id === 'course-php-backend' ||
+            course.id === 'course-sql-analytics' ||
+            course.id === 'course-c-systems' ||
+            course.id === 'course-csharp-dotnet') &&
           existingCourse &&
           existingCourse.createdAt &&
           (!existingCourse.introduction ||

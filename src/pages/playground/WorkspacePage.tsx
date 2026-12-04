@@ -1575,7 +1575,7 @@ export function WorkspacePage() {
       {/* VS Code Title / Menu Bar */}
       <header
         ref={menuBarRef}
-        className="h-11 px-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] flex items-center justify-between gap-2 shrink-0 relative z-30"
+        className="h-11 px-2 sm:px-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 relative z-30 w-full overflow-hidden"
       >
         {/* Left: Brand + Classic VS Code Menus */}
         <div className="flex items-center gap-1 min-w-0">
@@ -1858,12 +1858,12 @@ export function WorkspacePage() {
         </div>
 
         {/* Center: Command Palette Search Box + Project Switcher */}
-        <div className="flex items-center gap-2 min-w-0 flex-1 justify-center max-w-lg">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 justify-center max-w-lg">
           <select
             aria-label="Switch project"
             value={activeProject.id}
             onChange={(e) => navigate(`/workspace/${e.target.value}`)}
-            className="text-xs font-semibold bg-slate-100 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-700 rounded px-2 py-1 max-w-[140px] truncate"
+            className="text-xs font-semibold bg-slate-100 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-700 rounded px-1.5 sm:px-2 py-1 w-full max-w-[105px] sm:max-w-[160px] min-w-0 truncate"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id} className="bg-white dark:bg-[#161B22]">

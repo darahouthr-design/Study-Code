@@ -9,6 +9,10 @@ import { ASYNC_AWAIT_CONCURRENCY_LESSON } from './asyncAwaitConcurrencyLesson';
 import { GIT_GITHUB_LESSON } from './gitGithubLesson';
 import { PHP_BACKEND_LESSONS } from './phpCoreLesson';
 import { PYTHON_COMPREHENSIONS_LESSON } from './pythonComprehensionsLesson';
+import { PYTHON_BINARY_SEARCH_LESSON } from './pythonBinarySearchLesson';
+import { SQL_CORE_LESSON } from './sqlCoreLesson';
+import { C_SYSTEMS_LESSON } from './cSystemsLesson';
+import { CSHARP_DOTNET_LESSON } from './csharpDotnetLesson';
 
 export const PROGRAMMING_CATEGORIES = [
   'HTML5',
@@ -524,10 +528,22 @@ export const SEED_COURSES: Course[] = [
     language: 'c',
     level: 3,
     levelLabel: 'Intermediate',
-    description: 'Understand pointers, stack vs heap allocation, structs, bitwise operations, and systems-level performance in C.',
+    description:
+      'Complete 25-chapter C curriculum: Conceptual Foundation (Algorithm, Flowchart, IPO), Program Structure, Variables/Constants, Data Types, Operators, printf/scanf, Control Flow, Loops, Functions & Recursion, Arrays & Strings, Pointers, Stack vs Heap (malloc/calloc/realloc/free), Structs/Enums, File I/O, GCC Pipeline, Debugging, static Scope, 3 Projects & 11 Exercises.',
+    introduction:
+      'C unlocks direct control over hardware memory, pointers, stack frames, and heap allocations. Master all 25 chapters from Algorithms and IPO modeling through Pointers, Dynamic Memory Management, Structs, File Handling, GCC Compilation, and practical systems projects.',
+    objectives: [
+      'Apply Conceptual Foundations (Algorithms, Flowcharts, Procedural Paradigm, IPO) and standard C syntax',
+      'Master Pointers (&, *), Arrays, Null-terminated Strings, and Stack vs Heap allocation (malloc, calloc, realloc, free)',
+      'Build composite Structs, typedef aliases, Enums, and persistent File I/O pipelines',
+      'Trace GCC Compilation, Memory Safety rules, static lifetimes, and complete 3 projects & 11 exercises',
+    ],
+    finalProjectTitle: 'Calculator, Student Grade Evaluator & Dynamic Memory Systems',
+    finalProjectDescription:
+      'Implement interactive C programs combining control flow, structs, dynamic malloc/free buffers, and clean warning-free GCC compilation.',
     thumbnailUrl: COURSE_IMAGES.security,
     lessonCount: 1,
-    estimatedHours: 16,
+    estimatedHours: 20,
     published: true,
   },
   {
@@ -552,10 +568,22 @@ export const SEED_COURSES: Course[] = [
     language: 'csharp',
     level: 3,
     levelLabel: 'Intermediate',
-    description: 'Build scalable C# applications with LINQ, async tasks, dependency injection, and strongly typed domain models.',
+    description:
+      'Complete 32-chapter C# & .NET curriculum: Roslyn/IL/CLR/JIT execution, Top-Level Statements, Variables/const/readonly, Value vs Reference Types, var, Operators, Control Flow & Switch Expressions, Loops, Methods, OOP & Interfaces, Access Modifiers, Properties, Collections, Exceptions, GC/IDisposable, Strings, Generics, LINQ, Lambdas/Delegates, Async/Await, Records/Nullability, NuGet/CLI, SOLID, and Student Management System.',
+    introduction:
+      'C# and the .NET platform power enterprise web APIs, cloud backends, desktop tools, and games. Progress systematically through all 32 chapters from Roslyn compilation and OOP pillars to Generics, LINQ, Async/Await, Garbage Collection, SOLID design principles, and a complete Student Management System.',
+    objectives: [
+      'Trace C# execution through Roslyn, IL, CLR, and JIT/AOT and understand .NET BCL & NuGet',
+      'Apply OOP pillars (Encapsulation, Inheritance, Polymorphism, Abstraction, Interfaces), Properties, and Access Modifiers',
+      'Build expressive data pipelines with Generics, LINQ, Lambda Expressions, Delegates, Records, and Nullable Safety',
+      'Manage memory & I/O via Garbage Collection, IDisposable/using, Async/Await, SOLID, and Student Management System',
+    ],
+    finalProjectTitle: 'Console Student Management System (OOP + LINQ + Clean Architecture)',
+    finalProjectDescription:
+      'Build a full CRUD Student Management System using encapsulated classes, List<Student>, LINQ queries, nullable safety, and clean SOLID principles.',
     thumbnailUrl: COURSE_IMAGES.python,
     lessonCount: 1,
-    estimatedHours: 14,
+    estimatedHours: 22,
     published: true,
   },
   {
@@ -595,10 +623,22 @@ export const SEED_COURSES: Course[] = [
     language: 'sql',
     level: 2,
     levelLabel: 'Elementary',
-    description: 'Write complex joins, window functions, CTEs, and normalized schemas for analytical and transactional workloads.',
+    description:
+      'Complete 24-chapter SQL curriculum: DBMS, PK/FK, Data Types, DDL/DML/DQL/DCL/TCL, Filtering, Sorting & Pagination, Aggregates, GROUP BY/HAVING, 6 JOINs, Constraints, Functions, Subqueries, Views, Indexes, ACID Transactions, 1NF–3NF Normalization, PDO Security, school_db Project, and 10 employees Exercises.',
+    introduction:
+      'SQL powers transactional applications, backend APIs, and analytics platforms. Progress step by step through 24 structured chapters from database keys and filtering up to multi-table JOINs, ACID transactions, 3NF schema design, SQL Injection defense, and the school_db relational project.',
+    objectives: [
+      'Design normalized 1NF–3NF relational schemas with Primary Keys, Foreign Keys, and Constraints',
+      'Filter, sort, paginate, and aggregate data using WHERE, ORDER BY, LIMIT/OFFSET, GROUP BY, and HAVING',
+      'Combine multi-table data via INNER, LEFT, RIGHT, FULL OUTER, CROSS, and SELF JOINs',
+      'Apply Subqueries, Views, B-Tree Indexes, ACID Transactions, and Prepared Statement security',
+    ],
+    finalProjectTitle: 'school_db Relational Database & Analytics Suite',
+    finalProjectDescription:
+      'Build the multi-table school_db schema (departments, students, courses, enrollments) with JOIN reports and solve 10 employees SQL challenges.',
     thumbnailUrl: COURSE_IMAGES.python,
     lessonCount: 1,
-    estimatedHours: 10,
+    estimatedHours: 14,
     published: true,
   },
   {
@@ -751,38 +791,13 @@ console.log(formatState({ status: 'success', output: 'All tests passed' }));`,
   ],
   'course-python-mastery': [
     PYTHON_COMPREHENSIONS_LESSON,
-    makeLesson(
-      'lesson-py-2',
-      'course-python-mastery',
-      2,
-      'Algorithmic Binary Search & Complexity',
-      'Implement O(log n) binary search on sorted sequences cleanly without off-by-one defects.',
-      'python',
-      `def binary_search(nums: list[int], target: int) -> int:
-    low, high = 0, len(nums) - 1
-    while low <= high:
-        mid = (low + high) // 2
-        if nums[mid] == target:
-            return mid
-        if nums[mid] < target:
-            low = mid + 1
-        else:
-            high = mid - 1
-    return -1
-
-arr = [4, 11, 19, 25, 42, 68, 91]
-print("Index of 42:", binary_search(arr, 42))`,
-      'Index of 42: 4',
-      {
-        question: 'What is the worst-case time complexity of binary search on a sorted list of N elements?',
-        options: ['O(1)', 'O(log N)', 'O(N)', 'O(N log N)'],
-        correctIndex: 1,
-        explanation: 'Binary search halves the remaining search interval on every comparison, yielding O(log N) complexity.',
-      }
-    ),
+    PYTHON_BINARY_SEARCH_LESSON,
   ],
   'course-git-github': [GIT_GITHUB_LESSON],
   'course-php-backend': PHP_BACKEND_LESSONS,
+  'course-sql-analytics': [SQL_CORE_LESSON],
+  'course-c-systems': [C_SYSTEMS_LESSON],
+  'course-csharp-dotnet': [CSHARP_DOTNET_LESSON],
 };
 
 // Automatically generate a rich starter lesson for any remaining course in SEED_COURSES

@@ -12,6 +12,7 @@ const UPGRADEABLE_STARTER_IDS = new Set([
   'lesson-js-1',
   'lesson-js-2',
   'lesson-py-1',
+  'lesson-py-2',
   'lesson-course-php-backend-1',
   'lesson-course-php-backend-2',
   'lesson-course-php-backend-3',
@@ -19,6 +20,9 @@ const UPGRADEABLE_STARTER_IDS = new Set([
   'lesson-course-php-backend-5',
   'lesson-course-php-backend-6',
   'lesson-course-php-backend-7',
+  'lesson-course-sql-analytics-1',
+  'lesson-course-c-systems-1',
+  'lesson-course-csharp-dotnet-1',
   'lesson-html5-0-complete-guide',
 ]);
 

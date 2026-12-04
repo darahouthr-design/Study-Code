@@ -27,7 +27,7 @@ export function BrandLogo({
   const appName = platformSettings.appName || 'Code Master Academy';
 
   return (
-    <span className={`inline-flex items-center gap-2.5 min-w-0 ${className}`}>
+    <span className={`inline-flex items-center gap-2 sm:gap-2.5 min-w-0 ${className}`}>
       <img
         src={APP_LOGO_SRC}
         alt={`${appName} logo`}
@@ -35,7 +35,7 @@ export function BrandLogo({
       />
       {showText && (
         <span
-          className={`font-bold tracking-tight text-slate-900 dark:text-[#F0F6FC] font-display truncate ${textClassName}`}
+          className={`min-w-0 font-bold tracking-tight text-slate-900 dark:text-[#F0F6FC] font-display truncate ${textClassName}`}
         >
           {appName}
         </span>

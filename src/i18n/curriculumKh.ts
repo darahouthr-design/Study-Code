@@ -9,6 +9,10 @@ import { ASYNC_AWAIT_CONCURRENCY_LESSON_KH } from '../data/asyncAwaitConcurrency
 import { GIT_GITHUB_LESSON_KH } from '../data/gitGithubLesson';
 import { PHP_BACKEND_LESSONS_KH } from '../data/phpCoreLesson';
 import { PYTHON_COMPREHENSIONS_LESSON_KH } from '../data/pythonComprehensionsLesson';
+import { PYTHON_BINARY_SEARCH_LESSON_KH } from '../data/pythonBinarySearchLesson';
+import { SQL_CORE_LESSON_KH } from '../data/sqlCoreLesson';
+import { C_SYSTEMS_LESSON_KH } from '../data/cSystemsLesson';
+import { CSHARP_DOTNET_LESSON_KH } from '../data/csharpDotnetLesson';
 import { SEED_LESSONS } from '../data/curriculumSeed';
 
 interface CourseTranslation {
@@ -103,7 +107,19 @@ export const COURSES_KH: Record<string, CourseTranslation> = {
   },
   'course-c-systems': {
     title: 'ប្រព័ន្ធ C និងស្ថាបត្យកម្ម Memory',
-    description: 'យល់ដឹងពី Pointers, Stack និង Heap, Structs, Bitwise និងប្រសិទ្ធភាពកម្រិតប្រព័ន្ធក្នុងភាសា C។',
+    description:
+      'កម្មវិធីសិក្សាភាសា C ពេញលេញ ២៥ ជំពូក៖ Algorithm, Flowchart, IPO, រចនាសម្ព័ន្ធ C, Variables/Constants, Data Types, Operators, printf/scanf, Control Flow, Loops, Functions/Recursion, Arrays/Strings, Pointers, Stack vs Heap (malloc/calloc/realloc/free), Structs/Enums, File I/O, GCC Pipeline, Debugging, static Scope, គម្រោង ៣ និងលំហាត់ ១១។',
+    introduction:
+      'ភាសា C បើកសមត្ថភាពគ្រប់គ្រង Memory ដោយផ្ទាល់តាមរយៈ Pointers, Stack និង Heap។ សិក្សាទាំង ២៥ ជំពូកជាជំហានៗ ចាប់ពីគ្រឹះ Algorithm និង IPO រហូតដល់ Dynamic Memory Allocation, Structs, File Handling, ដំណើរការ Compilation និងគម្រោងអនុវត្តជាក់ស្ដែង។',
+    objectives: [
+      'យល់ច្បាស់ពី Algorithm, Flowchart, Procedural Paradigm, IPO និងរចនាសម្ព័ន្ធកម្មវិធី C',
+      'ស្ទាត់ជំនាញ Pointers (&, *), Arrays, Strings និង Stack vs Heap (malloc, calloc, realloc, free)',
+      'បង្កើត Structs, typedef, Enums និងការអាន/សរសេរឯកសារដោយ FILE*',
+      'យល់ពីដំណាក់កាល Compilation, សុវត្ថិភាព Memory, static Scope និងអនុវត្តគម្រោង ៣ លំហាត់ ១១',
+    ],
+    finalProjectTitle: 'កម្មវិធីគណនា វាយតម្លៃពិន្ទុ និងប្រព័ន្ធ Dynamic Memory ក្នុង C',
+    finalProjectDescription:
+      'អនុវត្តកម្មវិធី C ដោយប្រើ Control Flow, Structs, ការបែងចែក Memory ដោយ malloc/free និង Compile ស្អាតជាមួយ GCC។',
   },
   'course-cpp-performance': {
     title: 'វិស្វកម្ម C++17 និង STL ទំនើប',
@@ -111,7 +127,19 @@ export const COURSES_KH: Record<string, CourseTranslation> = {
   },
   'course-csharp-dotnet': {
     title: 'ស្ថាបត្យកម្ម C# និង .NET ស្អាត',
-    description: 'បង្កើតកម្មវិធី C# ជាមួយ LINQ, Async Tasks, Dependency Injection និង Domain Models។',
+    description:
+      'កម្មវិធីសិក្សា C# និង .NET ពេញលេញ ៣២ ជំពូក៖ Roslyn/IL/CLR/JIT, Top-Level Statements, Variables/const/readonly, Value vs Reference Types, var, Operators, Control Flow & Switch Expression, Loops, Methods, OOP & Interfaces, Access Modifiers, Properties, Collections, Exceptions, GC/IDisposable, Strings, Generics, LINQ, Lambdas/Delegates, Async/Await, Records/Nullability, NuGet/CLI, SOLID និងគម្រោង Student Management System។',
+    introduction:
+      'ភាសា C# និងវេទិកា .NET ប្រើសម្រាប់បង្កើត Web APIs, Enterprise Systems, Cloud, Mobile និង Games។ សិក្សាទាំង ៣២ ជំពូកជាជំហានៗ ចាប់ពីដំណើរការ Roslyn និង OOP រហូតដល់ Generics, LINQ, Async/Await, Garbage Collection, គោលការណ៍ SOLID និងគម្រោង Student Management System។',
+    objectives: [
+      'យល់ពីដំណើរការ C# តាម Roslyn, IL, CLR, JIT/AOT និងធាតុផ្សំនៃ .NET SDK / NuGet',
+      'អនុវត្ត OOP ទាំង ៤, Interfaces, Properties និង Access Modifiers អោយបានត្រឹមត្រូវ',
+      'ប្រើ Generics, LINQ, Lambdas, Delegates, Records និងសុវត្ថិភាព Nullability (??, ?., #nullable)',
+      'គ្រប់គ្រង Memory & Async I/O តាម GC, IDisposable/using, Async/Await, SOLID និងគម្រោង Student Management System',
+    ],
+    finalProjectTitle: 'ប្រព័ន្ធគ្រប់គ្រងសិស្ស Console Student Management System (OOP + LINQ)',
+    finalProjectDescription:
+      'សាងសង់ប្រព័ន្ធគ្រប់គ្រងសិស្សពេញលេញដោយប្រើ Encapsulation, List<Student>, LINQ, Nullable Safety និងគោលការណ៍ SOLID។',
   },
   'course-react-architecture': {
     title: 'ស្ថាបត្យកម្ម Component ក្នុង React 19',
@@ -123,7 +151,19 @@ export const COURSES_KH: Record<string, CourseTranslation> = {
   },
   'course-sql-analytics': {
     title: 'ការសរសេរ SQL និងរចនាទិន្នន័យ Relational',
-    description: 'សរសេរ Joins, Window Functions, CTEs និងរចនាតារាង Normalized សម្រាប់ប្រព័ន្ធទិន្នន័យ។',
+    description:
+      'កម្មវិធីសិក្សា SQL ពេញលេញ ២៤ ជំពូក៖ DBMS, PK/FK, Data Types, DDL/DML/DQL/DCL/TCL, ការច្រោះទិន្នន័យ, ការតម្រៀប/ទំព័រ, Aggregates, GROUP BY/HAVING, JOIN ទាំង ៦, Constraints, Functions, Subqueries, Views, Indexes, ACID Transactions, 1NF–3NF, សុវត្ថិភាព PDO, គម្រោង school_db និងលំហាត់ employees ទាំង ១០។',
+    introduction:
+      'SQL គឺជាបេះដូងនៃប្រព័ន្ធ Backend និងការវិភាគទិន្នន័យ។ សិក្សាទាំង ២៤ ជំពូកជាជំហានៗ ចាប់ពីការបង្កើតតារាង PK/FK រហូតដល់ JOINs, ACID Transactions, Normalization 3NF, ការការពារ SQL Injection និងគម្រោង school_db ជាក់ស្ដែង។',
+    objectives: [
+      'រចនាតារាង Normalized 1NF–3NF ដោយប្រើ Primary Key, Foreign Key និង Constraints',
+      'ច្រោះ តម្រៀប បែងចែកទំព័រ និងសរុបទិន្នន័យដោយ WHERE, ORDER BY, LIMIT/OFFSET, GROUP BY និង HAVING',
+      'ភ្ជាប់ទិន្នន័យច្រើនតារាងដោយ INNER, LEFT, RIGHT, FULL OUTER, CROSS និង SELF JOIN',
+      'ប្រើប្រាស់ Subqueries, Views, Indexes, ACID Transactions និងសុវត្ថិភាព Prepared Statements',
+    ],
+    finalProjectTitle: 'គម្រោង school_db Relational Database និងរបាយការណ៍វិភាគ',
+    finalProjectDescription:
+      'សាងសង់ប្រព័ន្ធ school_db (departments, students, courses, enrollments) ជាមួយរបាយការណ៍ JOIN និងដោះស្រាយលំហាត់ employees ទាំង ១០។',
   },
   'course-mysql-admin': {
     title: 'ការបង្កើនល្បឿន MySQL និង Indexing',
@@ -203,27 +243,11 @@ export const LESSONS_KH: Record<string, LessonTranslation> = {
     },
   },
   'lesson-py-1': PYTHON_COMPREHENSIONS_LESSON_KH,
-  'lesson-py-2': {
-    title: 'ក្បួនដោះស្រាយ Binary Search និង Complexity O(log N)',
-    description: 'អនុវត្តការស្វែងរក Binary Search ល្បឿន O(log n) លើបញ្ជីដែលបានតម្រៀបរួច។',
-    blocks: {
-      'lesson-py-2-b5': {
-        title: 'ការពន្យល់កូដតាមបន្ទាត់',
-        content: '១. កំណត់ព្រំដែន low = 0 និង high = len(nums) - 1។\n២. រាល់ជុំ mid = (low + high) // 2 ចែកបញ្ជីជាពីរពាក់កណ្តាល។\n៣. រកឃើញលេខ 42 នៅសន្ទស្សន៍ index 4 យ៉ាងឆាប់រហ័ស។',
-      },
-      'lesson-py-2-b8': {
-        title: 'សំណួរវាស់ស្ទង់ចំណេះដឹង',
-        questions: [
-          {
-            question: 'តើ Time Complexity អាក្រក់បំផុតនៃ Binary Search លើបញ្ជីតម្រៀបមាន N ធាតុគឺជាអ្វី?',
-            options: ['O(1)', 'O(log N)', 'O(N)', 'O(N log N)'],
-            explanation: 'Binary search កាត់បន្ថយចន្លោះស្វែងរកពាក់កណ្តាលរាល់ការប្រៀបធៀប ដូច្នេះវាមានភាពស្មុគស្មាញ O(log N)។',
-          },
-        ],
-      },
-    },
-  },
+  'lesson-py-2': PYTHON_BINARY_SEARCH_LESSON_KH,
   'lesson-course-git-github-1': GIT_GITHUB_LESSON_KH,
+  'lesson-course-sql-analytics-1': SQL_CORE_LESSON_KH,
+  'lesson-course-c-systems-1': C_SYSTEMS_LESSON_KH,
+  'lesson-course-csharp-dotnet-1': CSHARP_DOTNET_LESSON_KH,
   ...PHP_BACKEND_LESSONS_KH,
 };
 
