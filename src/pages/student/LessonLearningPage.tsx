@@ -71,6 +71,7 @@ export function LessonLearningPage() {
                   lesson.id === 'lesson-html5-2' ||
                   lesson.id === 'lesson-js-1' ||
                   lesson.id === 'lesson-js-2' ||
+                  lesson.id === 'lesson-course-php-backend-1' ||
                   lesson.id === 'lesson-html5-0-complete-guide') &&
                 (lesson.blocks?.length || 0) <= 8 &&
                 seeded.blocks.length > 8;

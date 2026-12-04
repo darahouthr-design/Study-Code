@@ -1,0 +1,4410 @@
+# មេរៀន៖ គោលការណ៍ស្នូលនៃ PHP
+## Core PHP Fundamentals
+
+---
+
+# ជំពូកទី១៖ សេចក្ដីផ្ដើមអំពី PHP (Introduction to PHP)
+
+## ១.១ តើ PHP ជាអ្វី?
+
+PHP មកពីពាក្យ Hypertext Preprocessor គឺជាភាសាសរសេរកម្មវិធី (Programming Language) ដែលត្រូវបានបង្កើតឡើងសម្រាប់ការអភិវឌ្ឍកម្មវិធី Web ជាពិសេសការបង្កើតគេហទំព័រដែលមានមុខងារអន្តរកម្ម (Dynamic Websites)។
+
+PHP ជាភាសាដែលដំណើរការនៅផ្នែកម៉ាស៊ីនមេ (Server-side Programming Language) មានន័យថា កូដ PHP ត្រូវបានប្រតិបត្តិនៅលើ Web Server មុនពេលបញ្ជូនលទ្ធផលទៅកាន់ Browser របស់អ្នកប្រើប្រាស់។
+
+ឧទាហរណ៍៖
+
+នៅពេលអ្នកចូលទៅកាន់គេហទំព័រមួយ ហើយធ្វើការចុះឈ្មោះគណនី៖
+
+1. អ្នកប្រើប្រាស់បញ្ចូលឈ្មោះ និងពាក្យសម្ងាត់។
+2. Browser បញ្ជូនទិន្នន័យទៅ Server។
+3. PHP ទទួលទិន្នន័យ។
+4. PHP ពិនិត្យ និងដំណើរការទិន្នន័យ។
+5. PHP ភ្ជាប់ទៅ Database ដើម្បីរក្សាទុកព័ត៌មាន។
+6. Server បញ្ជូនលទ្ធផលត្រឡប់ទៅ Browser។
+
+នេះគឺជាតួនាទីសំខាន់មួយរបស់ PHP។
+
+## ១.២ តើ PHP អាចប្រើសម្រាប់អ្វីខ្លះ?
+
+PHP អាចប្រើសម្រាប់បង្កើតកម្មវិធីជាច្រើនប្រភេទដូចជា៖
+
+- Website និង Blog។
+- ប្រព័ន្ធគ្រប់គ្រងអ្នកប្រើប្រាស់ (User Management System)។
+- ប្រព័ន្ធចុះឈ្មោះ និងចូលគណនី (Authentication System)។
+- ប្រព័ន្ធគ្រប់គ្រងទំនិញ (Inventory Management)។
+- ប្រព័ន្ធលក់ទំនិញអនឡាញ (E-commerce)។
+- ប្រព័ន្ធគ្រប់គ្រងសាលារៀន (School Management System)។
+- ប្រព័ន្ធគ្រប់គ្រងបុគ្គលិក (HR Management System)។
+- REST API សម្រាប់ Mobile App និង Web App។
+- ប្រព័ន្ធគ្រប់គ្រងមាតិកា (Content Management System)។
+
+ឧទាហរណ៍កម្មវិធីល្បីៗមួយចំនួនដែលប្រើ PHP រួមមាន WordPress និង Laravel ដែលជាប្រព័ន្ធ និង Framework សម្រាប់ការអភិវឌ្ឍកម្មវិធី Web។
+
+## ១.៣ ភាពខុសគ្នារវាង PHP និង JavaScript
+
+| លក្ខណៈ | PHP | JavaScript |
+|---|---|---|
+| ការដំណើរការ | Server-side ជាចម្បង | Browser និង Server |
+| ការប្រើប្រាស់ | Backend | Frontend និង Backend |
+| Database | អាចភ្ជាប់ Database ដោយផ្ទាល់ | អាចភ្ជាប់តាម Backend ឬ Runtime |
+| HTML | អាចបង្កើត HTML | អាចកែប្រែ DOM |
+| Form | ទទួល និងដំណើរការទិន្នន័យ | គ្រប់គ្រងអន្តរកម្ម Form |
+| API | អាចបង្កើត API | អាចប្រើប្រាស់ API |
+
+ចំណាំ៖ JavaScript ក៏អាចដំណើរការនៅ Server ដោយប្រើ Node.js ផងដែរ។
+
+## ១.៤ របៀបដែល PHP ដំណើរការ
+
+លំហូរការងាររបស់ PHP៖
+
+```text
+User
+  |
+  v
+Web Browser
+  |
+  | HTTP Request
+  v
+Web Server
+  |
+  v
+PHP Interpreter
+  |
+  v
+Database
+  |
+  v
+PHP Processing
+  |
+  v
+HTML / JSON Response
+  |
+  v
+Web Browser
+```
+
+PHP ត្រូវការបរិស្ថានដំណើរការដូចជា៖
+
+- PHP Runtime។
+- Web Server ដូចជា Apache ឬ Nginx។
+- Database ដូចជា MySQL ឬ PostgreSQL ប្រសិនបើកម្មវិធីត្រូវការរក្សាទុកទិន្នន័យ។
+
+សម្រាប់ការសាកល្បងដំបូង អ្នកអាចប្រើ PHP Built-in Development Server ដែលមានស្រាប់ក្នុង PHP។
+
+---
+
+# ជំពូកទី២៖ ការដំឡើង និងរៀបចំបរិស្ថាន PHP
+
+## ២.១ ឧបករណ៍ដែលត្រូវការ
+
+ដើម្បីសរសេរ PHP អ្នកត្រូវមានឧបករណ៍ដូចខាងក្រោម៖
+
+1. Visual Studio Code សម្រាប់សរសេរកូដ។
+2. PHP សម្រាប់ដំណើរការកូដ។
+3. XAMPP ឬ Laragon សម្រាប់បរិស្ថាន Web Server និង Database។
+4. Browser ដូចជា Chrome ឬ Firefox។
+
+## ២.២ រចនាសម្ព័ន្ធ Folder PHP
+
+ឧទាហរណ៍៖
+
+```text
+my-php-project/
+│
+├── index.php
+├── about.php
+├── contact.php
+│
+├── assets/
+│   ├── css/
+│   ├── js/
+│   └── images/
+│
+├── includes/
+│   ├── header.php
+│   └── footer.php
+│
+└── config/
+    └── database.php
+```
+
+ការបែងចែក Folder ជួយឱ្យគម្រោងមានរបៀបរៀបរយ និងងាយស្រួលថែទាំ។
+
+## ២.៣ បង្កើតឯកសារ PHP ដំបូង
+
+បង្កើតឯកសារមួយឈ្មោះ៖
+
+`index.php`
+
+សរសេរកូដ៖
+
+```php
+<?php
+
+echo "Hello PHP!";
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+Hello PHP!
+```
+
+ពន្យល់៖
+
+- `<?php` គឺជាសញ្ញាចាប់ផ្ដើម PHP។
+- `echo` ប្រើសម្រាប់បង្ហាញទិន្នន័យ។
+- `"Hello PHP!"` គឺជាអត្ថបទ។
+- `;` ប្រើសម្រាប់បញ្ចប់ Statement។
+- `?>` ជាសញ្ញាបិទ PHP ដែលអាចមិនចាំបាច់ប្រើនៅក្នុងឯកសារ PHP សុទ្ធ។
+
+## ២.៤ ដំណើរការ PHP ដោយ Built-in Server
+
+បើក Terminal នៅក្នុង Folder គម្រោង រួចវាយ៖
+
+```bash
+php -S localhost:8000
+```
+
+បន្ទាប់មកបើក Browser៖
+
+```text
+http://localhost:8000
+```
+
+អ្នកនឹងឃើញលទ្ធផលដែល PHP បង្កើត។
+
+ចំណាំ៖ Built-in Server គឺសម្រាប់ការអភិវឌ្ឍ និងសាកល្បង មិនមែនសម្រាប់ប្រើជាម៉ាស៊ីនមេ Production ទេ។
+
+---
+
+# ជំពូកទី៣៖ វាក្យសម្ព័ន្ធ PHP (PHP Syntax)
+
+## ៣.១ PHP Tags
+
+PHP ប្រើ Tag សម្រាប់កំណត់ផ្នែកដែលត្រូវប្រតិបត្តិជា PHP។
+
+```php
+<?php
+
+echo "Welcome to PHP";
+
+?>
+```
+
+ក្នុងឯកសារដែលមាន HTML និង PHP អ្នកអាចសរសេរបញ្ចូលគ្នាបាន។
+
+```php
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PHP Lesson</title>
+</head>
+<body>
+
+    <h1>
+        <?php echo "Hello Student"; ?>
+    </h1>
+
+</body>
+</html>
+```
+
+លទ្ធផល៖
+
+Hello Student
+
+## ៣.២ Comments ក្នុង PHP
+
+Comments គឺជាអត្ថបទពន្យល់នៅក្នុងកូដ ដែលមិនត្រូវបាន PHP ប្រតិបត្តិទេ។
+
+PHP មាន Comment សំខាន់ៗ ៣ ប្រភេទ៖
+
+### Single-line Comment
+
+ប្រើ `//`។
+
+```php
+<?php
+
+// This is a comment
+echo "Hello";
+
+?>
+```
+
+### Single-line Comment ដោយ #
+
+```php
+<?php
+
+# This is also a comment
+echo "PHP";
+
+?>
+```
+
+### Multi-line Comment
+
+ប្រើ `/* */`។
+
+```php
+<?php
+
+/*
+This is a multi-line comment.
+It can contain multiple lines.
+*/
+
+echo "Learning PHP";
+
+?>
+```
+
+ការប្រើ Comments ជួយឱ្យអ្នកដទៃយល់ពីគោលបំណងនៃកូដបានងាយស្រួល។
+
+## ៣.៣ Case Sensitivity
+
+PHP មានភាពខុសគ្នារវាងអក្សរតូច និងអក្សរធំក្នុងការកំណត់អថេរ។
+
+```php
+<?php
+
+$name = "Dara";
+
+$Name = "Sok";
+
+echo $name;
+echo $Name;
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+DaraSok
+```
+
+ចំណាំ៖ ឈ្មោះអថេរប្រកាន់អក្សរតូចធំ ប៉ុន្តែឈ្មោះ Keyword និង Function ដែលមានស្រាប់របស់ PHP មិនប្រកាន់អក្សរតូចធំជាទូទៅទេ។
+
+## ៣.៤ ការបញ្ចប់ Statement
+
+Statement ភាគច្រើនត្រូវបញ្ចប់ដោយ `;`។
+
+```php
+<?php
+
+$name = "Dara";
+
+$age = 20;
+
+echo $name;
+
+echo $age;
+
+?>
+```
+
+ការភ្លេចដាក់ Semicolon អាចបង្កឱ្យមាន Syntax Error។
+
+---
+
+# ជំពូកទី៤៖ អថេរ (Variables)
+
+## ៤.១ តើ Variable ជាអ្វី?
+
+Variable គឺជាកន្លែងសម្រាប់ផ្ទុកទិន្នន័យនៅក្នុងកម្មវិធី។
+
+ឧទាហរណ៍៖
+
+```php
+<?php
+
+$name = "Dara";
+
+$age = 20;
+
+$price = 15.50;
+
+echo $name;
+
+?>
+```
+
+ក្នុង PHP អថេរត្រូវចាប់ផ្ដើមដោយសញ្ញា `$`។
+
+## ៤.២ ច្បាប់ក្នុងការដាក់ឈ្មោះ Variable
+
+ច្បាប់សំខាន់ៗ៖
+
+1. ត្រូវចាប់ផ្ដើមដោយ `$`។
+2. តួអក្សរដំបូងក្រោយ `$` ត្រូវជាអក្សរ ឬ Underscore។
+3. មិនអាចចាប់ផ្ដើមដោយលេខបានទេ។
+4. អាចមានលេខនៅខាងក្រោយ។
+5. មិនគួរប្រើ Space។
+6. Variable ប្រកាន់អក្សរតូចធំ។
+
+ឧទាហរណ៍ត្រឹមត្រូវ៖
+
+```php
+$name = "Dara";
+
+$userName = "Sok";
+
+$age20 = 20;
+
+$_email = "test@example.com";
+```
+
+ឧទាហរណ៍មិនត្រឹមត្រូវ៖
+
+```php
+$20age = 20;
+
+$user name = "Dara";
+```
+
+## ៤.៣ Variable Assignment
+
+Assignment គឺជាការផ្ដល់តម្លៃទៅឱ្យ Variable។
+
+```php
+<?php
+
+$score = 90;
+
+$score = 95;
+
+echo $score;
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+95
+```
+
+តម្លៃចាស់ត្រូវបានជំនួសដោយតម្លៃថ្មី។
+
+## ៤.៤ Variable Variables
+
+PHP អនុញ្ញាតឱ្យប្រើតម្លៃរបស់ Variable មួយ ដើម្បីបង្កើតឈ្មោះ Variable មួយទៀត។
+
+```php
+<?php
+
+$name = "student";
+
+$$name = "Dara";
+
+echo $student;
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+Dara
+```
+
+មុខងារនេះមានឈ្មោះថា Variable Variables ប៉ុន្តែគួរប្រើដោយប្រុងប្រយ័ត្ន ព្រោះវាអាចធ្វើឱ្យកូដពិបាកអាន។
+
+---
+
+# ជំពូកទី៥៖ ប្រភេទទិន្នន័យ (Data Types)
+
+PHP មានប្រភេទទិន្នន័យជាច្រើន។
+
+## ៥.១ String
+
+String គឺជាទិន្នន័យប្រភេទអក្សរ។
+
+```php
+<?php
+
+$name = "Dara";
+
+$country = 'Cambodia';
+
+echo $name;
+
+?>
+```
+
+String អាចប្រើ Double Quotes ឬ Single Quotes។
+
+ភាពខុសគ្នា៖
+
+```php
+<?php
+
+$name = "Dara";
+
+echo "Hello $name";
+
+echo 'Hello $name';
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+Hello Dara
+Hello $name
+```
+
+Double Quotes អាចបកស្រាយ Variable នៅខាងក្នុងបាន ខណៈ Single Quotes មិនបកស្រាយ Variable ដោយផ្ទាល់ទេ។
+
+## ៥.២ Integer
+
+Integer គឺជាចំនួនគត់។
+
+```php
+<?php
+
+$age = 20;
+
+$year = 2026;
+
+$score = -10;
+
+?>
+```
+
+## ៥.៣ Float
+
+Float គឺជាចំនួនទសភាគ។
+
+```php
+<?php
+
+$price = 10.50;
+
+$temperature = 36.5;
+
+$percentage = 95.75;
+
+?>
+```
+
+## ៥.៤ Boolean
+
+Boolean មានតម្លៃតែពីរប៉ុណ្ណោះ៖
+
+- `true`
+- `false`
+
+```php
+<?php
+
+$isLogin = true;
+
+$isAdmin = false;
+
+var_dump($isLogin);
+
+?>
+```
+
+## ៥.៥ Array
+
+Array គឺជាប្រភេទទិន្នន័យដែលអាចផ្ទុកតម្លៃច្រើនក្នុង Variable តែមួយ។
+
+```php
+<?php
+
+$colors = ["Red", "Green", "Blue"];
+
+print_r($colors);
+
+?>
+```
+
+## ៥.៦ Object
+
+Object គឺជាទិន្នន័យដែលបង្កើតពី Class។
+
+```php
+<?php
+
+class Student {
+
+    public $name = "Dara";
+
+}
+
+$student = new Student();
+
+echo $student->name;
+
+?>
+```
+
+## ៥.៧ NULL
+
+NULL បង្ហាញថា Variable មិនមានតម្លៃ។
+
+```php
+<?php
+
+$data = null;
+
+var_dump($data);
+
+?>
+```
+
+## ៥.៨ ការត្រួតពិនិត្យ Data Type
+
+PHP មាន Function សម្រាប់ពិនិត្យប្រភេទទិន្នន័យ។
+
+```php
+<?php
+
+$name = "Dara";
+
+$age = 20;
+
+var_dump($name);
+
+var_dump($age);
+
+?>
+```
+
+Function សំខាន់ៗ៖
+
+| Function | តួនាទី |
+|---|---|
+| `var_dump()` | បង្ហាញតម្លៃ និងប្រភេទទិន្នន័យ |
+| `gettype()` | ទទួលឈ្មោះប្រភេទទិន្នន័យ |
+| `is_string()` | ពិនិត្យថាជា String |
+| `is_int()` | ពិនិត្យថាជា Integer |
+| `is_float()` | ពិនិត្យថាជា Float |
+| `is_bool()` | ពិនិត្យថាជា Boolean |
+| `is_array()` | ពិនិត្យថាជា Array |
+| `is_null()` | ពិនិត្យថាជា NULL |
+
+---
+
+# ជំពូកទី៦៖ ការបម្លែងប្រភេទទិន្នន័យ (Type Casting)
+
+Type Casting គឺជាការបម្លែងប្រភេទទិន្នន័យមួយទៅប្រភេទទិន្នន័យមួយទៀត។
+
+ឧទាហរណ៍៖
+
+```php
+<?php
+
+$number = "100";
+
+$number = (int) $number;
+
+var_dump($number);
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+int(100)
+```
+
+ប្រភេទ Casting៖
+
+```php
+<?php
+
+$a = (int) "100";
+
+$b = (float) "10.5";
+
+$c = (string) 100;
+
+$d = (bool) 1;
+
+?>
+```
+
+អាចប្រើ Function ដូចជា៖
+
+```php
+intval("100");
+
+floatval("10.5");
+
+strval(100);
+
+boolval(1);
+```
+
+ចំណាំ៖ ការបម្លែងទិន្នន័យមិនមែនមានន័យថាតម្លៃដើមតែងតែត្រូវបានបកស្រាយតាមអ្វីដែលយើងរំពឹងទុកទេ។ ត្រូវ Validate ទិន្នន័យមុនពេលប្រើប្រាស់។
+
+---
+
+# ជំពូកទី៧៖ Operators ក្នុង PHP
+
+Operators គឺជានិមិត្តសញ្ញាដែលប្រើសម្រាប់គណនា ប្រៀបធៀប និងដំណើរការទិន្នន័យ។
+
+## ៧.១ Arithmetic Operators
+
+ប្រើសម្រាប់គណនាគណិតវិទ្យា។
+
+| Operator | អត្ថន័យ | ឧទាហរណ៍ |
+|---|---|---|
+| `+` | បូក | `$a + $b` |
+| `-` | ដក | `$a - $b` |
+| `*` | គុណ | `$a * $b` |
+| `/` | ចែក | `$a / $b` |
+| `%` | ចែកយកសំណល់ | `$a % $b` |
+| `**` | លើកជាស្វ័យគុណ | `$a ** $b` |
+
+ឧទាហរណ៍៖
+
+```php
+<?php
+
+$a = 10;
+
+$b = 3;
+
+echo $a + $b;
+
+echo $a - $b;
+
+echo $a * $b;
+
+echo $a / $b;
+
+echo $a % $b;
+
+echo $a ** $b;
+
+?>
+```
+
+## ៧.២ Assignment Operators
+
+| Operator | ឧទាហរណ៍ | អត្ថន័យ |
+|---|---|---|
+| `=` | `$a = 10` | ផ្ដល់តម្លៃ |
+| `+=` | `$a += 5` | បូកបន្ថែម |
+| `-=` | `$a -= 5` | ដកចេញ |
+| `*=` | `$a *= 5` | គុណ |
+| `/=` | `$a /= 5` | ចែក |
+| `%=` | `$a %= 5` | យកសំណល់ |
+
+ឧទាហរណ៍៖
+
+```php
+<?php
+
+$score = 50;
+
+$score += 20;
+
+echo $score;
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+70
+```
+
+## ៧.៣ Comparison Operators
+
+ប្រើសម្រាប់ប្រៀបធៀបតម្លៃ។
+
+| Operator | អត្ថន័យ |
+|---|---|
+| `==` | ស្មើគ្នាតាមតម្លៃ |
+| `===` | ស្មើគ្នាទាំងតម្លៃ និងប្រភេទ |
+| `!=` | មិនស្មើ |
+| `!==` | មិនស្មើតាមតម្លៃ ឬប្រភេទ |
+| `>` | ធំជាង |
+| `<` | តូចជាង |
+| `>=` | ធំជាង ឬស្មើ |
+| `<=` | តូចជាង ឬស្មើ |
+| `<=>` | ប្រៀបធៀបបែប Spaceship |
+
+ឧទាហរណ៍៖
+
+```php
+<?php
+
+$a = 10;
+
+$b = "10";
+
+var_dump($a == $b);
+
+var_dump($a === $b);
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+bool(true)
+
+bool(false)
+```
+
+ហេតុអ្វី?
+
+- `$a == $b` គឺពិនិត្យតម្លៃ ដោយអាចធ្វើ Type Juggling។
+- `$a === $b` គឺពិនិត្យទាំងតម្លៃ និងប្រភេទទិន្នន័យ។
+
+ជាទូទៅ គួរប្រើ `===` និង `!==` នៅពេលប្រៀបធៀប ដើម្បីជៀសវាងកំហុសដោយសារការបម្លែងប្រភេទទិន្នន័យដោយស្វ័យប្រវត្តិ។
+
+## ៧.៤ Logical Operators
+
+| Operator | អត្ថន័យ |
+|---|---|
+| `&&` | AND |
+| `||` | OR |
+| `!` | NOT |
+| `and` | AND |
+| `or` | OR |
+| `xor` | Exclusive OR |
+
+ឧទាហរណ៍៖
+
+```php
+<?php
+
+$age = 20;
+
+$hasCard = true;
+
+if ($age >= 18 && $hasCard) {
+
+    echo "Access Granted";
+
+}
+
+?>
+```
+
+## ៧.៥ String Operators
+
+PHP ប្រើ `.` សម្រាប់ភ្ជាប់ String។
+
+```php
+<?php
+
+$firstName = "Dara";
+
+$lastName = "Hout";
+
+$fullName = $firstName . " " . $lastName;
+
+echo $fullName;
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+Dara Hout
+```
+
+ក៏អាចប្រើ `.=` សម្រាប់ភ្ជាប់ និងរក្សាទុកតម្លៃផងដែរ។
+
+```php
+<?php
+
+$text = "Hello";
+
+$text .= " PHP";
+
+echo $text;
+
+?>
+```
+
+## ៧.៦ Null Coalescing Operator
+
+ប្រើ `??` សម្រាប់ផ្ដល់តម្លៃលំនាំដើម នៅពេល Variable មិនមាន ឬមានតម្លៃ NULL។
+
+```php
+<?php
+
+$username = $_GET['username'] ?? 'Guest';
+
+echo $username;
+
+?>
+```
+
+វាជួយការពារកំហុសនៅពេល Key មិនមាន។
+
+## ៧.៧ Ternary Operator
+
+ប្រើសម្រាប់សរសេរ Conditional Expression ឱ្យខ្លី។
+
+```php
+<?php
+
+$age = 20;
+
+$status = ($age >= 18) ? "Adult" : "Minor";
+
+echo $status;
+
+?>
+```
+
+---
+
+# ជំពូកទី៨៖ លក្ខខណ្ឌ (Conditional Statements)
+
+Conditional Statements ប្រើសម្រាប់សម្រេចចិត្តថាកូដណាមួយត្រូវដំណើរការ ដោយផ្អែកលើលក្ខខណ្ឌ។
+
+## ៨.១ If Statement
+
+```php
+<?php
+
+$age = 20;
+
+if ($age >= 18) {
+
+    echo "You are an adult";
+
+}
+
+?>
+```
+
+បើលក្ខខណ្ឌពិត កូដនៅក្នុង Block នឹងដំណើរការ។
+
+## ៨.២ If...Else
+
+```php
+<?php
+
+$age = 16;
+
+if ($age >= 18) {
+
+    echo "Adult";
+
+} else {
+
+    echo "Minor";
+
+}
+
+?>
+```
+
+## ៨.៣ If...Elseif...Else
+
+```php
+<?php
+
+$score = 85;
+
+if ($score >= 90) {
+
+    echo "Grade A";
+
+} elseif ($score >= 80) {
+
+    echo "Grade B";
+
+} elseif ($score >= 70) {
+
+    echo "Grade C";
+
+} else {
+
+    echo "Grade F";
+
+}
+
+?>
+```
+
+## ៨.៤ Switch Statement
+
+ប្រើសម្រាប់ជ្រើសរើសលទ្ធផលតាមតម្លៃផ្សេងៗ។
+
+```php
+<?php
+
+$day = 2;
+
+switch ($day) {
+
+    case 1:
+        echo "Monday";
+        break;
+
+    case 2:
+        echo "Tuesday";
+        break;
+
+    case 3:
+        echo "Wednesday";
+        break;
+
+    default:
+        echo "Unknown Day";
+
+}
+
+?>
+```
+
+`break` ប្រើសម្រាប់បញ្ឈប់ការបន្តទៅ Case បន្ទាប់។
+
+## ៨.៥ Match Expression
+
+Match ត្រូវបានណែនាំក្នុង PHP 8.0។
+
+```php
+<?php
+
+$role = "admin";
+
+$result = match ($role) {
+
+    "admin" => "Administrator",
+
+    "user" => "Normal User",
+
+    "guest" => "Guest User",
+
+    default => "Unknown Role"
+
+};
+
+echo $result;
+
+?>
+```
+
+ភាពខុសគ្នាសំខាន់៖ Match ប្រើការប្រៀបធៀបតាមតម្លៃ និងប្រភេទដោយតឹងរ៉ឹង ហើយអាចបញ្ជូនតម្លៃត្រឡប់មកវិញបាន។
+
+---
+
+# ជំពូកទី៩៖ រង្វិលជុំ (Loops)
+
+Loops ប្រើសម្រាប់ប្រតិបត្តិកូដដដែលៗច្រើនដង។
+
+## ៩.១ For Loop
+
+```php
+<?php
+
+for ($i = 1; $i <= 5; $i++) {
+
+    echo $i . "<br>";
+
+}
+
+?>
+```
+
+ការដំណើរការ៖
+
+1. កំណត់ `$i = 1`។
+2. ពិនិត្យ `$i <= 5`។
+3. ប្រតិបត្តិកូដ។
+4. បង្កើន `$i` មួយ។
+5. បន្តរហូតដល់លក្ខខណ្ឌមិនពិត។
+
+## ៩.២ While Loop
+
+```php
+<?php
+
+$i = 1;
+
+while ($i <= 5) {
+
+    echo $i . "<br>";
+
+    $i++;
+
+}
+
+?>
+```
+
+While ពិនិត្យលក្ខខណ្ឌមុនពេលដំណើរការ។
+
+## ៩.៣ Do...While Loop
+
+```php
+<?php
+
+$i = 1;
+
+do {
+
+    echo $i . "<br>";
+
+    $i++;
+
+} while ($i <= 5);
+
+?>
+```
+
+Do...While ដំណើរការកូដយ៉ាងហោចណាស់មួយដង មុនពេលពិនិត្យលក្ខខណ្ឌ។
+
+## ៩.៤ Foreach Loop
+
+Foreach ត្រូវបានប្រើជាញឹកញាប់សម្រាប់ដំណើរការ Array។
+
+```php
+<?php
+
+$students = ["Dara", "Sok", "Mina"];
+
+foreach ($students as $student) {
+
+    echo $student . "<br>";
+
+}
+
+?>
+```
+
+Foreach ជាមួយ Key និង Value៖
+
+```php
+<?php
+
+$student = [
+
+    "name" => "Dara",
+
+    "age" => 20,
+
+    "grade" => "A"
+
+];
+
+foreach ($student as $key => $value) {
+
+    echo $key . ": " . $value . "<br>";
+
+}
+
+?>
+```
+
+## ៩.៥ Break និង Continue
+
+Break ប្រើសម្រាប់បញ្ឈប់ Loop។
+
+```php
+<?php
+
+for ($i = 1; $i <= 10; $i++) {
+
+    if ($i == 5) {
+
+        break;
+
+    }
+
+    echo $i . "<br>";
+
+}
+
+?>
+```
+
+Continue ប្រើសម្រាប់រំលងជុំបច្ចុប្បន្ន ហើយបន្តទៅជុំបន្ទាប់។
+
+```php
+<?php
+
+for ($i = 1; $i <= 5; $i++) {
+
+    if ($i == 3) {
+
+        continue;
+
+    }
+
+    echo $i . "<br>";
+
+}
+
+?>
+```
+
+---
+
+# ជំពូកទី១០៖ Arrays ក្នុង PHP
+
+## ១០.១ តើ Array ជាអ្វី?
+
+Array គឺជារចនាសម្ព័ន្ធទិន្នន័យដែលអាចរក្សាទុកតម្លៃច្រើននៅក្នុង Variable តែមួយ។
+
+PHP មាន Array សំខាន់ៗ ៣ ប្រភេទ៖
+
+1. Indexed Array។
+2. Associative Array។
+3. Multidimensional Array។
+
+## ១០.២ Indexed Array
+
+Indexed Array ប្រើលេខ Index សម្រាប់កំណត់ទីតាំងទិន្នន័យ។
+
+```php
+<?php
+
+$fruits = [
+
+    "Apple",
+
+    "Banana",
+
+    "Orange"
+
+];
+
+echo $fruits[0];
+
+echo $fruits[1];
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+Apple
+Banana
+```
+
+Index ចាប់ផ្ដើមពីលេខ 0។
+
+## ១០.៣ Associative Array
+
+Associative Array ប្រើ Key និង Value។
+
+```php
+<?php
+
+$student = [
+
+    "name" => "Dara",
+
+    "age" => 20,
+
+    "city" => "Phnom Penh"
+
+];
+
+echo $student["name"];
+
+?>
+```
+
+## ១០.៤ Multidimensional Array
+
+Multidimensional Array គឺជា Array ដែលមាន Array ផ្សេងទៀតនៅខាងក្នុង។
+
+```php
+<?php
+
+$students = [
+
+    [
+
+        "name" => "Dara",
+
+        "age" => 20
+
+    ],
+
+    [
+
+        "name" => "Sok",
+
+        "age" => 21
+
+    ]
+
+];
+
+echo $students[0]["name"];
+
+?>
+```
+
+## ១០.៥ Array Functions សំខាន់ៗ
+
+| Function | តួនាទី |
+|---|---|
+| `count()` | រាប់ចំនួនធាតុ |
+| `array_push()` | បន្ថែមធាតុទៅចុង Array |
+| `array_pop()` | ដកធាតុចុងក្រោយ |
+| `array_unshift()` | បន្ថែមធាតុខាងដើម |
+| `array_shift()` | ដកធាតុខាងដើម |
+| `array_merge()` | បញ្ចូល Array |
+| `array_keys()` | ទទួលយក Keys |
+| `array_values()` | ទទួលយក Values |
+| `in_array()` | ពិនិត្យថាមានតម្លៃក្នុង Array ឬអត់ |
+| `sort()` | តម្រៀបតម្លៃ |
+| `rsort()` | តម្រៀបតម្លៃពីធំទៅតូច |
+| `array_map()` | អនុវត្ត Function លើធាតុ |
+| `array_filter()` | ចម្រោះធាតុ |
+| `array_reduce()` | បង្រួម Array ទៅជាតម្លៃតែមួយ |
+
+ឧទាហរណ៍៖
+
+```php
+<?php
+
+$numbers = [1, 2, 3, 4, 5];
+
+$evenNumbers = array_filter(
+
+    $numbers,
+
+    function ($number) {
+
+        return $number % 2 === 0;
+
+    }
+
+);
+
+print_r($evenNumbers);
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+Array
+(
+    [1] => 2
+    [3] => 4
+)
+```
+
+ចំណាំ៖ `array_filter()` រក្សា Key ដើម។ ប្រសិនបើចង់រៀបចំ Index ឡើងវិញ អាចប្រើ `array_values()`។
+
+---
+
+# ជំពូកទី១១៖ Functions ក្នុង PHP
+
+## ១១.១ តើ Function ជាអ្វី?
+
+Function គឺជាបណ្ដុំកូដដែលបង្កើតឡើងដើម្បីអនុវត្តការងារជាក់លាក់មួយ ហើយអាចហៅប្រើប្រាស់បានច្រើនដង។
+
+អត្ថប្រយោជន៍៖
+
+- កាត់បន្ថយការសរសេរកូដដដែលៗ។
+- ងាយស្រួលថែទាំ។
+- បែងចែកកម្មវិធីជាផ្នែកតូចៗ។
+- ងាយស្រួលធ្វើតេស្ត។
+
+## ១១.២ ការបង្កើត Function
+
+```php
+<?php
+
+function sayHello() {
+
+    echo "Hello PHP";
+
+}
+
+sayHello();
+
+?>
+```
+
+## ១១.៣ Function Parameters
+
+Parameters គឺជាតម្លៃដែល Function ទទួលយក។
+
+```php
+<?php
+
+function greet($name) {
+
+    echo "Hello " . $name;
+
+}
+
+greet("Dara");
+
+?>
+```
+
+## ១១.៤ Return Value
+
+`return` ប្រើសម្រាប់បញ្ជូនលទ្ធផលចេញពី Function។
+
+```php
+<?php
+
+function add($a, $b) {
+
+    return $a + $b;
+
+}
+
+$result = add(10, 20);
+
+echo $result;
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+30
+```
+
+## ១១.៥ Type Declaration
+
+PHP អាចកំណត់ប្រភេទទិន្នន័យរបស់ Parameter និង Return Value។
+
+```php
+<?php
+
+function calculate(int $a, int $b): int {
+
+    return $a + $b;
+
+}
+
+echo calculate(10, 20);
+
+?>
+```
+
+វាជួយបង្កើនភាពច្បាស់លាស់ និងកាត់បន្ថយកំហុស។
+
+## ១១.៦ Default Parameters
+
+```php
+<?php
+
+function welcome($name = "Guest") {
+
+    return "Welcome " . $name;
+
+}
+
+echo welcome();
+
+echo welcome("Dara");
+
+?>
+```
+
+## ១១.៧ Anonymous Functions
+
+Anonymous Function គឺជា Function ដែលមិនមានឈ្មោះដោយផ្ទាល់។
+
+```php
+<?php
+
+$greet = function ($name) {
+
+    return "Hello " . $name;
+
+};
+
+echo $greet("Dara");
+
+?>
+```
+
+## ១១.៨ Arrow Functions
+
+Arrow Function គឺជាវិធីសរសេរ Function ឱ្យខ្លី។
+
+```php
+<?php
+
+$numbers = [1, 2, 3, 4];
+
+$squares = array_map(
+
+    fn($number) => $number * $number,
+
+    $numbers
+
+);
+
+print_r($squares);
+
+?>
+```
+
+Arrow Function ប្រើ Syntax `fn()` ហើយអាចប្រើ Variable ពី Scope ខាងក្រៅដោយស្វ័យប្រវត្តិ តាមរយៈ Value។
+
+## ១១.៩ Variable Scope
+
+Scope គឺជាតំបន់ដែល Variable អាចត្រូវបានប្រើប្រាស់។
+
+មាន Scope សំខាន់ៗ៖
+
+- Local Scope។
+- Global Scope។
+- Static Variable Scope។
+
+ឧទាហរណ៍ Local Scope៖
+
+```php
+<?php
+
+function test() {
+
+    $name = "Dara";
+
+    echo $name;
+
+}
+
+test();
+
+?>
+```
+
+Variable `$name` អាចប្រើបានតែក្នុង Function នេះប៉ុណ្ណោះ។
+
+ឧទាហរណ៍ Global Scope៖
+
+```php
+<?php
+
+$name = "Dara";
+
+function showName() {
+
+    global $name;
+
+    echo $name;
+
+}
+
+showName();
+
+?>
+```
+
+Static Variable៖
+
+```php
+<?php
+
+function counter() {
+
+    static $count = 0;
+
+    $count++;
+
+    echo $count . "<br>";
+
+}
+
+counter();
+
+counter();
+
+counter();
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+1
+2
+3
+```
+
+Static Variable រក្សាតម្លៃរបស់វារវាងការហៅ Function ម្ដងៗ។
+
+---
+
+# ជំពូកទី១២៖ String Functions
+
+PHP មាន Function ជាច្រើនសម្រាប់ដំណើរការ String។
+
+## ១២.១ strlen()
+
+រាប់ចំនួន Bytes របស់ String។
+
+```php
+<?php
+
+$text = "Hello";
+
+echo strlen($text);
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+5
+```
+
+ចំណាំ៖ `strlen()` រាប់ Bytes មិនមែនចំនួនតួអក្សរដោយផ្ទាល់ទេ។ សម្រាប់អក្សរខ្មែរ និង Unicode គួរប្រើ `mb_strlen()`។
+
+```php
+<?php
+
+$text = "សួស្តី";
+
+echo mb_strlen($text, "UTF-8");
+
+?>
+```
+
+## ១២.២ strtoupper()
+
+បម្លែងអក្សរឡាតាំងទៅជាអក្សរធំ។
+
+```php
+<?php
+
+echo strtoupper("hello");
+
+?>
+```
+
+លទ្ធផល៖
+
+```text
+HELLO
+```
+
+## ១២.៣ strtolower()
+
+បម្លែងទៅជាអក្សរតូច។
+
+```php
+<?php
+
+echo strtolower("HELLO");
+
+?>
+```
+
+## ១២.៤ trim()
+
+ដកចន្លោះនៅខាងដើម និងខាងចុង។
+
+```php
+<?php
+
+$name = "  Dara  ";
+
+echo trim($name);
+
+?>
+```
+
+## ១២.៥ str_replace()
+
+ជំនួសអត្ថបទ។
+
+```php
+<?php
+
+$text = "Hello World";
+
+echo str_replace("World", "PHP", $text);
+
+?>
+```
+
+## ១២.៦ substr()
+
+យកផ្នែកណាមួយនៃ String។
+
+```php
+<?php
+
+$text = "Programming";
+
+echo substr($text, 0, 7);
+
+?>
+```
+
+## ១២.៧ explode()
+
+បំបែក String ទៅជា Array។
+
+```php
+<?php
+
+$text = "HTML,CSS,PHP";
+
+$result = explode(",", $text);
+
+print_r($result);
+
+?>
+```
+
+## ១២.៨ implode()
+
+បញ្ចូល Array ទៅជា String។
+
+```php
+<?php
+
+$skills = ["HTML", "CSS", "PHP"];
+
+echo implode(", ", $skills);
+
+?>
+```
+
+---
+
+# ជំពូកទី១៣៖ ការបង្កើត និងប្រើប្រាស់ HTML Form
+
+HTML Form គឺជាមធ្យោបាយសម្រាប់ទទួលទិន្នន័យពីអ្នកប្រើប្រាស់។
+
+PHP អាចទទួលទិន្នន័យពី Form តាមរយៈ៖
+
+- GET Method។
+- POST Method។
+
+## ១៣.១ GET Method
+
+GET បញ្ជូនទិន្នន័យតាម URL Query String។
+
+ឧទាហរណ៍៖
+
+```html
+<form method="GET" action="search.php">
+
+    <input type="text" name="keyword">
+
+    <button type="submit">Search</button>
+
+</form>
+```
+
+ឯកសារ `search.php`៖
+
+```php
+<?php
+
+$keyword = $_GET['keyword'] ?? '';
+
+echo htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8');
+
+?>
+```
+
+ប្រសិនបើអ្នកវាយ PHP នោះ URL អាចមានទម្រង់៖
+
+```text
+search.php?keyword=PHP
+```
+
+GET សាកសមសម្រាប់៖
+
+- Search។
+- Filter។
+- Pagination។
+- ការទាញយកទិន្នន័យ។
+
+មិនគួរប្រើ GET សម្រាប់បញ្ជូនពាក្យសម្ងាត់ ឬទិន្នន័យសម្ងាត់ទេ។
+
+## ១៣.២ POST Method
+
+POST បញ្ជូនទិន្នន័យក្នុង HTTP Request Body។
+
+ឧទាហរណ៍៖
+
+```html
+<form method="POST" action="register.php">
+
+    <input
+        type="text"
+        name="username"
+        placeholder="Username"
+    >
+
+    <input
+        type="email"
+        name="email"
+        placeholder="Email"
+    >
+
+    <button type="submit">Register</button>
+
+</form>
+```
+
+ឯកសារ `register.php`៖
+
+```php
+<?php
+
+$username = $_POST['username'] ?? '';
+
+$email = $_POST['email'] ?? '';
+
+echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
+
+echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8');
+
+?>
+```
+
+ចំណាំ៖ POST មិនធ្វើឱ្យទិន្នន័យមានសុវត្ថិភាពដោយខ្លួនឯងទេ។ ប្រសិនបើបញ្ជូនទិន្នន័យសម្ងាត់ ត្រូវប្រើ HTTPS និងវិធានការសុវត្ថិភាពផ្សេងៗ។
+
+## ១៣.៣ ការត្រួតពិនិត្យ Request Method
+
+```php
+<?php
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    echo "Form Submitted";
+
+}
+
+?>
+```
+
+## ១៣.៤ Form Validation
+
+Validation គឺជាការត្រួតពិនិត្យថាទិន្នន័យដែលអ្នកប្រើប្រាស់បញ្ចូលត្រឹមត្រូវឬអត់។
+
+ឧទាហរណ៍៖
+
+```php
+<?php
+
+$errors = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $username = trim($_POST['username'] ?? '');
+
+    $email = trim($_POST['email'] ?? '');
+
+    if ($username === '') {
+
+        $errors[] = "Username is required";
+
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+
+        $errors[] = "Invalid email address";
+
+    }
+
+    if (empty($errors)) {
+
+        echo "Validation Successful";
+
+    }
+
+}
+
+?>
+```
+
+Validation ជួយការពារទិន្នន័យមិនត្រឹមត្រូវ មុនពេលយកទៅប្រើប្រាស់។
+
+---
+
+# ជំពូកទី១៤៖ Superglobals ក្នុង PHP
+
+Superglobals គឺជា Variable ពិសេសដែលអាចប្រើបានគ្រប់ Scope។
+
+PHP មាន Superglobals សំខាន់ៗដូចជា៖
+
+| Superglobal | មុខងារ |
+|---|---|
+| `$_GET` | ទទួលទិន្នន័យ GET |
+| `$_POST` | ទទួលទិន្នន័យ POST |
+| `$_REQUEST` | ទទួលទិន្នន័យ Request |
+| `$_SERVER` | ព័ត៌មាន Server និង Request |
+| `$_SESSION` | រក្សាទុក Session |
+| `$_COOKIE` | ទទួល Cookie |
+| `$_FILES` | ទទួលព័ត៌មាន File Upload |
+| `$_ENV` | ទទួល Environment Variables |
+| `$GLOBALS` | ចូលប្រើ Global Variables |
+
+## ១៤.១ $_SERVER
+
+```php
+<?php
+
+echo $_SERVER['REQUEST_METHOD'];
+
+echo $_SERVER['PHP_SELF'];
+
+echo $_SERVER['SERVER_NAME'];
+
+?>
+```
+
+## ១៤.២ $_GET
+
+```php
+<?php
+
+$id = $_GET['id'] ?? null;
+
+echo $id;
+
+?>
+```
+
+## ១៤.៣ $_POST
+
+```php
+<?php
+
+$username = $_POST['username'] ?? '';
+
+?>
+```
+
+## ១៤.៤ $_FILES
+
+ប្រើសម្រាប់ទទួលព័ត៌មានឯកសារដែលបាន Upload។
+
+```php
+<?php
+
+if (isset($_FILES['image'])) {
+
+    print_r($_FILES['image']);
+
+}
+
+?>
+```
+
+## ១៤.៥ $GLOBALS
+
+ប្រើសម្រាប់ចូលប្រើ Global Variable នៅក្នុង Function។
+
+```php
+<?php
+
+$name = "Dara";
+
+function show() {
+
+    echo $GLOBALS['name'];
+
+}
+
+show();
+
+?>
+```
+
+---
+
+# ជំពូកទី១៥៖ ការបែងចែកកូដដោយ Include និង Require
+
+នៅក្នុងគម្រោងពិត ការសរសេរកូដទាំងអស់ក្នុងឯកសារតែមួយមិនមែនជាវិធីល្អទេ។
+
+PHP ផ្ដល់មុខងារ៖
+
+- include
+- require
+- include_once
+- require_once
+
+## ១៥.១ include
+
+ប្រើសម្រាប់បញ្ចូលឯកសារផ្សេងទៀត។
+
+```php
+<?php
+
+include 'header.php';
+
+?>
+```
+
+ប្រសិនបើឯកសារមិនមាន PHP អាចបង្ហាញ Warning ប៉ុន្តែការប្រតិបត្តិកម្មវិធីអាចបន្តបាន។
+
+## ១៥.២ require
+
+```php
+<?php
+
+require 'config.php';
+
+?>
+```
+
+បើឯកសារមិនមាន PHP នឹងបង្កើត Error ដែលបញ្ឈប់ការប្រតិបត្តិក្នុងករណីធម្មតា។
+
+## ១៥.៣ include_once និង require_once
+
+ប្រើសម្រាប់បញ្ចូលឯកសារតែមួយដង ដើម្បីជៀសវាងការបញ្ចូលស្ទួន។
+
+```php
+<?php
+
+require_once 'database.php';
+
+?>
+```
+
+ការប្រើប្រាស់ជាក់ស្ដែង៖
+
+```text
+project/
+│
+├── index.php
+│
+├── includes/
+│   ├── header.php
+│   ├── navbar.php
+│   └── footer.php
+│
+└── config/
+    └── database.php
+```
+
+ក្នុង `index.php`៖
+
+```php
+<?php
+
+require_once 'includes/header.php';
+
+require_once 'includes/navbar.php';
+
+?>
+
+<main>
+
+    <h1>Welcome to PHP Website</h1>
+
+</main>
+
+<?php
+
+require_once 'includes/footer.php';
+
+?>
+```
+
+---
+
+# ជំពូកទី១៦៖ Sessions និង Cookies
+
+## ១៦.១ តើ Session ជាអ្វី?
+
+Session គឺជាបច្ចេកទេសសម្រាប់រក្សាទុកព័ត៌មានរបស់អ្នកប្រើប្រាស់នៅលើ Server ដើម្បីអាចប្រើប្រាស់បន្តរវាង Request ផ្សេងៗ។
+
+ឧទាហរណ៍៖
+
+នៅពេលអ្នក Login ចូលគណនី ប្រព័ន្ធអាចរក្សាទុក User ID នៅក្នុង Session។
+
+### ចាប់ផ្ដើម Session
+
+```php
+<?php
+
+session_start();
+
+$_SESSION['username'] = 'Dara';
+
+echo $_SESSION['username'];
+
+?>
+```
+
+ចំណាំ៖ `session_start()` ត្រូវហៅមុនពេលបញ្ចេញ Output ទៅ Browser។
+
+### ទទួល Session
+
+```php
+<?php
+
+session_start();
+
+echo $_SESSION['username'] ?? 'Guest';
+
+?>
+```
+
+### លុប Session Variable
+
+```php
+<?php
+
+session_start();
+
+unset($_SESSION['username']);
+
+?>
+```
+
+### បញ្ចប់ Session
+
+```php
+<?php
+
+session_start();
+
+$_SESSION = [];
+
+session_destroy();
+
+?>
+```
+
+## ១៦.២ តើ Cookie ជាអ្វី?
+
+Cookie គឺជាទិន្នន័យតូចៗដែលត្រូវបានរក្សាទុកនៅក្នុង Browser របស់អ្នកប្រើប្រាស់។
+
+ឧទាហរណ៍៖
+
+```php
+<?php
+
+setcookie(
+
+    "username",
+
+    "Dara",
+
+    time() + 3600,
+
+    "/",
+
+    "",
+
+    true,
+
+    true
+
+);
+
+?>
+```
+
+ការកំណត់៖
+
+- `username` ជាឈ្មោះ Cookie។
+- `Dara` ជាតម្លៃ។
+- `time() + 3600` មានសុពលភាពមួយម៉ោង។
+- `/` កំណត់ Path។
+- `true` ទីមួយបើក Secure។
+- `true` ទីពីរបើក HttpOnly។
+
+ចំណាំ៖ Secure Cookie ត្រូវការការតភ្ជាប់ HTTPS។ ការកំណត់ SameSite ក៏គួរត្រូវបានពិចារណាផងដែរ។
+
+### ទទួល Cookie
+
+```php
+<?php
+
+$username = $_COOKIE['username'] ?? 'Guest';
+
+echo $username;
+
+?>
+```
+
+### លុប Cookie
+
+```php
+<?php
+
+setcookie(
+
+    "username",
+
+    "",
+
+    time() - 3600,
+
+    "/"
+
+);
+
+?>
+```
+
+## ១៦.៣ ភាពខុសគ្នារវាង Session និង Cookie
+
+| លក្ខណៈ | Session | Cookie |
+|---|---|---|
+| រក្សាទុកនៅ | Server ជាទូទៅ | Browser |
+| សុវត្ថិភាព | ល្អជាងសម្រាប់ទិន្នន័យសម្ងាត់ | មិនគួរផ្ទុកទិន្នន័យសម្ងាត់ |
+| ទំហំ | អាស្រ័យលើ Server | មានកម្រិតតូច |
+| អាយុកាល | អាស្រ័យលើការកំណត់ | អាចកំណត់បាន |
+| ការប្រើប្រាស់ | Login State | Preferences |
+
+---
+
+# ជំពូកទី១៧៖ ការភ្ជាប់ Database ដោយ MySQL និង PDO
+
+## ១៧.១ តើ Database ជាអ្វី?
+
+Database គឺជាប្រព័ន្ធសម្រាប់រក្សាទុក និងគ្រប់គ្រងទិន្នន័យ។
+
+ឧទាហរណ៍៖
+
+- User Accounts។
+- Products។
+- Orders។
+- Students។
+- Payments។
+
+MySQL ជាប្រព័ន្ធគ្រប់គ្រង Database មួយដែលគេប្រើប្រាស់យ៉ាងទូលំទូលាយ។
+
+## ១៧.២ បង្កើត Database
+
+បើក phpMyAdmin ហើយបង្កើត Database ឈ្មោះ៖
+
+```sql
+CREATE DATABASE study_code;
+```
+
+ជ្រើសរើស Database រួចបង្កើត Table៖
+
+```sql
+CREATE TABLE users (
+
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+    username VARCHAR(100) NOT NULL,
+
+    email VARCHAR(150) NOT NULL UNIQUE,
+
+    password VARCHAR(255) NOT NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+
+);
+```
+
+## ១៧.៣ ភ្ជាប់ Database ដោយ PDO
+
+PDO (PHP Data Objects) គឺជា Interface សម្រាប់ភ្ជាប់ និងធ្វើការជាមួយ Database។
+
+បង្កើតឯកសារ `database.php`៖
+
+```php
+<?php
+
+$host = "localhost";
+
+$dbname = "study_code";
+
+$username = "root";
+
+$password = "";
+
+try {
+
+    $pdo = new PDO(
+
+        "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
+
+        $username,
+
+        $password
+
+    );
+
+    $pdo->setAttribute(
+
+        PDO::ATTR_ERRMODE,
+
+        PDO::ERRMODE_EXCEPTION
+
+    );
+
+    echo "Database Connected Successfully";
+
+} catch (PDOException $e) {
+
+    error_log($e->getMessage());
+
+    exit("Database connection failed.");
+
+}
+
+?>
+```
+
+ចំណាំ៖ Username និង Password ខាងលើគ្រាន់តែជាឧទាហរណ៍សម្រាប់ Local Development។ កុំប្រើការកំណត់នេះដោយផ្ទាល់នៅ Production។
+
+## ១៧.៤ INSERT Data
+
+បញ្ចូលទិន្នន័យទៅ Database៖
+
+```php
+<?php
+
+require_once 'database.php';
+
+$sql = "INSERT INTO users (username, email, password)
+        VALUES (:username, :email, :password)";
+
+$stmt = $pdo->prepare($sql);
+
+$stmt->execute([
+
+    ':username' => 'Dara',
+
+    ':email' => 'dara@example.com',
+
+    ':password' => password_hash('12345678', PASSWORD_DEFAULT)
+
+]);
+
+echo "User Created Successfully";
+
+?>
+```
+
+ការប្រើ `prepare()` និង Parameter Binding ជួយការពារ SQL Injection។
+
+## ១៧.៥ SELECT Data
+
+ទាញយកទិន្នន័យពី Database៖
+
+```php
+<?php
+
+require_once 'database.php';
+
+$sql = "SELECT * FROM users";
+
+$stmt = $pdo->query($sql);
+
+$users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+foreach ($users as $user) {
+
+    echo htmlspecialchars(
+        $user['username'],
+        ENT_QUOTES,
+        'UTF-8'
+    );
+
+    echo "<br>";
+
+}
+
+?>
+```
+
+## ១៧.៦ UPDATE Data
+
+```php
+<?php
+
+require_once 'database.php';
+
+$sql = "UPDATE users
+        SET username = :username
+        WHERE id = :id";
+
+$stmt = $pdo->prepare($sql);
+
+$stmt->execute([
+
+    ':username' => 'Dara Hout',
+
+    ':id' => 1
+
+]);
+
+echo "User Updated";
+
+?>
+```
+
+## ១៧.៧ DELETE Data
+
+```php
+<?php
+
+require_once 'database.php';
+
+$sql = "DELETE FROM users WHERE id = :id";
+
+$stmt = $pdo->prepare($sql);
+
+$stmt->execute([
+
+    ':id' => 1
+
+]);
+
+echo "User Deleted";
+
+?>
+```
+
+ប្រតិបត្តិការទាំងបួននេះត្រូវបានគេហៅថា CRUD៖
+
+| ប្រតិបត្តិការ | SQL | អត្ថន័យ |
+|---|---|---|
+| Create | INSERT | បង្កើតទិន្នន័យ |
+| Read | SELECT | អានទិន្នន័យ |
+| Update | UPDATE | កែប្រែទិន្នន័យ |
+| Delete | DELETE | លុបទិន្នន័យ |
+
+CRUD ជាមូលដ្ឋានសំខាន់បំផុតក្នុងការបង្កើតប្រព័ន្ធគ្រប់គ្រងទិន្នន័យ។
+
+---
+
+# ជំពូកទី១៨៖ PHP Object-Oriented Programming (OOP)
+
+## ១៨.១ តើ OOP ជាអ្វី?
+
+OOP គឺជាវិធីសាស្ត្រសរសេរកម្មវិធីដោយប្រើ Objects និង Classes ដើម្បីរៀបចំកូដឱ្យមានរចនាសម្ព័ន្ធច្បាស់លាស់។
+
+គោលការណ៍សំខាន់ៗ៖
+
+1. Class។
+2. Object។
+3. Encapsulation។
+4. Inheritance។
+5. Polymorphism។
+6. Abstraction។
+
+## ១៨.២ Class និង Object
+
+Class គឺជាគំរូសម្រាប់បង្កើត Object។
+
+Object គឺជាវត្ថុដែលត្រូវបានបង្កើតចេញពី Class។
+
+ឧទាហរណ៍៖
+
+```php
+<?php
+
+class Student {
+
+    public $name;
+
+    public $age;
+
+    public function introduce() {
+
+        echo "My name is " . $this->name;
+
+    }
+
+}
+
+$student = new Student();
+
+$student->name = "Dara";
+
+$student->age = 20;
+
+$student->introduce();
+
+?>
+```
+
+ពន្យល់៖
+
+- `class` ប្រើសម្រាប់បង្កើត Class។
+- `public` កំណត់ Access Modifier។
+- `$this` សំដៅទៅលើ Object បច្ចុប្បន្ន។
+- `new` ប្រើសម្រាប់បង្កើត Object។
+- `->` ប្រើសម្រាប់ចូលប្រើ Property និង Method របស់ Object។
+
+## ១៨.៣ Constructor
+
+Constructor គឺជា Method ពិសេសដែលត្រូវបានហៅនៅពេលបង្កើត Object។
+
+```php
+<?php
+
+class Student {
+
+    public $name;
+
+    public function __construct($name) {
+
+        $this->name = $name;
+
+    }
+
+}
+
+$student = new Student("Dara");
+
+echo $student->name;
+
+?>
+```
+
+## ១៨.៤ Access Modifiers
+
+PHP មាន Access Modifiers សំខាន់ៗ ៣៖
+
+| Modifier | អត្ថន័យ |
+|---|---|
+| public | អាចចូលប្រើពីគ្រប់ទីកន្លែង |
+| protected | អាចចូលប្រើក្នុង Class និង Class កូន |
+| private | អាចចូលប្រើតែក្នុង Class ដដែល |
+
+ឧទាហរណ៍៖
+
+```php
+<?php
+
+class User {
+
+    public $name = "Dara";
+
+    protected $role = "Student";
+
+    private $password = "secret";
+
+    public function showRole() {
+
+        return $this->role;
+
+    }
+
+}
+
+$user = new User();
+
+echo $user->name;
+
+echo $user->showRole();
+
+?>
+```
+
+## ១៨.៥ Encapsulation
+
+Encapsulation គឺជាការកំណត់ការចូលប្រើទិន្នន័យខាងក្នុងរបស់ Class ដោយផ្ដល់ Method សម្រាប់គ្រប់គ្រង។
+
+```php
+<?php
+
+class BankAccount {
+
+    private $balance = 0;
+
+    public function deposit($amount) {
+
+        if ($amount <= 0) {
+
+            throw new InvalidArgumentException(
+                "Amount must be positive"
+            );
+
+        }
+
+        $this->balance += $amount;
+
+    }
+
+    public function getBalance() {
+
+        return $this->balance;
+
+    }
+
+}
+
+$account = new BankAccount();
+
+$account->deposit(100);
+
+echo $account->getBalance();
+
+?>
+```
+
+## ១៨.៦ Inheritance
+
+Inheritance គឺជាការបង្កើត Class កូនពី Class មេ។
+
+```php
+<?php
+
+class Animal {
+
+    public function eat() {
+
+        echo "Animal is eating";
+
+    }
+
+}
+
+class Dog extends Animal {
+
+    public function bark() {
+
+        echo "Dog is barking";
+
+    }
+
+}
+
+$dog = new Dog();
+
+$dog->eat();
+
+$dog->bark();
+
+?>
+```
+
+## ១៨.៧ Polymorphism
+
+Polymorphism គឺជាគោលការណ៍ដែលអនុញ្ញាតឱ្យ Object ផ្សេងៗមាន Method ឈ្មោះដូចគ្នា ប៉ុន្តែមានឥរិយាបថខុសគ្នា។
+
+```php
+<?php
+
+interface Payment {
+
+    public function pay($amount);
+
+}
+
+class CashPayment implements Payment {
+
+    public function pay($amount) {
+
+        echo "Paid $amount by Cash";
+
+    }
+
+}
+
+class CardPayment implements Payment {
+
+    public function pay($amount) {
+
+        echo "Paid $amount by Card";
+
+    }
+
+}
+
+$payment = new CashPayment();
+
+$payment->pay(100);
+
+?>
+```
+
+## ១៨.៨ Abstract Class
+
+Abstract Class គឺជា Class ដែលមិនអាចបង្កើត Object ដោយផ្ទាល់បានទេ ហើយអាចកំណត់ Method ដែល Class កូនត្រូវអនុវត្ត។
+
+```php
+<?php
+
+abstract class Shape {
+
+    abstract public function calculateArea();
+
+}
+
+class Circle extends Shape {
+
+    public $radius;
+
+    public function __construct($radius) {
+
+        $this->radius = $radius;
+
+    }
+
+    public function calculateArea() {
+
+        return pi() * $this->radius ** 2;
+
+    }
+
+}
+
+$circle = new Circle(5);
+
+echo $circle->calculateArea();
+
+?>
+```
+
+## ១៨.៩ Static Properties និង Methods
+
+Static Member ជារបស់ Class មិនមែនជារបស់ Object ជាក់លាក់ទេ។
+
+```php
+<?php
+
+class Calculator {
+
+    public static function add($a, $b) {
+
+        return $a + $b;
+
+    }
+
+}
+
+echo Calculator::add(10, 20);
+
+?>
+```
+
+ប្រើ `::` សម្រាប់ចូលប្រើ Static Member។
+
+---
+
+# ជំពូកទី១៩៖ Error Handling និង Exception Handling
+
+## ១៩.១ តើ Error ជាអ្វី?
+
+Error គឺជាបញ្ហាដែលកើតឡើងនៅពេលសរសេរ ឬដំណើរការកម្មវិធី។
+
+ប្រភេទបញ្ហាសំខាន់ៗ៖
+
+- Syntax Error។
+- Runtime Error។
+- Logical Error។
+- Type Error។
+- Exception។
+
+## ១៩.២ Try និង Catch
+
+ប្រើសម្រាប់ចាប់យក Exception។
+
+```php
+<?php
+
+try {
+
+    $number = 10;
+
+    if ($number > 5) {
+
+        throw new Exception("Number is too large");
+
+    }
+
+} catch (Exception $e) {
+
+    echo $e->getMessage();
+
+}
+
+?>
+```
+
+## ១៩.៣ Finally
+
+Finally គឺជាផ្នែកកូដដែលត្រូវដំណើរការបន្ទាប់ពី Try/Catch មិនថាមាន Exception ឬអត់នោះទេ។
+
+```php
+<?php
+
+try {
+
+    echo "Processing...";
+
+} catch (Exception $e) {
+
+    echo $e->getMessage();
+
+} finally {
+
+    echo "Finished";
+
+}
+
+?>
+```
+
+## ១៩.៤ Custom Exception
+
+អ្នកអាចបង្កើត Exception ផ្ទាល់ខ្លួនបាន។
+
+```php
+<?php
+
+class AgeException extends Exception {}
+
+function checkAge($age) {
+
+    if ($age < 18) {
+
+        throw new AgeException("Age is not allowed");
+
+    }
+
+    return "Access Granted";
+
+}
+
+try {
+
+    echo checkAge(15);
+
+} catch (AgeException $e) {
+
+    echo $e->getMessage();
+
+}
+
+?>
+```
+
+## ១៩.៥ ការគ្រប់គ្រង Error នៅ Development និង Production
+
+Development៖
+
+- បើក Error Reporting។
+- បង្ហាញព័ត៌មានកំហុសដើម្បី Debug។
+- ប្រើ Log សម្រាប់តាមដានបញ្ហា។
+
+Production៖
+
+- មិនបង្ហាញ Error លម្អិតទៅអ្នកប្រើប្រាស់។
+- រក្សាទុក Error ក្នុង Log។
+- កុំបង្ហាញ Database Password ឬ Server Information។
+
+ឧទាហរណ៍៖
+
+```php
+<?php
+
+ini_set('display_errors', '0');
+
+ini_set('log_errors', '1');
+
+error_reporting(E_ALL);
+
+?>
+```
+
+ការកំណត់ Production គួរត្រូវបានធ្វើនៅក្នុង Server Configuration ផងដែរ។
+
+---
+
+# ជំពូកទី២០៖ File Handling
+
+PHP អាចបង្កើត អាន សរសេរ និងលុបឯកសារ។
+
+## ២០.១ អានឯកសារ
+
+```php
+<?php
+
+$content = file_get_contents("data.txt");
+
+echo $content;
+
+?>
+```
+
+## ២០.២ សរសេរឯកសារ
+
+```php
+<?php
+
+file_put_contents(
+
+    "data.txt",
+
+    "Hello PHP"
+
+);
+
+?>
+```
+
+## ២០.៣ បន្ថែមទិន្នន័យ
+
+```php
+<?php
+
+file_put_contents(
+
+    "data.txt",
+
+    "\nNew Data",
+
+    FILE_APPEND
+
+);
+
+?>
+```
+
+## ២០.៤ ពិនិត្យឯកសារ
+
+```php
+<?php
+
+if (file_exists("data.txt")) {
+
+    echo "File Exists";
+
+} else {
+
+    echo "File Not Found";
+
+}
+
+?>
+```
+
+## ២០.៥ លុបឯកសារ
+
+```php
+<?php
+
+if (file_exists("data.txt")) {
+
+    unlink("data.txt");
+
+}
+
+?>
+```
+
+ចំណាំសុវត្ថិភាព៖ កុំយក File Path ពីអ្នកប្រើប្រាស់មកប្រើដោយផ្ទាល់ដោយគ្មានការត្រួតពិនិត្យ។ ត្រូវការពារការចូលទៅកាន់ឯកសារខុសទីតាំង និងការលុបឯកសារសំខាន់ៗ។
+
+---
+
+# ជំពូកទី២១៖ File Upload
+
+PHP អាចទទួល File ពីអ្នកប្រើប្រាស់តាមរយៈ HTML Form។
+
+## ២១.១ HTML Form
+
+```html
+<form
+    action="upload.php"
+    method="POST"
+    enctype="multipart/form-data"
+>
+
+    <input type="file" name="image">
+
+    <button type="submit">Upload</button>
+
+</form>
+```
+
+## ២១.២ PHP Upload Processing
+
+```php
+<?php
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    if (!isset($_FILES['image'])) {
+
+        exit("No file uploaded");
+
+    }
+
+    $file = $_FILES['image'];
+
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+
+        exit("Upload failed");
+
+    }
+
+    if ($file['size'] > 2 * 1024 * 1024) {
+
+        exit("File is too large");
+
+    }
+
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+
+    $mimeType = $finfo->file($file['tmp_name']);
+
+    $allowedTypes = [
+
+        'image/jpeg' => 'jpg',
+
+        'image/png' => 'png',
+
+        'image/webp' => 'webp'
+
+    ];
+
+    if (!isset($allowedTypes[$mimeType])) {
+
+        exit("Invalid file type");
+
+    }
+
+    $extension = $allowedTypes[$mimeType];
+
+    $fileName = bin2hex(random_bytes(16)) . "." . $extension;
+
+    $uploadDir = __DIR__ . "/uploads/";
+
+    if (!is_dir($uploadDir)) {
+
+        mkdir($uploadDir, 0755, true);
+
+    }
+
+    $destination = $uploadDir . $fileName;
+
+    if (move_uploaded_file($file['tmp_name'], $destination)) {
+
+        echo "Upload Successful";
+
+    } else {
+
+        echo "Upload Failed";
+
+    }
+
+}
+
+?>
+```
+
+គោលការណ៍សុវត្ថិភាព៖
+
+1. កំណត់ទំហំ File។
+2. ពិនិត្យ MIME Type។
+3. កុំទុកចិត្ត Extension ដែលអ្នកប្រើប្រាស់ផ្ដល់។
+4. បង្កើតឈ្មោះ File ថ្មី។
+5. រក្សាទុក File នៅទីតាំងដែលមិនអាចដំណើរការ Script បាន។
+6. កំណត់សិទ្ធិ Folder ឱ្យសមស្រប។
+
+---
+
+# ជំពូកទី២២៖ PHP និង JSON
+
+## ២២.១ តើ JSON ជាអ្វី?
+
+JSON (JavaScript Object Notation) គឺជាទម្រង់សម្រាប់រក្សាទុក និងផ្លាស់ប្ដូរទិន្នន័យរវាងប្រព័ន្ធផ្សេងៗ។
+
+ឧទាហរណ៍៖
+
+```json
+{
+    "name": "Dara",
+    "age": 20,
+    "skills": ["HTML", "CSS", "PHP"]
+}
+```
+
+## ២២.២ បម្លែង PHP Array ទៅ JSON
+
+ប្រើ `json_encode()`។
+
+```php
+<?php
+
+$user = [
+
+    "name" => "Dara",
+
+    "age" => 20
+
+];
+
+$json = json_encode($user);
+
+echo $json;
+
+?>
+```
+
+## ២២.៣ បម្លែង JSON ទៅ PHP
+
+ប្រើ `json_decode()`។
+
+```php
+<?php
+
+$json = '{"name":"Dara","age":20}';
+
+$data = json_decode($json, true);
+
+echo $data['name'];
+
+?>
+```
+
+## ២២.៤ JSON API Response
+
+```php
+<?php
+
+header('Content-Type: application/json; charset=utf-8');
+
+$data = [
+
+    "success" => true,
+
+    "message" => "Data Retrieved Successfully",
+
+    "user" => [
+
+        "id" => 1,
+
+        "name" => "Dara"
+
+    ]
+
+];
+
+echo json_encode(
+
+    $data,
+
+    JSON_UNESCAPED_UNICODE
+
+);
+
+?>
+```
+
+`JSON_UNESCAPED_UNICODE` ជួយឱ្យអក្សរខ្មែរ និង Unicode ផ្សេងៗបង្ហាញបានងាយអាន។
+
+---
+
+# ជំពូកទី២៣៖ PHP REST API Fundamentals
+
+## ២៣.១ តើ API ជាអ្វី?
+
+API (Application Programming Interface) គឺជាចំណុចប្រទាក់ដែលអនុញ្ញាតឱ្យកម្មវិធីពីរឬច្រើនអាចទំនាក់ទំនង និងផ្លាស់ប្ដូរទិន្នន័យគ្នាបាន។
+
+ឧទាហរណ៍៖
+
+- Website ទាក់ទងទៅ Backend។
+- Mobile App ទាញយកទិន្នន័យពី Server។
+- ប្រព័ន្ធលក់ទំនិញទាក់ទងទៅ Payment Service។
+
+## ២៣.២ HTTP Methods
+
+| Method | តួនាទី |
+|---|---|
+| GET | ទាញយកទិន្នន័យ |
+| POST | បង្កើតទិន្នន័យ |
+| PUT | ជំនួសទិន្នន័យ |
+| PATCH | កែប្រែផ្នែកខ្លះ |
+| DELETE | លុបទិន្នន័យ |
+
+## ២៣.៣ បង្កើត API ដំបូង
+
+បង្កើតឯកសារ `api.php`៖
+
+```php
+<?php
+
+header('Content-Type: application/json; charset=utf-8');
+
+$method = $_SERVER['REQUEST_METHOD'];
+
+if ($method === 'GET') {
+
+    $response = [
+
+        "success" => true,
+
+        "message" => "Get Data Successfully"
+
+    ];
+
+} elseif ($method === 'POST') {
+
+    $response = [
+
+        "success" => true,
+
+        "message" => "Create Data Successfully"
+
+    ];
+
+} else {
+
+    http_response_code(405);
+
+    $response = [
+
+        "success" => false,
+
+        "message" => "Method Not Allowed"
+
+    ];
+
+}
+
+echo json_encode(
+
+    $response,
+
+    JSON_UNESCAPED_UNICODE
+
+);
+
+?>
+```
+
+## ២៣.៤ HTTP Status Codes
+
+| Code | អត្ថន័យ |
+|---|---|
+| 200 | OK |
+| 201 | Created |
+| 204 | No Content |
+| 400 | Bad Request |
+| 401 | Unauthorized |
+| 403 | Forbidden |
+| 404 | Not Found |
+| 405 | Method Not Allowed |
+| 422 | Unprocessable Content |
+| 500 | Internal Server Error |
+
+API ដែលមានគុណភាពល្អគួរតែបញ្ជូន Status Code ត្រឹមត្រូវ និង Response ដែលមានរចនាសម្ព័ន្ធច្បាស់លាស់។
+
+---
+
+# ជំពូកទី២៤៖ PHP Security Fundamentals
+
+សុវត្ថិភាពគឺជាផ្នែកសំខាន់បំផុតក្នុងការអភិវឌ្ឍកម្មវិធី PHP។
+
+## ២៤.១ SQL Injection
+
+SQL Injection គឺជាការវាយប្រហារដែលអ្នកវាយប្រហារបញ្ចូល SQL Code តាមរយៈ Input ដើម្បីប៉ះពាល់ដល់ Database។
+
+កូដដែលមិនមានសុវត្ថិភាព៖
+
+```php
+$sql = "SELECT * FROM users WHERE email = '$email'";
+```
+
+កុំបញ្ចូល User Input ទៅក្នុង SQL Query ដោយផ្ទាល់។
+
+វិធីត្រឹមត្រូវ៖
+
+```php
+$stmt = $pdo->prepare(
+
+    "SELECT * FROM users WHERE email = :email"
+
+);
+
+$stmt->execute([
+
+    ':email' => $email
+
+]);
+
+$user = $stmt->fetch(PDO::FETCH_ASSOC);
+```
+
+## ២៤.២ XSS (Cross-Site Scripting)
+
+XSS គឺជាការវាយប្រហារដែលបញ្ចូល Script មានគ្រោះថ្នាក់ទៅក្នុងទំព័រ Web។
+
+វិធីការពារ៖
+
+```php
+<?php
+
+$name = $_GET['name'] ?? '';
+
+echo htmlspecialchars(
+
+    $name,
+
+    ENT_QUOTES,
+
+    'UTF-8'
+
+);
+
+?>
+```
+
+មុនពេលបង្ហាញ User Input ជា HTML Text ត្រូវ Escape តាមបរិបទឱ្យត្រឹមត្រូវ។
+
+## ២៤.៣ Password Hashing
+
+កុំរក្សាទុក Password ជាអក្សរធម្មតា។
+
+វិធីមិនត្រឹមត្រូវ៖
+
+```php
+$password = "12345678";
+```
+
+វិធីត្រឹមត្រូវ៖
+
+```php
+<?php
+
+$password = "12345678";
+
+$hash = password_hash(
+
+    $password,
+
+    PASSWORD_DEFAULT
+
+);
+
+?>
+```
+
+ពេល Login ប្រើ៖
+
+```php
+<?php
+
+if (password_verify($password, $hash)) {
+
+    echo "Login Successful";
+
+} else {
+
+    echo "Invalid Password";
+
+}
+
+?>
+```
+
+## ២៤.៤ CSRF Protection
+
+CSRF (Cross-Site Request Forgery) គឺជាការវាយប្រហារដែលបោកឱ្យអ្នកប្រើប្រាស់ដែលបាន Login រួច បញ្ជូន Request ដែលមិនមានបំណងធ្វើ។
+
+ឧទាហរណ៍ការបង្កើត Token៖
+
+```php
+<?php
+
+session_start();
+
+if (empty($_SESSION['csrf_token'])) {
+
+    $_SESSION['csrf_token'] = bin2hex(
+
+        random_bytes(32)
+
+    );
+
+}
+
+?>
+```
+
+ដាក់ Token ក្នុង Form៖
+
+```php
+<input
+    type="hidden"
+    name="csrf_token"
+    value="<?= htmlspecialchars(
+        $_SESSION['csrf_token'],
+        ENT_QUOTES,
+        'UTF-8'
+    ) ?>"
+>
+```
+
+ពេលទទួល Form៖
+
+```php
+<?php
+
+session_start();
+
+$token = $_POST['csrf_token'] ?? '';
+
+if (
+
+    !is_string($token) ||
+
+    !hash_equals(
+
+        $_SESSION['csrf_token'] ?? '',
+
+        $token
+
+    )
+
+) {
+
+    http_response_code(403);
+
+    exit("Invalid CSRF Token");
+
+}
+
+?>
+```
+
+## ២៤.៥ Session Security
+
+គោលការណ៍សំខាន់ៗ៖
+
+- ប្រើ HTTPS។
+- បើក HttpOnly Cookie។
+- បើក Secure Cookie នៅ HTTPS។
+- ប្រើ SameSite Cookie Attribute។
+- បង្កើត Session ID ថ្មីក្រោយពេល Login ដោយ `session_regenerate_id(true)`។
+- កុំផ្ញើ Session ID តាម URL។
+- កំណត់ Session Timeout។
+- ត្រួតពិនិត្យសិទ្ធិអ្នកប្រើប្រាស់នៅ Server។
+
+---
+
+# ជំពូកទី២៥៖ Namespaces និង Autoloading
+
+## ២៥.១ តើ Namespace ជាអ្វី?
+
+Namespace គឺជាវិធីសម្រាប់រៀបចំ និងបំបែកឈ្មោះ Class, Function និង Constant ដើម្បីជៀសវាងការប៉ះទង្គិចឈ្មោះ។
+
+ឧទាហរណ៍៖
+
+```php
+<?php
+
+namespace App\Models;
+
+class User {
+
+    public function getName() {
+
+        return "Dara";
+
+    }
+
+}
+
+?>
+```
+
+ការប្រើ Class៖
+
+```php
+<?php
+
+require_once 'User.php';
+
+$user = new \App\Models\User();
+
+echo $user->getName();
+
+?>
+```
+
+## ២៥.២ Use Statement
+
+```php
+<?php
+
+use App\Models\User;
+
+$user = new User();
+
+?>
+```
+
+## ២៥.៣ Autoloading
+
+Autoloading គឺជាបច្ចេកទេសផ្ទុក Class ដោយស្វ័យប្រវត្តិ នៅពេលកម្មវិធីត្រូវការប្រើប្រាស់វា។
+
+```php
+<?php
+
+spl_autoload_register(function ($class) {
+
+    $file = __DIR__ . '/classes/' .
+
+        str_replace('\\', '/', $class) . '.php';
+
+    if (file_exists($file)) {
+
+        require_once $file;
+
+    }
+
+});
+
+?>
+```
+
+ក្នុងគម្រោងទំនើប គេនិយមប្រើ Composer Autoloading ជំនួសការសរសេរ Autoloader ដោយដៃ។
+
+---
+
+# ជំពូកទី២៦៖ Composer និង PHP Packages
+
+## ២៦.១ តើ Composer ជាអ្វី?
+
+Composer គឺជា Dependency Manager សម្រាប់ PHP។
+
+វាជួយឱ្យអ្នកអាច៖
+
+- ដំឡើង Library។
+- គ្រប់គ្រង Dependency។
+- កំណត់ Version។
+- បង្កើត Autoloading។
+- គ្រប់គ្រង Package របស់គម្រោង។
+
+## ២៦.២ បង្កើត Composer Project
+
+```bash
+composer init
+```
+
+## ២៦.៣ ដំឡើង Package
+
+```bash
+composer require monolog/monolog
+```
+
+## ២៦.៤ Composer Autoload
+
+```php
+<?php
+
+require_once __DIR__ . '/vendor/autoload.php';
+
+?>
+```
+
+## ២៦.៥ Composer JSON
+
+ឧទាហរណ៍៖
+
+```json
+{
+    "name": "study-code/php-project",
+    "description": "PHP Learning Project",
+    "type": "project",
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}
+```
+
+បន្ទាប់មកប្រើ៖
+
+```bash
+composer dump-autoload
+```
+
+---
+
+# ជំពូកទី២៧៖ PHP និង Environment Variables
+
+Environment Variables គឺជាទិន្នន័យ Configuration ដែលផ្ដល់ឱ្យកម្មវិធីពីបរិស្ថានខាងក្រៅ។
+
+ឧទាហរណ៍៖
+
+```text
+APP_ENV=development
+
+DB_HOST=localhost
+
+DB_NAME=study_code
+
+DB_USER=root
+
+DB_PASSWORD=
+```
+
+ប្រើ PHP៖
+
+```php
+<?php
+
+$environment = getenv('APP_ENV') ?: 'production';
+
+$dbHost = getenv('DB_HOST') ?: 'localhost';
+
+$dbName = getenv('DB_NAME') ?: 'study_code';
+
+?>
+```
+
+អត្ថប្រយោជន៍៖
+
+- មិនចាំបាច់ដាក់ Password ក្នុង Source Code។
+- ងាយស្រួលប្ដូរ Configuration។
+- អាចប្រើ Configuration ខុសគ្នារវាង Development និង Production។
+- ជួយបង្កើនសុវត្ថិភាព។
+
+កុំ Upload ឯកសារដែលមាន Secret ទៅ GitHub ជាសាធារណៈ។
+
+---
+
+# ជំពូកទី២៨៖ PHP និង Date & Time
+
+PHP មានមុខងារគ្រប់គ្រងកាលបរិច្ឆេទ និងពេលវេលា។
+
+## ២៨.១ date()
+
+```php
+<?php
+
+echo date("Y-m-d");
+
+?>
+```
+
+លទ្ធផលឧទាហរណ៍៖
+
+```text
+2026-12-03
+```
+
+## ២៨.២ បង្ហាញម៉ោង
+
+```php
+<?php
+
+date_default_timezone_set("Asia/Phnom_Penh");
+
+echo date("H:i:s");
+
+?>
+```
+
+## ២៨.៣ DateTime Object
+
+```php
+<?php
+
+$date = new DateTime();
+
+echo $date->format("Y-m-d H:i:s");
+
+?>
+```
+
+## ២៨.៤ កំណត់កាលបរិច្ឆេទ
+
+```php
+<?php
+
+$date = new DateTime("2026-12-03");
+
+$date->modify("+7 days");
+
+echo $date->format("Y-m-d");
+
+?>
+```
+
+សម្រាប់កម្មវិធីពិត គួរប្រើ DateTimeImmutable នៅពេលចង់បាន Object កាលបរិច្ឆេទដែលមិនផ្លាស់ប្ដូរតម្លៃដើមដោយស្វ័យប្រវត្តិ។
+
+---
+
+# ជំពូកទី២៩៖ PHP Best Practices
+
+ការសរសេរកូដឱ្យដំណើរការបានគឺមិនទាន់គ្រប់គ្រាន់ទេ។ កូដដែលមានគុណភាពត្រូវមានភាពងាយអាន ងាយថែទាំ មានសុវត្ថិភាព និងអាចពង្រីកបាន។
+
+## ២៩.១ ប្រើឈ្មោះ Variable ឱ្យមានន័យ
+
+មិនគួរសរសេរ៖
+
+```php
+$a = 100;
+
+$b = 200;
+```
+
+គួរសរសេរ៖
+
+```php
+$productPrice = 100;
+
+$shippingCost = 200;
+```
+
+## ២៩.២ កុំសរសេរកូដស្ទួន
+
+បង្កើត Function សម្រាប់ការងារដែលត្រូវប្រើម្ដងហើយម្ដងទៀត។
+
+## ២៩.៣ ប្រើ Strict Types
+
+អាចកំណត់នៅដើមឯកសារ៖
+
+```php
+<?php
+
+declare(strict_types=1);
+
+function add(int $a, int $b): int {
+
+    return $a + $b;
+
+}
+
+?>
+```
+
+Strict Types ជួយឱ្យការប្រើប្រាស់ Type Declaration មានភាពតឹងរ៉ឹងជាងមុន។
+
+## ២៩.៤ ប្រើ PDO Prepared Statements
+
+កុំភ្ជាប់ User Input ទៅ SQL ដោយផ្ទាល់។
+
+## ២៩.៥ បែងចែក Logic និង Presentation
+
+កុំដាក់ Database Query និង HTML ទាំងអស់នៅក្នុងឯកសារតែមួយ ប្រសិនបើគម្រោងមានទំហំធំ។
+
+## ២៩.៦ ប្រើ Version Control
+
+ប្រើ Git និង GitHub ដើម្បីគ្រប់គ្រងការផ្លាស់ប្ដូរកូដ។
+
+## ២៩.៧ សរសេរ Code ឱ្យស្របតាម PSR Standards
+
+PSR គឺជាស្តង់ដារសម្រាប់ PHP ដែលជួយឱ្យកូដមានទម្រង់ស្របគ្នា។
+
+គួរសិក្សា៖
+
+- PSR-1: Basic Coding Standard។
+- PSR-4: Autoloading Standard។
+- PSR-12: Extended Coding Style។
+
+---
+
+# ជំពូកទី៣០៖ ការបង្កើតកម្មវិធី PHP ជាក់ស្ដែង
+
+## គម្រោងអនុវត្ត៖ Simple Student Management System
+
+គម្រោងនេះនឹងអនុវត្តចំណេះដឹង PHP ដែលបានរៀន ដើម្បីបង្កើតប្រព័ន្ធគ្រប់គ្រងសិស្ស។
+
+មុខងារសំខាន់ៗ៖
+
+1. បន្ថែមសិស្ស។
+2. បង្ហាញបញ្ជីសិស្ស។
+3. កែប្រែព័ត៌មានសិស្ស។
+4. លុបសិស្ស។
+5. ស្វែងរកសិស្ស។
+6. រក្សាទុកទិន្នន័យក្នុង MySQL។
+
+## ៣០.១ រចនាសម្ព័ន្ធគម្រោង
+
+```text
+student-management/
+│
+├── config/
+│   └── database.php
+│
+├── includes/
+│   ├── header.php
+│   └── footer.php
+│
+├── students/
+│   ├── index.php
+│   ├── create.php
+│   ├── edit.php
+│   └── delete.php
+│
+└── index.php
+```
+
+## ៣០.២ បង្កើត Database
+
+```sql
+CREATE DATABASE student_management;
+
+USE student_management;
+
+CREATE TABLE students (
+
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+    name VARCHAR(100) NOT NULL,
+
+    email VARCHAR(150) NOT NULL UNIQUE,
+
+    age INT NOT NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+
+);
+```
+
+## ៣០.៣ ភ្ជាប់ Database
+
+ឯកសារ `config/database.php`៖
+
+```php
+<?php
+
+declare(strict_types=1);
+
+$host = "localhost";
+
+$dbname = "student_management";
+
+$username = "root";
+
+$password = "";
+
+try {
+
+    $pdo = new PDO(
+
+        "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
+
+        $username,
+
+        $password,
+
+        [
+
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+
+        ]
+
+    );
+
+} catch (PDOException $e) {
+
+    error_log($e->getMessage());
+
+    exit("Database connection error.");
+
+}
+
+?>
+```
+
+## ៣០.៤ បង្កើតទំព័របន្ថែមសិស្ស
+
+ឯកសារ `students/create.php`៖
+
+```php
+<?php
+
+require_once '../config/database.php';
+
+$errors = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $name = trim($_POST['name'] ?? '');
+
+    $email = trim($_POST['email'] ?? '');
+
+    $ageInput = $_POST['age'] ?? '';
+
+    if ($name === '') {
+
+        $errors[] = "Name is required";
+
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+
+        $errors[] = "Invalid email";
+
+    }
+
+    $age = filter_var($ageInput, FILTER_VALIDATE_INT);
+
+    if ($age === false || $age < 1 || $age > 120) {
+
+        $errors[] = "Invalid age";
+
+    }
+
+    if (empty($errors)) {
+
+        try {
+
+            $sql = "INSERT INTO students (name, email, age)
+                    VALUES (:name, :email, :age)";
+
+            $stmt = $pdo->prepare($sql);
+
+            $stmt->execute([
+
+                ':name' => $name,
+
+                ':email' => $email,
+
+                ':age' => $age
+
+            ]);
+
+            header("Location: index.php");
+
+            exit;
+
+        } catch (PDOException $e) {
+
+            error_log($e->getMessage());
+
+            $errors[] = "Unable to save student.";
+
+        }
+
+    }
+
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Add Student</title>
+
+</head>
+
+<body>
+
+    <h1>Add Student</h1>
+
+    <?php foreach ($errors as $error): ?>
+
+        <p>
+            <?= htmlspecialchars(
+                $error,
+                ENT_QUOTES,
+                'UTF-8'
+            ) ?>
+        </p>
+
+    <?php endforeach; ?>
+
+    <form method="POST">
+
+        <input
+            type="text"
+            name="name"
+            placeholder="Student Name"
+            required
+        >
+
+        <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            required
+        >
+
+        <input
+            type="number"
+            name="age"
+            placeholder="Age"
+            min="1"
+            max="120"
+            required
+        >
+
+        <button type="submit">Save Student</button>
+
+    </form>
+
+</body>
+
+</html>
+```
+
+## ៣០.៥ បង្ហាញបញ្ជីសិស្ស
+
+ឯកសារ `students/index.php`៖
+
+```php
+<?php
+
+require_once '../config/database.php';
+
+$stmt = $pdo->query(
+
+    "SELECT * FROM students ORDER BY id DESC"
+
+);
+
+$students = $stmt->fetchAll();
+
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Student Management</title>
+
+</head>
+
+<body>
+
+    <h1>Student Management System</h1>
+
+    <a href="create.php">Add Student</a>
+
+    <table border="1" cellpadding="10">
+
+        <thead>
+
+            <tr>
+
+                <th>ID</th>
+
+                <th>Name</th>
+
+                <th>Email</th>
+
+                <th>Age</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            <?php foreach ($students as $student): ?>
+
+                <tr>
+
+                    <td>
+                        <?= (int) $student['id'] ?>
+                    </td>
+
+                    <td>
+                        <?= htmlspecialchars(
+                            $student['name'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>
+                    </td>
+
+                    <td>
+                        <?= htmlspecialchars(
+                            $student['email'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>
+                    </td>
+
+                    <td>
+                        <?= (int) $student['age'] ?>
+                    </td>
+
+                </tr>
+
+            <?php endforeach; ?>
+
+        </tbody>
+
+    </table>
+
+</body>
+
+</html>
+```
+
+នេះជាគម្រោងមូលដ្ឋានដែលបង្ហាញពីការភ្ជាប់ PHP ជាមួយ HTML និង MySQL។
+
+សម្រាប់ប្រព័ន្ធពេញលេញ ត្រូវបន្ថែម Edit, Delete, Search, Pagination, CSRF Protection និងការគ្រប់គ្រងសិទ្ធិអ្នកប្រើប្រាស់។
+
+---
+
+# ជំពូកទី៣១៖ លំហាត់អនុវត្ត (Practical Exercises)
+
+លំហាត់ខាងក្រោមត្រូវបានរៀបចំពីកម្រិតងាយទៅកាន់កម្រិតលំបាក។
+
+## កម្រិតទី១៖ Beginner
+
+លំហាត់ទី១៖ បង្កើតកម្មវិធីបង្ហាញព័ត៌មានផ្ទាល់ខ្លួន។
+
+តម្រូវការ៖
+
+- ឈ្មោះ។
+- អាយុ។
+- ភេទ។
+- ប្រទេស។
+- ជំនាញ។
+
+លំហាត់ទី២៖ បង្កើតកម្មវិធីគណនាលេខ។
+
+តម្រូវការ៖
+
+- បូក។
+- ដក។
+- គុណ។
+- ចែក។
+- ចែកយកសំណល់។
+
+លំហាត់ទី៣៖ បង្កើតកម្មវិធីពិនិត្យអាយុ។
+
+លក្ខខណ្ឌ៖
+
+- អាយុក្រោម 13 ឆ្នាំ៖ Child។
+- អាយុ 13–17 ឆ្នាំ៖ Teenager។
+- អាយុចាប់ពី 18 ឆ្នាំឡើង៖ Adult។
+
+## កម្រិតទី២៖ Intermediate
+
+លំហាត់ទី៤៖ បង្កើត Student Grade Calculator។
+
+តម្រូវការ៖
+
+- ទទួលពិន្ទុ។
+- គណនាមធ្យមភាគ។
+- បង្ហាញនិទ្ទេស។
+- ពិនិត្យជាប់ ឬធ្លាក់។
+
+លំហាត់ទី៥៖ បង្កើត To-do List។
+
+តម្រូវការ៖
+
+- បន្ថែម Task។
+- បង្ហាញ Task។
+- កែប្រែ Task។
+- លុប Task។
+- សម្គាល់ Task ដែលបានបញ្ចប់។
+
+លំហាត់ទី៦៖ បង្កើត Login System។
+
+តម្រូវការ៖
+
+- Register។
+- Login។
+- Logout។
+- Session។
+- Password Hashing។
+- Database។
+
+## កម្រិតទី៣៖ Advanced Beginner to Intermediate
+
+លំហាត់ទី៧៖ បង្កើត Product Management System។
+
+តម្រូវការ៖
+
+- Add Product។
+- Edit Product។
+- Delete Product។
+- Search Product។
+- Product Image Upload។
+- Database CRUD។
+
+លំហាត់ទី៨៖ បង្កើត REST API។
+
+តម្រូវការ៖
+
+- GET។
+- POST។
+- PUT។
+- PATCH។
+- DELETE។
+- JSON Response។
+- HTTP Status Codes។
+
+លំហាត់ទី៩៖ បង្កើត Student Management System ពេញលេញ។
+
+តម្រូវការ៖
+
+- Admin Login។
+- Dashboard។
+- Student CRUD។
+- Search។
+- Pagination។
+- Validation។
+- Database។
+- Security។
+
+---
+
+# ជំពូកទី៣២៖ សំណួរតេស្តចំណេះដឹង (Knowledge Assessment)
+
+## ផ្នែកទី១៖ សំណួរជ្រើសរើសចម្លើយ
+
+១. PHP ជាភាសាប្រភេទអ្វី?
+
+A. Markup Language
+
+B. Server-side Programming Language
+
+C. Styling Language
+
+D. Database Language
+
+២. តើនិមិត្តសញ្ញាណាមួយត្រូវប្រើសម្រាប់ Variable ក្នុង PHP?
+
+A. #
+
+B. @
+
+C. $
+
+D. &
+
+៣. តើ `echo` ប្រើសម្រាប់អ្វី?
+
+A. លុបទិន្នន័យ
+
+B. បង្ហាញលទ្ធផល
+
+C. ភ្ជាប់ Database
+
+D. បង្កើត Function
+
+៤. តើ Array ប្រភេទណាប្រើ Key និង Value?
+
+A. Indexed Array
+
+B. Associative Array
+
+C. String Array
+
+D. Boolean Array
+
+៥. តើ Function ណាប្រើសម្រាប់ Hash Password?
+
+A. md5()
+
+B. password_hash()
+
+C. base64_encode()
+
+D. htmlspecialchars()
+
+៦. តើ PDO ប្រើសម្រាប់អ្វី?
+
+A. បង្កើត CSS
+
+B. ភ្ជាប់ និងធ្វើការជាមួយ Database
+
+C. បង្កើត HTML
+
+D. បង្កើត Image
+
+៧. តើ Operator ណាពិនិត្យតម្លៃ និងប្រភេទទិន្នន័យដូចគ្នា?
+
+A. ==
+
+B. =
+
+C. ===
+
+D. !=
+
+៨. តើ Function ណាប្រើសម្រាប់បម្លែង PHP Array ទៅ JSON?
+
+A. json_decode()
+
+B. json_encode()
+
+C. json_array()
+
+D. json_parse()
+
+៩. តើ `session_start()` ប្រើសម្រាប់អ្វី?
+
+A. បង្កើត Database
+
+B. ចាប់ផ្ដើម Session
+
+C. លុប Cookie
+
+D. បិទ Server
+
+១០. តើអ្វីជាវិធីសំខាន់មួយក្នុងការការពារ SQL Injection?
+
+A. echo()
+
+B. print_r()
+
+C. PDO Prepared Statements
+
+D. strlen()
+
+## ផ្នែកទី២៖ សំណួរពន្យល់
+
+១. តើ PHP ជាអ្វី? ហើយវាដំណើរការដោយរបៀបណា?
+
+២. តើភាពខុសគ្នារវាង GET និង POST ជាអ្វី?
+
+៣. តើ Variable និង Constant មានភាពខុសគ្នាដូចម្ដេច?
+
+៤. តើ Indexed Array និង Associative Array ខុសគ្នាដូចម្ដេច?
+
+៥. តើ Function មានអត្ថប្រយោជន៍អ្វីខ្លះ?
+
+៦. តើ Session និង Cookie មានភាពខុសគ្នាដូចម្ដេច?
+
+៧. តើ CRUD មានន័យដូចម្ដេច?
+
+៨. តើ OOP មានគោលការណ៍សំខាន់ៗអ្វីខ្លះ?
+
+៩. តើ SQL Injection និង XSS ជាអ្វី?
+
+១០. ហេតុអ្វីបានជាយើងត្រូវប្រើ Password Hashing?
+
+## ផ្នែកទី៣៖ លំហាត់សរសេរកូដ
+
+១. សរសេរ Function សម្រាប់គណនាផលបូកលេខពីរ។
+
+២. សរសេរកម្មវិធីពិនិត្យលេខគូ និងលេខសេស។
+
+៣. សរសេរ Loop សម្រាប់បង្ហាញលេខពី 1 ដល់ 100។
+
+៤. សរសេរកម្មវិធីរកលេខធំបំផុតក្នុង Array។
+
+៥. សរសេរកម្មវិធីបង្កើត Form ចុះឈ្មោះដោយប្រើ POST។
+
+៦. សរសេរកម្មវិធីភ្ជាប់ PHP ទៅ MySQL ដោយប្រើ PDO។
+
+៧. សរសេរកម្មវិធី Login ដោយប្រើ Session និង Password Hashing។
+
+៨. សរសេរ API ដែលបញ្ជូនទិន្នន័យជា JSON។
+
+---
+
+# ជំពូកទី៣៣៖ សេចក្ដីសន្និដ្ឋាន
+
+PHP គឺជាភាសាសរសេរកម្មវិធីដ៏សំខាន់មួយសម្រាប់ការអភិវឌ្ឍ Web Application និង Backend System។
+
+ដើម្បីក្លាយជាអ្នកអភិវឌ្ឍ PHP ដែលមានសមត្ថភាព អ្នកត្រូវយល់ដឹងអំពីចំណុចសំខាន់ៗដូចខាងក្រោម៖
+
+១. PHP Syntax និង Variables។
+
+២. Data Types និង Operators។
+
+៣. Conditional Statements និង Loops។
+
+៤. Arrays និង Functions។
+
+៥. String Manipulation។
+
+៦. HTML Forms និង Superglobals។
+
+៧. Sessions និង Cookies។
+
+៨. Database និង PDO។
+
+៩. Object-Oriented Programming។
+
+១០. Error និង Exception Handling។
+
+១១. File Handling និង File Upload។
+
+១២. JSON និង REST API។
+
+១៣. Security Fundamentals។
+
+១៤. Namespaces និង Composer។
+
+១៥. Code Organization និង Best Practices។
+
+ការរៀន PHP មិនគួរឈប់ត្រឹមការអានទ្រឹស្ដីទេ។ អ្នកត្រូវអនុវត្តសរសេរកូដជាប្រចាំ និងបង្កើតគម្រោងជាក់ស្ដែង ដើម្បីអភិវឌ្ឍជំនាញរបស់ខ្លួន។
+
+**គោលដៅចុងក្រោយ៖** អ្នកគួរតែអាចបង្កើត Web Application ដែលមាន Frontend, Backend, Database, Authentication, CRUD, API និង Security បានដោយខ្លួនឯង។
+
+---
+
+# ឯកសារយោងសម្រាប់សិក្សាបន្ថែម (Learning Resources)
+
+ឯកសារយោងខាងក្រោមជាប្រភពផ្លូវការ និងមានប្រយោជន៍សម្រាប់ការសិក្សា PHP៖
+
+១. PHP Official Documentation
+
+https://www.php.net/docs.php
+
+២. PHP Language Reference
+
+https://www.php.net/manual/en/langref.php
+
+៣. PHP Functions Reference
+
+https://www.php.net/manual/en/funcref.php
+
+៤. PHP OOP Documentation
+
+https://www.php.net/manual/en/language.oop5.php
+
+៥. PHP PDO Documentation
+
+https://www.php.net/manual/en/book.pdo.php
+
+៦. PHP Security Documentation
+
+https://www.php.net/manual/en/security.php
+
+៧. MySQL Official Documentation
+
+https://dev.mysql.com/doc/
+
+៨. Composer Official Documentation
+
+https://getcomposer.org/doc/
+
+៩. PHP-FIG Standards
+
+https://www.php-fig.org/psr/
+
+១០. Laravel Documentation
+
+https://laravel.com/docs
+
+---
+
+**ចំណាំអំពីកំណែ PHP៖** ឧទាហរណ៍កូដក្នុងមេរៀននេះផ្ដោតលើ PHP 8.x។ សម្រាប់ការសិក្សា និងបង្កើតគម្រោងថ្មី គួរប្រើ PHP Version ដែលនៅមានការគាំទ្រផ្នែកសុវត្ថិភាព និងពិនិត្យ Compatibility របស់ Library ដែលអ្នកប្រើប្រាស់។

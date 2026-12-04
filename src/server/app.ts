@@ -11,8 +11,8 @@ import {
   verifyAdminUnlockToken,
   verifyMasterAdminKey,
   type AuthRequest,
-} from './auth.ts';
-import { registerGithubRoutes } from './github.ts';
+} from './auth';
+import { registerGithubRoutes } from './github';
 
 dotenv.config();
 
@@ -128,7 +128,7 @@ export function registerApiRoutes(app: Express): void {
     }
 
     try {
-      const { executeSandboxedCode } = await import('./executor.ts');
+      const { executeSandboxedCode } = await import('./executor');
       const result = await executeSandboxedCode({ language, code, stdin, timeoutMs });
       res.json(result);
     } catch (error) {
@@ -157,7 +157,14 @@ export function createApiApp(): Express {
 
   // If serverless runtime already parsed req.body before Express runs, prevent body-parser from re-reading stream
   app.use((req, _res, next) => {
-    if (req.body !== undefined) {
+    if (typeof req.body === 'string') {
+      try {
+        req.body = req.body.trim() ? JSON.parse(req.body) : {};
+      } catch {
+        // Leave non-JSON string intact
+      }
+      (req as express.Request & { _body?: boolean })._body = true;
+    } else if (req.body !== undefined) {
       (req as express.Request & { _body?: boolean })._body = true;
     }
     next();
@@ -167,7 +174,8 @@ export function createApiApp(): Express {
 
   // Normalize Vercel rewrite query (?__path=/auth/verify-admin-key) back to /api/* path
   app.use((req, _res, next) => {
-    const rawPath = req.query?.__path;
+    const rawParam = req.query?.__path;
+    const rawPath = Array.isArray(rawParam) ? rawParam.join('/') : rawParam;
     if (typeof rawPath === 'string' && rawPath.length > 0) {
       const normalized = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
       const params = new URLSearchParams();

@@ -158,6 +158,7 @@ export function AdminLessonsPage() {
                 l.id === 'lesson-html5-2' ||
                 l.id === 'lesson-js-1' ||
                 l.id === 'lesson-js-2' ||
+                l.id === 'lesson-course-php-backend-1' ||
                 l.id === 'lesson-html5-0-complete-guide') &&
               (l.blocks?.length || 0) <= 8 &&
               seeded.blocks.length > 8;

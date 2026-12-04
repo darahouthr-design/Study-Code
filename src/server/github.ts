@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type { Express, Request, Response } from 'express';
-import { firebaseConfig } from './firebaseConfig.ts';
-import { requireAuth, type AuthRequest } from './auth.ts';
+import { firebaseConfig } from './firebaseConfig';
+import { requireAuth, type AuthRequest } from './auth';
 
 interface GithubSession {
   accessToken: string;

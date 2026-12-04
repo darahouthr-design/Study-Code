@@ -1,18 +1,26 @@
 import crypto from 'node:crypto';
 import { initializeApp, getApps } from 'firebase-admin/app';
-import { getAuth, type DecodedIdToken } from 'firebase-admin/auth';
-import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { getAuth, type Auth, type DecodedIdToken } from 'firebase-admin/auth';
+import { getFirestore, FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { Request, Response, NextFunction } from 'express';
-import { firebaseConfig } from './firebaseConfig.ts';
+import { firebaseConfig } from './firebaseConfig';
 
-if (!getApps().length) {
-  initializeApp({
-    projectId: firebaseConfig.projectId,
-  });
+function getFirebaseAdminApp() {
+  if (!getApps().length) {
+    return initializeApp({
+      projectId: firebaseConfig.projectId,
+    });
+  }
+  return getApps()[0];
 }
 
-export const adminAuth = getAuth();
-export const adminDb = getFirestore(getApps()[0], firebaseConfig.firestoreDatabaseId);
+export function getAdminAuth(): Auth {
+  return getAuth(getFirebaseAdminApp());
+}
+
+export function getAdminDb(): Firestore {
+  return getFirestore(getFirebaseAdminApp(), firebaseConfig.firestoreDatabaseId);
+}
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'otpcambodia@gmail.com';
 
@@ -170,7 +178,8 @@ export function clearSessionModeCookie(res: Response) {
 
 export async function provisionAdminRecord(uid: string, email: string) {
   try {
-    await adminDb.collection('admins').doc(uid).set(
+    const db = getAdminDb();
+    await db.collection('admins').doc(uid).set(
       {
         uid,
         email,
@@ -178,7 +187,7 @@ export async function provisionAdminRecord(uid: string, email: string) {
       },
       { merge: true }
     );
-    await adminDb.collection('users').doc(uid).set(
+    await db.collection('users').doc(uid).set(
       {
         uid,
         role: 'admin',
@@ -187,7 +196,7 @@ export async function provisionAdminRecord(uid: string, email: string) {
       { merge: true }
     );
   } catch (err) {
-    // Cloud Run preview containers may not have Firestore Admin IAM; client SDK & signed server tokens remain active.
+    // Serverless or preview containers may not have Firestore Admin IAM; client SDK & signed server tokens remain active.
     console.warn('Non-fatal adminDb provisioning skip:', err instanceof Error ? err.message : err);
   }
 }
@@ -206,7 +215,7 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
   }
 
   try {
-    const decoded = await adminAuth.verifyIdToken(token);
+    const decoded = await getAdminAuth().verifyIdToken(token);
     req.user = decoded;
     next();
   } catch (error) {

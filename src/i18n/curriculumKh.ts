@@ -7,6 +7,7 @@ import { CSS_CUSTOM_PROPERTIES_LESSON_KH } from '../data/cssCustomPropertiesLess
 import { CLOSURES_LEXICAL_SCOPE_LESSON_KH } from '../data/closuresLexicalScopeLesson';
 import { ASYNC_AWAIT_CONCURRENCY_LESSON_KH } from '../data/asyncAwaitConcurrencyLesson';
 import { GIT_GITHUB_LESSON_KH } from '../data/gitGithubLesson';
+import { PHP_CORE_LESSON_KH } from '../data/phpCoreLesson';
 import { SEED_LESSONS } from '../data/curriculumSeed';
 
 interface CourseTranslation {
@@ -229,6 +230,7 @@ export const LESSONS_KH: Record<string, LessonTranslation> = {
     },
   },
   'lesson-course-git-github-1': GIT_GITHUB_LESSON_KH,
+  'lesson-course-php-backend-1': PHP_CORE_LESSON_KH,
 };
 
 function translateGenericBlock(block: LessonBlock, lesson: Lesson): LessonBlock {

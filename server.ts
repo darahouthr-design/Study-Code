@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
-import { createApiApp } from './src/server/app.ts';
+import { createApiApp } from './src/server/app';
 
 dotenv.config();
 

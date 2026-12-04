@@ -7,6 +7,7 @@ import { CSS_CUSTOM_PROPERTIES_LESSON } from './cssCustomPropertiesLesson';
 import { CLOSURES_LEXICAL_SCOPE_LESSON } from './closuresLexicalScopeLesson';
 import { ASYNC_AWAIT_CONCURRENCY_LESSON } from './asyncAwaitConcurrencyLesson';
 import { GIT_GITHUB_LESSON } from './gitGithubLesson';
+import { PHP_CORE_LESSON } from './phpCoreLesson';
 
 export const PROGRAMMING_CATEGORIES = [
   'HTML5',
@@ -789,6 +790,7 @@ print("Index of 42:", binary_search(arr, 42))`,
     ),
   ],
   'course-git-github': [GIT_GITHUB_LESSON],
+  'course-php-backend': [PHP_CORE_LESSON],
 };
 
 // Automatically generate a rich starter lesson for any remaining course in SEED_COURSES
