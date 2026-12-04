@@ -11,9 +11,36 @@ const UPGRADEABLE_STARTER_IDS = new Set([
   'lesson-html5-2',
   'lesson-js-1',
   'lesson-js-2',
+  'lesson-py-1',
   'lesson-course-php-backend-1',
+  'lesson-course-php-backend-2',
+  'lesson-course-php-backend-3',
+  'lesson-course-php-backend-4',
+  'lesson-course-php-backend-5',
+  'lesson-course-php-backend-6',
+  'lesson-course-php-backend-7',
   'lesson-html5-0-complete-guide',
 ]);
+
+export function isOutdatedStarterLesson(
+  existingDoc: Partial<Lesson> | Record<string, unknown>,
+  seeded: Lesson
+): boolean {
+  if (!UPGRADEABLE_STARTER_IDS.has(seeded.id)) return false;
+  const blocks = Array.isArray(existingDoc.blocks) ? existingDoc.blocks : [];
+  if (blocks.length <= 8 && seeded.blocks.length > 8) {
+    return true;
+  }
+  if (seeded.id === 'lesson-course-php-backend-1') {
+    const isLegacySingleLessonPhpSeed =
+      existingDoc.title === 'Core PHP Fundamentals' ||
+      blocks.some((b) => (b as { id?: string })?.id === 'lesson-course-php-backend-1-b48');
+    if (isLegacySingleLessonPhpSeed) {
+      return true;
+    }
+  }
+  return false;
+}
 
 export function getSeedLessonsForCourse(
   courseId: string,
@@ -39,11 +66,7 @@ export function mergeFirestoreAndSeedLessons(
   }
   for (const lesson of docs) {
     const seeded = byId.get(lesson.id);
-    const isStaleStarter =
-      Boolean(seeded) &&
-      UPGRADEABLE_STARTER_IDS.has(lesson.id) &&
-      (lesson.blocks?.length || 0) <= 8 &&
-      (seeded?.blocks.length || 0) > 8;
+    const isStaleStarter = Boolean(seeded && isOutdatedStarterLesson(lesson, seeded));
     if (!isStaleStarter) {
       byId.set(lesson.id, lesson);
     }

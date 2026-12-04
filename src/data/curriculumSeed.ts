@@ -7,7 +7,8 @@ import { CSS_CUSTOM_PROPERTIES_LESSON } from './cssCustomPropertiesLesson';
 import { CLOSURES_LEXICAL_SCOPE_LESSON } from './closuresLexicalScopeLesson';
 import { ASYNC_AWAIT_CONCURRENCY_LESSON } from './asyncAwaitConcurrencyLesson';
 import { GIT_GITHUB_LESSON } from './gitGithubLesson';
-import { PHP_CORE_LESSON } from './phpCoreLesson';
+import { PHP_BACKEND_LESSONS } from './phpCoreLesson';
+import { PYTHON_COMPREHENSIONS_LESSON } from './pythonComprehensionsLesson';
 
 export const PROGRAMMING_CATEGORIES = [
   'HTML5',
@@ -482,11 +483,24 @@ export const SEED_COURSES: Course[] = [
     language: 'php',
     level: 2,
     levelLabel: 'Elementary',
-    description: 'Build typed object-oriented PHP 8 applications, REST controllers, Composer packages, and PDO database layers.',
+    description:
+      'Complete 33-chapter PHP 8.x curriculum covering syntax, variables, strict types, operators, loops, arrays, functions, HTML forms, sessions/cookies, MySQL & PDO CRUD, OOP, JSON REST APIs, security, Composer PSR-4, and a Student Management System capstone.',
+    introduction:
+      'PHP executes on the web server to power dynamic websites, MySQL-backed systems, and JSON REST APIs. Master all 33 chapters across 7 structured modules—from local server setup and strict PHP 8 syntax to PDO CRUD, OOP, production security, and Composer.',
+    objectives: [
+      'Configure PHP 8.x, VS Code, XAMPP/Laragon, and master variables, strict types, operators, loops, arrays, functions & UTF-8 strings',
+      'Handle GET/POST HTML forms, Superglobals, modular require_once templates, server Sessions & HttpOnly/Secure Cookies',
+      'Build parameterized MySQL CRUD with PDO, design modular OOP classes/interfaces, and handle custom Exceptions safely',
+      'Ship JSON REST APIs, prevent SQL Injection/XSS/CSRF, organize code with Composer PSR-4, and build a Student Management System',
+    ],
     thumbnailUrl: COURSE_IMAGES.python,
-    lessonCount: 1,
-    estimatedHours: 10,
+    lessonCount: 7,
+    estimatedHours: 12,
     published: true,
+    featured: true,
+    finalProjectTitle: 'Simple Student Management System (PHP 8 + PDO + MySQL)',
+    finalProjectDescription:
+      'Build a full CRUD Student Management System with config/database.php, validated POST creation, HTML-escaped listing, search, and production security.',
   },
   {
     id: 'course-java-enterprise',
@@ -736,29 +750,7 @@ console.log(formatState({ status: 'success', output: 'All tests passed' }));`,
     ),
   ],
   'course-python-mastery': [
-    makeLesson(
-      'lesson-py-1',
-      'course-python-mastery',
-      1,
-      'Comprehensions, Dictionaries & Frequency Maps',
-      'Analyze datasets concisely in Python 3 using dictionary comprehensions and idiomatic iteration.',
-      'python',
-      `languages = ["python", "typescript", "python", "rust", "typescript", "python"]
-counts = {}
-for lang in languages:
-    counts[lang] = counts.get(lang, 0) + 1
-
-top = sorted(counts.items(), key=lambda item: item[1], reverse=True)
-for name, total in top:
-    print(f"{name}: {total}")`,
-      'python: 3\ntypescript: 2\nrust: 1',
-      {
-        question: 'Why is counts.get(key, 0) preferred over counts[key] when counting items?',
-        options: ['It sorts keys automatically', 'It avoids KeyError by returning a default value when missing', 'It saves memory on integers', 'It converts strings to tuples'],
-        correctIndex: 1,
-        explanation: 'dict.get(key, default) safely returns the fallback when the key is absent instead of raising KeyError.',
-      }
-    ),
+    PYTHON_COMPREHENSIONS_LESSON,
     makeLesson(
       'lesson-py-2',
       'course-python-mastery',
@@ -790,7 +782,7 @@ print("Index of 42:", binary_search(arr, 42))`,
     ),
   ],
   'course-git-github': [GIT_GITHUB_LESSON],
-  'course-php-backend': [PHP_CORE_LESSON],
+  'course-php-backend': PHP_BACKEND_LESSONS,
 };
 
 // Automatically generate a rich starter lesson for any remaining course in SEED_COURSES

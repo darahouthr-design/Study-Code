@@ -15,6 +15,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { isOutdatedStarterLesson } from '../lib/courseLessons';
 import { ADMIN_EMAIL, useAuth } from './AuthContext';
 import {
   PROJECT_TEMPLATES,
@@ -139,7 +140,19 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
         settled = true;
         window.clearTimeout(fallbackTimer);
         if (!snap.empty) {
-          const list = snap.docs.map((d) => d.data() as Course);
+          const seedCourseMap = new Map(SEED_COURSES.map((sc) => [sc.id, sc]));
+          const list = snap.docs.map((d) => {
+            const data = d.data() as Course;
+            const seeded = seedCourseMap.get(data.id);
+            if (!seeded) return data;
+            return {
+              ...data,
+              introduction: data.introduction || seeded.introduction,
+              objectives: data.objectives?.length ? data.objectives : seeded.objectives,
+              finalProjectTitle: data.finalProjectTitle || seeded.finalProjectTitle,
+              finalProjectDescription: data.finalProjectDescription || seeded.finalProjectDescription,
+            };
+          });
           list.sort((a, b) => {
             if (a.id === 'course-html5-foundations') return -1;
             if (b.id === 'course-html5-foundations') return 1;
@@ -255,7 +268,8 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
       for (const course of SEED_COURSES) {
         const lessons = SEED_LESSONS[course.id] || [];
         if (lessons.length === 0) continue;
-        const deletedSeeds = new Set(existingCoursesMap.get(course.id)?.deletedSeedLessonIds || []);
+        const existingCourse = existingCoursesMap.get(course.id);
+        const deletedSeeds = new Set(existingCourse?.deletedSeedLessonIds || []);
         const existingLessonsSnap = await getDocs(collection(db, 'courses', course.id, 'lessons'));
         const existingLessonsMap = new Map(existingLessonsSnap.docs.map((d) => [d.id, d.data()]));
         let addedForCourse = 0;
@@ -270,20 +284,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
             });
             lessonsBatchCount += 1;
             addedForCourse += 1;
-          } else if (
-            (lesson.id === 'lesson-css3-1' ||
-              lesson.id === 'lesson-css3-2' ||
-              lesson.id === 'lesson-course-git-github-1' ||
-              lesson.id === 'lesson-html5-1' ||
-              lesson.id === 'lesson-html5-2' ||
-              lesson.id === 'lesson-js-1' ||
-              lesson.id === 'lesson-js-2' ||
-              lesson.id === 'lesson-course-php-backend-1' ||
-              lesson.id === 'lesson-html5-0-complete-guide') &&
-            (!Array.isArray(existingDoc.blocks) || existingDoc.blocks.length <= 8) &&
-            lesson.blocks.length > 8 &&
-            existingDoc.createdAt
-          ) {
+          } else if (isOutdatedStarterLesson(existingDoc, lesson) && existingDoc.createdAt) {
             lessonsBatch.set(doc(db, 'courses', course.id, 'lessons', lesson.id), {
               ...lesson,
               createdAt: existingDoc.createdAt,
@@ -292,7 +293,31 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
             lessonsBatchCount += 1;
           }
         }
-        if (addedForCourse > 0 && existingCourseIds.has(course.id)) {
+        const needsCourseMetaUpgrade =
+          course.id === 'course-php-backend' &&
+          existingCourse &&
+          existingCourse.createdAt &&
+          (!existingCourse.introduction ||
+            !existingCourse.objectives?.length ||
+            !existingCourse.finalProjectTitle ||
+            existingCourse.lessonCount !== existingLessonsMap.size + addedForCourse);
+
+        if (needsCourseMetaUpgrade && existingCourse) {
+          lessonsBatch.set(doc(db, 'courses', course.id), {
+            ...existingCourse,
+            description: course.description,
+            introduction: existingCourse.introduction || course.introduction,
+            objectives: existingCourse.objectives?.length ? existingCourse.objectives : course.objectives,
+            finalProjectTitle: existingCourse.finalProjectTitle || course.finalProjectTitle,
+            finalProjectDescription:
+              existingCourse.finalProjectDescription || course.finalProjectDescription,
+            estimatedHours: course.estimatedHours ?? existingCourse.estimatedHours,
+            lessonCount: existingLessonsMap.size + addedForCourse,
+            createdAt: existingCourse.createdAt,
+            updatedAt: serverTimestamp(),
+          });
+          lessonsBatchCount += 1;
+        } else if (addedForCourse > 0 && existingCourseIds.has(course.id)) {
           lessonsBatch.update(doc(db, 'courses', course.id), {
             lessonCount: existingLessonsMap.size + addedForCourse,
             updatedAt: serverTimestamp(),

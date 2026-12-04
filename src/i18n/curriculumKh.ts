@@ -7,7 +7,8 @@ import { CSS_CUSTOM_PROPERTIES_LESSON_KH } from '../data/cssCustomPropertiesLess
 import { CLOSURES_LEXICAL_SCOPE_LESSON_KH } from '../data/closuresLexicalScopeLesson';
 import { ASYNC_AWAIT_CONCURRENCY_LESSON_KH } from '../data/asyncAwaitConcurrencyLesson';
 import { GIT_GITHUB_LESSON_KH } from '../data/gitGithubLesson';
-import { PHP_CORE_LESSON_KH } from '../data/phpCoreLesson';
+import { PHP_BACKEND_LESSONS_KH } from '../data/phpCoreLesson';
+import { PYTHON_COMPREHENSIONS_LESSON_KH } from '../data/pythonComprehensionsLesson';
 import { SEED_LESSONS } from '../data/curriculumSeed';
 
 interface CourseTranslation {
@@ -82,7 +83,19 @@ export const COURSES_KH: Record<string, CourseTranslation> = {
   },
   'course-php-backend': {
     title: 'ការអភិវឌ្ឍ Backend ជាមួយ PHP 8 ទំនើប',
-    description: 'បង្កើតកម្មវិធី PHP 8 OOP មាន Type ច្បាស់លាស់, REST Controllers, Composer និង PDO Database។',
+    description:
+      'កម្មវិធីសិក្សា PHP 8.x ពេញលេញ ៣៣ ជំពូក៖ វាក្យសម្ព័ន្ធ អថេរ Strict Types, Operators, Loops, Arrays, Functions, HTML Forms, Sessions/Cookies, MySQL & PDO CRUD, OOP, REST API, សុវត្ថិភាព Composer PSR-4 និងគម្រោង Student Management System។',
+    introduction:
+      'PHP ដំណើរការនៅលើ Web Server ដើម្បីបង្កើតគេហទំព័រ Dynamic, ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យ MySQL និង REST API។ សិក្សាទាំង ៣៣ ជំពូកតាម ៧ មេរៀនជាជំហានៗ ចាប់ពីការដំឡើង PHP 8 រហូតដល់ PDO CRUD, OOP, សុវត្ថិភាព និងគម្រោងអនុវត្តជាក់ស្ដែង។',
+    objectives: [
+      'រៀបចំបរិស្ថាន PHP 8.x និងស្ទាត់ជំនាញអថេរ Strict Types, Operators, Loops, Arrays, Functions និង String UTF-8',
+      'គ្រប់គ្រង HTML Form (GET/POST), Superglobals, require_once, Sessions និង Cookies សុវត្ថិភាព',
+      'បង្កើត MySQL CRUD តាម PDO Prepared Statements, OOP Classes/Interfaces និង Exception Handling',
+      'បង្កើត JSON REST API, ការពារ SQL Injection/XSS/CSRF, ប្រើ Composer PSR-4 និងសាងសង់ Student Management System',
+    ],
+    finalProjectTitle: 'ប្រព័ន្ធគ្រប់គ្រងសិស្ស (Simple Student Management System)',
+    finalProjectDescription:
+      'បង្កើតប្រព័ន្ធ CRUD គ្រប់គ្រងសិស្សដោយប្រើ PHP 8, PDO MySQL, Form Validation និងការការពារ XSS/CSRF។',
   },
   'course-java-enterprise': {
     title: 'ប្រព័ន្ធ Java OOP កម្រិតសហគ្រាស',
@@ -189,26 +202,7 @@ export const LESSONS_KH: Record<string, LessonTranslation> = {
       },
     },
   },
-  'lesson-py-1': {
-    title: 'Comprehensions, Dictionaries និង Frequency Maps',
-    description: 'វិភាគទិន្នន័យយ៉ាងសង្ខេបក្នុង Python 3 ដោយប្រើ Dictionary និងការរាប់ប្រេកង់។',
-    blocks: {
-      'lesson-py-1-b5': {
-        title: 'ការពន្យល់កូដតាមបន្ទាត់',
-        content: '១. counts.get(lang, 0) + 1 រាប់ចំនួនភាសានីមួយៗដោយសុវត្ថិភាពមិនបង្ក KeyError។\n២. sorted(..., reverse=True) តម្រៀបពីច្រើនទៅតិច។\n៣. បោះពុម្ពលទ្ធផល python: 3, typescript: 2, rust: 1។',
-      },
-      'lesson-py-1-b8': {
-        title: 'សំណួរវាស់ស្ទង់ចំណេះដឹង',
-        questions: [
-          {
-            question: 'ហេតុអ្វីបានជា counts.get(key, 0) ប្រសើរជាង counts[key] ពេលរាប់ធាតុ?',
-            options: ['វាតម្រៀប key ស្វ័យប្រវត្តិ', 'វាជៀសវាង KeyError ដោយត្រឡប់តម្លៃលំនាំដើមពេលគ្មាន key', 'វាសន្សំ memory លើលេខ', 'វាបំលែងអក្សរទៅជា tuple'],
-            explanation: 'dict.get(key, default) ត្រឡប់តម្លៃលំនាំដើមដោយសុវត្ថិភាពជំនួសការបង្កើត KeyError។',
-          },
-        ],
-      },
-    },
-  },
+  'lesson-py-1': PYTHON_COMPREHENSIONS_LESSON_KH,
   'lesson-py-2': {
     title: 'ក្បួនដោះស្រាយ Binary Search និង Complexity O(log N)',
     description: 'អនុវត្តការស្វែងរក Binary Search ល្បឿន O(log n) លើបញ្ជីដែលបានតម្រៀបរួច។',
@@ -230,7 +224,7 @@ export const LESSONS_KH: Record<string, LessonTranslation> = {
     },
   },
   'lesson-course-git-github-1': GIT_GITHUB_LESSON_KH,
-  'lesson-course-php-backend-1': PHP_CORE_LESSON_KH,
+  ...PHP_BACKEND_LESSONS_KH,
 };
 
 function translateGenericBlock(block: LessonBlock, lesson: Lesson): LessonBlock {
