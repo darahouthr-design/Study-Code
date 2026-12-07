@@ -1149,6 +1149,7 @@ export const SEED_COURSES: Course[] = [
     finalProjectDescription:
       'Pin project_one, project_two, and project_three to distinct Flutter SDK releases via .fvmrc, configure .vscode/settings.json, resolve packages, and verify live builds.',
     thumbnailUrl: COURSE_IMAGES.flutterSidekick,
+    highlightVideoUrl: '/assets/aistudio/Flutter_SDK_management_with_tools_96318195_4f333a24.mp4',
     lessonCount: 1,
     estimatedHours: 14,
     published: true,
