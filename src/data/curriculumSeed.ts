@@ -947,6 +947,7 @@ export const SEED_COURSES: Course[] = [
     introduction: 'JavaScript powers both interactive interfaces and high-throughput servers. Learn how the V8 runtime schedules tasks, handles promises, and structures clean modules.',
     objectives: ['Master closures, scope, and prototypes', 'Handle async/await and Promise combinators', 'Build state-driven DOM applications'],
     thumbnailUrl: COURSE_IMAGES.web,
+    highlightVideoUrl: '/assets/aistudio/__________JavaScript_ES2025_______fa940bf2_ecece4b7.mp4',
     lessonCount: 2,
     estimatedHours: 14,
     published: true,
