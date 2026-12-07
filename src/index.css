@@ -274,6 +274,156 @@
   filter: drop-shadow(0 0 14px rgba(45, 212, 191, 0.2));
 }
 
+/* Galaxy Header Bar & Cosmic Animated Nav Buttons */
+@keyframes galaxy-nebula-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.galaxy-top-bar {
+  background: linear-gradient(
+    90deg,
+    rgba(248, 250, 252, 0.94) 0%,
+    rgba(239, 246, 255, 0.95) 35%,
+    rgba(245, 243, 255, 0.95) 68%,
+    rgba(248, 250, 252, 0.94) 100%
+  );
+  background-size: 200% 100%;
+  animation: galaxy-nebula-drift 14s ease-in-out infinite;
+}
+
+.dark .galaxy-top-bar {
+  background: linear-gradient(
+    90deg,
+    rgba(13, 17, 23, 0.95) 0%,
+    rgba(18, 24, 46, 0.96) 35%,
+    rgba(30, 22, 54, 0.95) 68%,
+    rgba(13, 17, 23, 0.95) 100%
+  );
+  background-size: 200% 100%;
+  box-shadow: 0 8px 30px -12px rgba(56, 189, 248, 0.18), 0 4px 24px -12px rgba(168, 85, 247, 0.22);
+}
+
+.galaxy-bottom-beam {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0.15) 0%,
+    rgba(139, 92, 246, 0.35) 50%,
+    rgba(236, 72, 153, 0.2) 100%
+  );
+}
+
+.galaxy-bottom-beam::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 36%;
+  background: linear-gradient(90deg, transparent, #38bdf8, #8b5cf6, #ec4899, transparent);
+  animation: futuristic-beam-sweep 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.galaxy-nav-text {
+  background-image: linear-gradient(
+    100deg,
+    #1e3a8a 0%,
+    #0284c7 25%,
+    #7c3aed 52%,
+    #db2777 78%,
+    #1e3a8a 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 600;
+  animation: galaxy-nebula-drift 6s ease-in-out infinite;
+}
+
+.dark .galaxy-nav-text {
+  background-image: linear-gradient(
+    100deg,
+    #38bdf8 0%,
+    #818cf8 26%,
+    #c084fc 52%,
+    #f472b6 76%,
+    #22d3ee 100%
+  );
+  filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.28));
+}
+
+.galaxy-nav-btn {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(238, 242, 255, 0.72));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 8px -2px rgba(79, 70, 229, 0.14);
+}
+
+.dark .galaxy-nav-btn {
+  border-color: rgba(129, 140, 248, 0.26);
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.72), rgba(49, 46, 129, 0.38));
+  box-shadow:
+    inset 0 1px 0 rgba(196, 181, 253, 0.14),
+    0 4px 14px -4px rgba(56, 189, 248, 0.2);
+}
+
+.galaxy-nav-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(56, 189, 248, 0.16) 45%,
+    rgba(192, 132, 252, 0.22) 55%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.galaxy-nav-btn:hover::before {
+  transform: translateX(120%);
+}
+
+.galaxy-nav-btn:hover {
+  border-color: rgba(139, 92, 246, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 6px 18px -4px rgba(139, 92, 246, 0.34),
+    0 0 14px -4px rgba(56, 189, 248, 0.32);
+}
+
+.galaxy-nav-btn-active {
+  border-color: rgba(139, 92, 246, 0.65);
+  background: linear-gradient(135deg, rgba(224, 242, 254, 0.92), rgba(237, 233, 254, 0.92));
+  box-shadow:
+    0 6px 16px -4px rgba(79, 70, 229, 0.28),
+    0 0 12px -3px rgba(56, 189, 248, 0.28);
+}
+
+.dark .galaxy-nav-btn-active {
+  border-color: rgba(167, 139, 250, 0.65);
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.55), rgba(88, 28, 135, 0.45));
+  box-shadow:
+    0 6px 20px -4px rgba(168, 85, 247, 0.42),
+    0 0 16px -4px rgba(34, 211, 238, 0.35);
+}
+
 /* Subtle developer scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
