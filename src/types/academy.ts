@@ -18,6 +18,7 @@ export interface EditorSettings {
   autoCloseTags?: boolean;
   autoRenameTags?: boolean;
   indentGuides?: boolean;
+  autoSave?: boolean;
 }
 
 export interface UserProfile {
@@ -112,6 +113,7 @@ export interface Course {
   introduction?: string;
   objectives?: string[];
   thumbnailUrl?: string;
+  highlightVideoUrl?: string;
   lessonCount?: number;
   estimatedHours?: number;
   published: boolean;

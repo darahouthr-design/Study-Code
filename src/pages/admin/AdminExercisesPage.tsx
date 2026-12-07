@@ -161,6 +161,7 @@ export function AdminExercisesPage() {
                   className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D1117]"
                 >
                   <option value="python">Python</option>
+                  <option value="dart">Dart 3</option>
                   <option value="javascript">JavaScript</option>
                   <option value="typescript">TypeScript</option>
                   <option value="c">C</option>

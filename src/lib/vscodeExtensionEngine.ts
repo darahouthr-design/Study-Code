@@ -160,6 +160,9 @@ export function getFileBadge(
     ts: { label: 'TS', color: '#3178C6' },
     tsx: { label: 'TSX', color: '#60A5FA' },
     py: { label: 'PY', color: '#3776AB' },
+    dart: { label: 'DART', color: '#0175C2' },
+    yaml: { label: 'YAML', color: '#CB171E' },
+    yml: { label: 'YAML', color: '#CB171E' },
     php: { label: 'PHP', color: '#8892BF' },
     c: { label: 'C', color: '#A8B9CC' },
     cpp: { label: 'C++', color: '#00599C' },
@@ -218,6 +221,7 @@ export function formatCodeWithExtensions(
     language === 'css' ||
     language === 'javascript' ||
     language === 'typescript' ||
+    language === 'dart' ||
     language === 'php' ||
     language === 'c' ||
     language === 'cpp'
@@ -283,6 +287,7 @@ export function runExtensionDiagnostics(
 
   const hasEslint = activeExtIds.has('dbaeumer.vscode-eslint');
   const hasPython = activeExtIds.has('ms-python.python');
+  const hasDart = activeExtIds.has('dart-code.dart-code');
   const hasPhp = activeExtIds.has('bmewburn.vscode-intelephense-client');
   const hasCpp = activeExtIds.has('ms-vscode.cpptools');
   const hasSpell = activeExtIds.has('streetsidesoftware.code-spell-checker');
@@ -432,6 +437,76 @@ export function runExtensionDiagnostics(
         });
       }
     });
+  }
+
+  if (hasDart && language === 'dart') {
+    let braceBalance = 0;
+    let inBlockComment = false;
+    lines.forEach((line, idx) => {
+      const lineNum = idx + 1;
+      let trimmed = line.trim();
+      if (!trimmed) return;
+      if (inBlockComment) {
+        if (trimmed.includes('*/')) inBlockComment = false;
+        return;
+      }
+      if (trimmed.startsWith('/*')) {
+        if (!trimmed.includes('*/')) inBlockComment = true;
+        return;
+      }
+      if (trimmed.startsWith('//')) return;
+
+      const noStrings = trimmed
+        .replace(/'(?:\\.|[^'\\])*'/g, "''")
+        .replace(/"(?:\\.|[^"\\])*"/g, '""')
+        .replace(/\/\/.*$/, '')
+        .trim();
+
+      for (const ch of noStrings) {
+        if (ch === '{') braceBalance += 1;
+        if (ch === '}') braceBalance -= 1;
+      }
+      if (braceBalance < 0) {
+        diagnostics.push({
+          file: filePath,
+          line: lineNum,
+          column: 1,
+          endColumn: line.length + 1,
+          message: 'Dart Analyzer: Unexpected closing brace "}".',
+          severity: 'Error',
+          source: 'Dart Analyzer',
+        });
+        braceBalance = 0;
+      }
+
+      if (
+        (/^import\s+['"][^'"]+['"](\s+as\s+\w+)?(\s+(show|hide)\s+[^;]+)?$/.test(noStrings) ||
+          /^print\s*\([^)]*\)$/.test(noStrings)) &&
+        !noStrings.endsWith(';')
+      ) {
+        diagnostics.push({
+          file: filePath,
+          line: lineNum,
+          column: Math.max(1, line.length),
+          endColumn: line.length + 1,
+          message: "Dart Analyzer: Expected ';' after statement.",
+          severity: 'Error',
+          source: 'Dart Analyzer',
+        });
+      }
+    });
+
+    if (braceBalance > 0 && lines.length > 0) {
+      diagnostics.push({
+        file: filePath,
+        line: lines.length,
+        column: 1,
+        endColumn: (lines[lines.length - 1]?.length || 0) + 1,
+        message: 'Dart Analyzer: Unclosed block brace "{" detected.',
+        severity: 'Error',
+        source: 'Dart Analyzer',
+      });
+    }
   }
 
   if (hasSpell) {
@@ -900,6 +975,104 @@ export function registerExtensionCompletionProviders(
       })
     );
   }
+
+  // Dart IntelliSense & Snippets
+  disposables.push(
+    monaco.languages.registerCompletionItemProvider('dart', {
+      triggerCharacters: ['.', "'", '"', '/'],
+      provideCompletionItems(model, position) {
+        const active = getActiveExtIds();
+        const hasDart = active.has('dart-code.dart-code');
+        const hasPath = active.has('christian-kohler.path-intellisense');
+        if (!hasDart && !hasPath) return { suggestions: [] };
+
+        const word = model.getWordUntilPosition(position);
+        const range: MonacoType.IRange = {
+          startLineNumber: position.lineNumber,
+          endLineNumber: position.lineNumber,
+          startColumn: word.startColumn,
+          endColumn: word.endColumn,
+        };
+        const lineUntil = model.getValueInRange({
+          startLineNumber: position.lineNumber,
+          startColumn: 1,
+          endLineNumber: position.lineNumber,
+          endColumn: position.column,
+        });
+
+        const suggestions: MonacoType.languages.CompletionItem[] = [];
+
+        if (hasDart) {
+          const dartSnippets: Array<[string, string, string]> = [
+            ['main', "void main() {\n  ${1:print('Hello Dart 3!');}\n}", 'Dart main() entry point'],
+            ['asyncmain', 'Future<void> main() async {\n  ${1:await Future.delayed(Duration(milliseconds: 50));}\n}', 'Async Future<void> main() entry'],
+            ['class', 'class ${1:ClassName} {\n  final String ${2:name};\n\n  ${1:ClassName}(this.${2:name});\n}', 'Dart class with constructor'],
+            ['model', "class ${1:User} {\n  final int id;\n  final String name;\n\n  ${1:User}({required this.id, required this.name});\n\n  factory ${1:User}.fromJson(Map<String, dynamic> json) => ${1:User}(\n        id: json['id'] as int,\n        name: json['name'] as String,\n      );\n\n  Map<String, dynamic> toJson() => {'id': id, 'name': name};\n}", 'JSON serializable Dart model'],
+            ['future', 'Future<${1:String}> ${2:fetchData}() async {\n  await Future.delayed(Duration(milliseconds: 50));\n  return ${3:\'Done\'};\n}', 'Async Future<T> function'],
+            ['stream', 'Stream<${1:int}> ${2:countStream}(int max) async* {\n  for (var i = 1; i <= max; i++) {\n    await Future.delayed(Duration(milliseconds: 20));\n    yield i;\n  }\n}', 'Async* Stream generator'],
+            ['sealed', 'sealed class ${1:Result} {}\n\nclass Success extends ${1:Result} {\n  final String data;\n  Success(this.data);\n}\n\nclass Failure extends ${1:Result} {\n  final String message;\n  Failure(this.message);\n}', 'Dart 3 sealed class hierarchy'],
+            ['enum', "enum ${1:Status} {\n  pending('Pending'),\n  done('Done');\n\n  final String label;\n  const ${1:Status}(this.label);\n}", 'Dart 3 enhanced enum'],
+            ['extension', 'extension ${1:StringX} on ${2:String} {\n  String get reversed => split(\'\').reversed.join();\n}', 'Dart extension methods'],
+            ['mixin', 'mixin ${1:LoggerMixin} {\n  void log(String msg) => print(\'[LOG] $msg\');\n}', 'Dart mixin definition'],
+            ['test', "test('${1:description}', () {\n  expect(${2:1 + 1}, equals(${3:2}));\n});", 'package:test unit test block'],
+          ];
+
+          for (const [label, insertText, detail] of dartSnippets) {
+            suggestions.push({
+              label,
+              kind: monaco.languages.CompletionItemKind.Snippet,
+              insertText,
+              insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              detail,
+              range,
+            });
+          }
+
+          const dartBuiltins: Array<[string, string, string]> = [
+            ['print', 'print(${1:value});', 'Print output to stdout'],
+            ['Future.wait', 'await Future.wait([${1:future1}, ${2:future2}])', 'Wait for multiple Futures'],
+            ['jsonDecode', 'jsonDecode(${1:source})', 'dart:convert JSON decode'],
+            ['jsonEncode', 'jsonEncode(${1:object})', 'dart:convert JSON encode'],
+          ];
+          for (const [label, insertText, detail] of dartBuiltins) {
+            suggestions.push({
+              label,
+              kind: monaco.languages.CompletionItemKind.Function,
+              insertText,
+              insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              detail,
+              range,
+            });
+          }
+        }
+
+        if (/import\s+["'][^"']*$/.test(lineUntil)) {
+          for (const std of ['dart:math', 'dart:convert', 'dart:io', 'dart:isolate', 'package:test/test.dart']) {
+            suggestions.push({
+              label: std,
+              kind: monaco.languages.CompletionItemKind.Module,
+              insertText: std,
+              detail: 'Dart Core / Package Library',
+              range,
+            });
+          }
+          for (const f of getWorkspaceFiles()) {
+            if (f.type === 'file' && f.name.endsWith('.dart')) {
+              suggestions.push({
+                label: f.path,
+                kind: monaco.languages.CompletionItemKind.File,
+                insertText: f.path,
+                detail: 'Workspace Dart File',
+                range,
+              });
+            }
+          }
+        }
+
+        return { suggestions };
+      },
+    })
+  );
 
   // Markdown All in One
   disposables.push(

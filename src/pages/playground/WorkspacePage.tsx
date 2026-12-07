@@ -67,6 +67,17 @@ import {
   CommandPaletteModal,
   type PaletteCommand,
 } from '../../components/workspace/CommandPaletteModal';
+import {
+  WorkspaceMenuBar,
+  type WorkspaceMenuGroup,
+} from '../../components/workspace/WorkspaceMenuBar';
+import {
+  AboutWorkspaceModal,
+  KeyboardShortcutsModal,
+  QuickOpenModal,
+  SaveAsModal,
+  WelcomeTourModal,
+} from '../../components/workspace/WorkspaceDialogs';
 import { getExtensionById, VSCODE_EXTENSIONS_CATALOG } from '../../data/vscodeExtensions';
 import {
   applyExtensionDecorations,
@@ -86,11 +97,14 @@ import type { EditorSettings, ProjectFile, ProjectVersion } from '../../types/ac
 type SidebarView = 'explorer' | 'search' | 'source' | 'run' | 'extensions' | 'settings';
 type BottomTab = 'terminal' | 'output' | 'problems' | 'debug';
 type SaveStatus = 'Saved' | 'Saving...' | 'Save Failed' | 'Unsaved';
-type MenuGroup = 'file' | 'edit' | 'view' | 'run' | 'extensions' | 'help' | null;
+type MenuGroup = WorkspaceMenuGroup;
 
 const EXT_TAB_PREFIX = 'ext:';
 
 function detectLanguage(filename: string): string {
+  const lower = filename.toLowerCase();
+  if (lower === '.fvmrc' || lower.endsWith('/.fvmrc')) return 'json';
+  if (lower === '.gitignore' || lower.endsWith('/.gitignore')) return 'plaintext';
   const ext = filename.split('.').pop()?.toLowerCase() || '';
   const map: Record<string, string> = {
     html: 'html',
@@ -101,6 +115,9 @@ function detectLanguage(filename: string): string {
     ts: 'typescript',
     tsx: 'typescript',
     py: 'python',
+    dart: 'dart',
+    yaml: 'yaml',
+    yml: 'yaml',
     json: 'json',
     php: 'php',
     sql: 'sql',
@@ -199,12 +216,19 @@ export function WorkspacePage() {
   const [mobilePanel, setMobilePanel] = useState<'editor' | 'files' | 'output'>('editor');
   const [showSidebarDesktop, setShowSidebarDesktop] = useState(true);
   const [showBottomPanel, setShowBottomPanel] = useState(true);
+  const [showStatusBar, setShowStatusBar] = useState(true);
+  const [zenMode, setZenMode] = useState(false);
   const [bottomTab, setBottomTab] = useState<BottomTab>('output');
   const [showPreview, setShowPreview] = useState(false);
   const [liveServerRunning, setLiveServerRunning] = useState(false);
 
   const [openMenu, setOpenMenu] = useState<MenuGroup>(null);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
+  const [showQuickOpen, setShowQuickOpen] = useState(false);
+  const [showSaveAsModal, setShowSaveAsModal] = useState(false);
+  const [showShortcutsModal, setShowShortcutsModal] = useState(false);
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
+  const [showAboutModal, setShowAboutModal] = useState(false);
 
   const [collapsedFolders, setCollapsedFolders] = useState<Set<string>>(new Set());
   const [showExplorerFiles, setShowExplorerFiles] = useState(true);
@@ -241,9 +265,11 @@ export function WorkspacePage() {
   const [outputLines, setOutputLines] = useState<string[]>([]);
   const [terminalLines, setTerminalLines] = useState<string[]>([
     'Visual Studio Code Integrated Terminal — Code Master Academy',
-    'Type "help", "ls", "ext list", "ext install <id>", "run", or "clear".',
+    'Type "help", "ls", "dart run", "fvm list", "fvm flutter doctor", or "clear".',
   ]);
   const [terminalInput, setTerminalInput] = useState('');
+  const [fvmInstalledSdks, setFvmInstalledSdks] = useState<string[]>(['3.19.6', '3.24.5', '3.27.4']);
+  const [fvmGlobalSdk, setFvmGlobalSdk] = useState<string>('3.27.4');
   const [monacoMarkers, setMonacoMarkers] = useState<WorkspaceDiagnostic[]>([]);
   const [debugInfo, setDebugInfo] = useState<string>('Ready. Click Run or F5 to execute the active file.');
   const [cursorPos, setCursorPos] = useState<{ line: number; column: number }>({
@@ -260,6 +286,8 @@ export function WorkspacePage() {
   const settingsSyncTimerRef = useRef<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const menuBarRef = useRef<HTMLDivElement | null>(null);
+  const menuUploadInputRef = useRef<HTMLInputElement | null>(null);
+  const searchSidebarInputRef = useRef<HTMLInputElement | null>(null);
 
   // Installed & active extension IDs
   const installedIds = useMemo(
@@ -357,36 +385,106 @@ export function WorkspacePage() {
     return () => window.removeEventListener('mousedown', handleOutside);
   }, []);
 
-  // Global keyboard shortcuts (Command Palette, Toggle Panel, Toggle Sidebar)
+  // Global keyboard shortcuts (VS Code standard bindings)
   useEffect(() => {
     const handleGlobalKey = (e: KeyboardEvent) => {
-      if (
-        ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'p') ||
-        e.key === 'F1'
-      ) {
+      const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
+
+      if ((mod && e.shiftKey && key === 'p') || e.key === 'F1') {
         e.preventDefault();
         setShowCommandPalette((v) => !v);
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+      if (mod && !e.shiftKey && key === 'p') {
         e.preventDefault();
+        setShowQuickOpen((v) => !v);
+        return;
+      }
+      if (mod && !e.shiftKey && key === 'b') {
+        e.preventDefault();
+        setZenMode(false);
         setShowSidebarDesktop((s) => !s);
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') {
+      if (mod && !e.shiftKey && key === 'j') {
         e.preventDefault();
+        setZenMode(false);
         setShowBottomPanel((b) => !b);
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'x') {
+      if (mod && (e.key === '`' || e.code === 'Backquote')) {
         e.preventDefault();
+        setZenMode(false);
+        setShowBottomPanel(true);
+        setBottomTab('terminal');
+        return;
+      }
+      if (mod && e.shiftKey && key === 'e') {
+        e.preventDefault();
+        setZenMode(false);
+        setShowSidebarDesktop(true);
+        setSidebarView('explorer');
+        return;
+      }
+      if (mod && e.shiftKey && key === 'f') {
+        e.preventDefault();
+        setZenMode(false);
+        setShowSidebarDesktop(true);
+        setSidebarView('search');
+        window.setTimeout(() => searchSidebarInputRef.current?.focus(), 40);
+        return;
+      }
+      if (mod && e.shiftKey && key === 'g') {
+        e.preventDefault();
+        setZenMode(false);
+        setShowSidebarDesktop(true);
+        setSidebarView('source');
+        return;
+      }
+      if (mod && e.shiftKey && key === 'd') {
+        e.preventDefault();
+        setZenMode(false);
+        setShowSidebarDesktop(true);
+        setSidebarView('run');
+        return;
+      }
+      if (mod && e.shiftKey && key === 'x') {
+        e.preventDefault();
+        setZenMode(false);
         setShowSidebarDesktop(true);
         setSidebarView('extensions');
+        return;
+      }
+      if (mod && e.shiftKey && key === 'm') {
+        e.preventDefault();
+        setZenMode(false);
+        setShowBottomPanel(true);
+        setBottomTab('problems');
+        return;
+      }
+      if (e.altKey && !mod && key === 'z') {
+        e.preventDefault();
+        persistEditorSettings((s) => ({
+          ...s,
+          wordWrap: s.wordWrap === 'on' ? 'off' : 'on',
+        }));
+        return;
+      }
+      if (mod && key === ',') {
+        e.preventDefault();
+        setZenMode(false);
+        setShowSidebarDesktop(true);
+        setSidebarView('settings');
+        return;
+      }
+      if (e.key === 'Escape' && zenMode && !openMenu && !showCommandPalette && !showQuickOpen) {
+        setZenMode(false);
       }
     };
     window.addEventListener('keydown', handleGlobalKey);
     return () => window.removeEventListener('keydown', handleGlobalKey);
-  }, []);
+  }, [persistEditorSettings, zenMode, openMenu, showCommandPalette, showQuickOpen]);
 
   // Dispose completion providers on unmount
   useEffect(() => {
@@ -785,10 +883,12 @@ export function WorkspacePage() {
     setSaveStatus('Unsaved');
 
     if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
-    const targetId = activeFile.id;
-    saveTimerRef.current = window.setTimeout(() => {
-      saveFileById(targetId, nextVal);
-    }, 900);
+    if (editorSettingsRef.current.autoSave !== false) {
+      const targetId = activeFile.id;
+      saveTimerRef.current = window.setTimeout(() => {
+        saveFileById(targetId, nextVal);
+      }, 900);
+    }
   };
 
   const handleEditorMount: OnMount = (editor, monaco) => {
@@ -1011,12 +1111,24 @@ export function WorkspacePage() {
     setOutputLines([`Running ${targetFile.path} (${lang})...`]);
 
     try {
+      let extraFiles: Record<string, string> | undefined;
+      if (lang === 'dart') {
+        const dartMap: Record<string, string> = {};
+        for (const f of files) {
+          if (f.type === 'file' && (f.language === 'dart' || f.name.endsWith('.dart'))) {
+            dartMap[f.path] = getFileContent(f);
+          }
+        }
+        extraFiles = dartMap;
+      }
+
       const res = await fetch('/api/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           language: lang,
           code: getFileContent(targetFile),
+          files: extraFiles,
           stdin: stdinValue || undefined,
           timeoutMs: 3500,
         }),
@@ -1045,6 +1157,157 @@ export function WorkspacePage() {
       setRunning(false);
     }
   }, [activeFile, files, activeProject?.language, getFileContent, stdinValue]);
+
+  // F5 / Shift+F5 Run shortcut listener
+  useEffect(() => {
+    const handleRunShortcut = (e: KeyboardEvent) => {
+      if (e.key !== 'F5') return;
+      e.preventDefault();
+      if (e.shiftKey) {
+        if (running) {
+          abortRef.current?.abort();
+          setRunning(false);
+        }
+      } else {
+        handleRunActive();
+      }
+    };
+    window.addEventListener('keydown', handleRunShortcut);
+    return () => window.removeEventListener('keydown', handleRunShortcut);
+  }, [handleRunActive, running]);
+
+  const handleCloseEditorTab = useCallback(
+    (tabId?: string) => {
+      const targetId = tabId ?? activeTabId;
+      if (!targetId) return;
+      const nextTabs = openTabIds.filter((tId) => tId !== targetId);
+      setOpenTabIds(nextTabs);
+      if (activeTabId === targetId) {
+        setActiveTabId(nextTabs[0] || null);
+      }
+    },
+    [activeTabId, openTabIds]
+  );
+
+  const handleCloseAllEditorTabs = useCallback(() => {
+    setOpenTabIds([]);
+    setActiveTabId(null);
+  }, []);
+
+  const handleRevertActiveFile = useCallback(() => {
+    if (!activeFile) return;
+    setDraftContents((prev) => {
+      const next = { ...prev };
+      delete next[activeFile.id];
+      return next;
+    });
+    setDirtyIds((prev) => {
+      const next = new Set(prev);
+      next.delete(activeFile.id);
+      return next;
+    });
+    if (editorRef.current) {
+      isApplyingExtEditRef.current = true;
+      editorRef.current.setValue(activeFile.content);
+      isApplyingExtEditRef.current = false;
+    }
+    setSaveStatus('Saved');
+    pushToast({ title: `Reverted ${activeFile.name}`, variant: 'info' });
+  }, [activeFile, pushToast]);
+
+  const handleSaveAsPath = useCallback(
+    async (newPath: string) => {
+      if (!activeProject || !firebaseUser || !activeFile) return;
+      const cleanPath = newPath.trim().replace(/^\/+/, '');
+      if (!cleanPath) return;
+      const name = cleanPath.split('/').pop() || cleanPath;
+      const content = editorRef.current ? editorRef.current.getValue() : getFileContent(activeFile);
+      const fileId = `file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        await setDoc(doc(db, 'projects', activeProject.id, 'files', fileId), {
+          id: fileId,
+          projectId: activeProject.id,
+          ownerId: firebaseUser.uid,
+          path: cleanPath,
+          name,
+          type: 'file',
+          language: detectLanguage(name),
+          content,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        setShowSaveAsModal(false);
+        openFileTab(fileId);
+        pushToast({ title: `Saved as ${cleanPath}`, variant: 'success' });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, `projects/${activeProject.id}/files/${fileId}`);
+      }
+    },
+    [activeProject, firebaseUser, activeFile, getFileContent, openFileTab, pushToast]
+  );
+
+  const handleEditClipboardAction = useCallback(
+    async (mode: 'cut' | 'copy' | 'paste') => {
+      const editor = editorRef.current;
+      if (!editor) return;
+      const model = editor.getModel();
+      const selection = editor.getSelection();
+      if (!model || !selection) return;
+
+      if (mode === 'copy' || mode === 'cut') {
+        let targetRange = selection;
+        if (selection.isEmpty()) {
+          const line = selection.startLineNumber;
+          targetRange = selection.setStartPosition(line, 1).setEndPosition(line, model.getLineMaxColumn(line));
+        }
+        const text = model.getValueInRange(targetRange);
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          // Ignore clipboard write rejection if unsupported
+        }
+        if (mode === 'cut') {
+          editor.executeEdits('menu-cut', [{ range: targetRange, text: '', forceMoveMarkers: true }]);
+        }
+        editor.focus();
+        return;
+      }
+
+      if (mode === 'paste') {
+        try {
+          const clipText = await navigator.clipboard.readText();
+          if (clipText) {
+            editor.executeEdits('menu-paste', [{ range: selection, text: clipText, forceMoveMarkers: true }]);
+            editor.focus();
+          }
+        } catch {
+          pushToast({
+            title: 'Use Ctrl+V / Cmd+V to paste',
+            description: 'Browser clipboard access requires keyboard paste shortcut inside the editor.',
+            variant: 'info',
+          });
+        }
+      }
+    },
+    [pushToast]
+  );
+
+  const handleAnalyzeWorkspace = useCallback(() => {
+    const codeFiles = files.filter((f) => f.type === 'file');
+    const allIssues: WorkspaceDiagnostic[] = [];
+    for (const f of codeFiles) {
+      allIssues.push(...runExtensionDiagnostics(getFileContent(f), f.language, f.path, activeExtIds));
+    }
+    setShowBottomPanel(true);
+    setBottomTab('problems');
+    setOutputLines([
+      `Analyzed ${codeFiles.length} workspace file(s): found ${allIssues.length} diagnostic item(s).`,
+    ]);
+    pushToast({
+      title: allIssues.length === 0 ? 'No workspace problems found' : `Found ${allIssues.length} diagnostic(s)`,
+      variant: allIssues.length === 0 ? 'success' : 'info',
+    });
+  }, [files, getFileContent, activeExtIds, pushToast]);
 
   const webPreviewSrcDoc = useMemo(() => {
     const htmlFile = files.find((f) => f.name.endsWith('.html'));
@@ -1097,10 +1360,557 @@ export function WorkspacePage() {
         '  ext install <id>      Install an extension by ID',
         '  ext uninstall <id>    Uninstall an extension by ID',
         '  run                   Run active file',
+        '  dart --version        Show Dart SDK runtime version',
+        '  dart run [path]       Execute Dart file with workspace imports',
+        '  dart analyze          Analyze workspace .dart files for errors',
+        '  dart format [.]       Format workspace .dart files',
+        '  dart pub get          Resolve pubspec.yaml dependencies',
+        '  fvm list              List cached Flutter SDK versions',
+        '  fvm releases          Show Flutter Stable/Beta/Main release channels',
+        '  fvm install [ver]     Install Flutter SDK version into FVM cache',
+        '  fvm use <ver>         Pin Flutter SDK version in .fvmrc & VS Code',
+        '  fvm global <ver>      Set system-wide global Flutter SDK version',
+        '  fvm flutter --version Show project-pinned Flutter & Dart version',
+        '  fvm flutter doctor    Diagnose FVM, VS Code & workspace SDK health',
+        '  fvm flutter pub get   Resolve project dependencies under FVM',
+        '  fvm flutter run       Live-run project Dart entry via FVM SDK',
+        '  fvm flutter build apk Verify & build Android APK output',
+        '  sidekick status       Show Flutter Sidekick GUI workspace summary',
         '  git status            Show modified files & branch',
         '  save                  Save all dirty files',
         '  clear                 Clear terminal output',
       ]);
+      return;
+    }
+
+    const readPinnedFvmVersion = (): string | null => {
+      const fvmrcFile = files.find((f) => f.type === 'file' && (f.path === '.fvmrc' || f.name === '.fvmrc'));
+      if (!fvmrcFile) return null;
+      const content = getFileContent(fvmrcFile);
+      try {
+        const parsed = JSON.parse(content) as { flutter?: string };
+        return parsed.flutter || null;
+      } catch {
+        const match = content.match(/"flutter"\s*:\s*"([^"]+)"/);
+        return match ? match[1] : null;
+      }
+    };
+
+    const pairedDartForFlutter = (flutterVer: string): string => {
+      if (flutterVer.startsWith('3.19')) return '3.3.4';
+      if (flutterVer.startsWith('3.22')) return '3.4.4';
+      if (flutterVer.startsWith('3.24')) return '3.5.4';
+      if (flutterVer.startsWith('3.27')) return '3.6.2';
+      if (flutterVer.includes('beta') || flutterVer.startsWith('3.29')) return '3.7.0';
+      return '3.6.0';
+    };
+
+    if (cmd === 'fvm --version' || cmd === 'fvm version') {
+      setTerminalLines((prev) => [...prev, `$ ${cmd}`, '3.2.1 (Flutter Sidekick FVM Engine)']);
+      return;
+    }
+
+    if (cmd === 'fvm list') {
+      const pinned = readPinnedFvmVersion();
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        'Cache Directory: ~/.fvm/versions',
+        ...fvmInstalledSdks.map((v) => {
+          const tags: string[] = [];
+          if (v === fvmGlobalSdk) tags.push('global');
+          if (v === pinned) tags.push('active in .fvmrc');
+          return `  Flutter ${v.padEnd(10)} (Dart ${pairedDartForFlutter(v)})${tags.length ? `  [${tags.join(', ')}]` : ''}`;
+        }),
+      ]);
+      return;
+    }
+
+    if (cmd === 'fvm releases') {
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        'Official Flutter SDK Releases:',
+        '  stable  3.27.4  (Dart 3.6.2)  — Production Recommended',
+        '  stable  3.24.5  (Dart 3.5.4)  — Long-Term Team Baseline',
+        '  stable  3.22.3  (Dart 3.4.4)',
+        '  stable  3.19.6  (Dart 3.3.4)',
+        '  beta    3.29.0-beta (Dart 3.7.0) — Pre-release Testing',
+        '  main    master  (Dart dev)    — Experimental Contributors',
+      ]);
+      return;
+    }
+
+    if (cmd === 'fvm install' || cmd.startsWith('fvm install ')) {
+      const arg = cmd.slice('fvm install'.length).trim();
+      const targetVer = arg || readPinnedFvmVersion() || fvmGlobalSdk;
+      const alreadyCached = fvmInstalledSdks.includes(targetVer);
+      if (!alreadyCached) {
+        setFvmInstalledSdks((prev) => [...prev, targetVer]);
+      }
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        alreadyCached
+          ? `Flutter SDK ${targetVer} (Dart ${pairedDartForFlutter(targetVer)}) is already cached in FVM.`
+          : `Downloading & caching Flutter SDK ${targetVer} (Dart ${pairedDartForFlutter(targetVer)})... Done!`,
+      ]);
+      return;
+    }
+
+    if (cmd.startsWith('fvm use ')) {
+      const targetVer = cmd.slice('fvm use '.length).trim();
+      if (!targetVer) {
+        setTerminalLines((prev) => [...prev, `$ ${cmd}`, 'Usage: fvm use <version> (e.g. fvm use 3.24.5)']);
+        return;
+      }
+      if (!fvmInstalledSdks.includes(targetVer)) {
+        setFvmInstalledSdks((prev) => [...prev, targetVer]);
+      }
+      const fvmrcContent = JSON.stringify({ flutter: targetVer }, null, 2) + '\n';
+      const existingFvmrc = files.find((f) => f.type === 'file' && (f.path === '.fvmrc' || f.name === '.fvmrc'));
+      const existingVsCode = files.find((f) => f.type === 'file' && f.path === '.vscode/settings.json');
+      const vscodeContent = JSON.stringify(
+        {
+          'dart.flutterSdkPath': '.fvm/flutter_sdk',
+          'files.watcherExclude': { '**/.fvm': true },
+        },
+        null,
+        2
+      ) + '\n';
+
+      if (activeProject && firebaseUser) {
+        if (existingFvmrc) {
+          setDraftContents((prev) => ({ ...prev, [existingFvmrc.id]: fvmrcContent }));
+          await setDoc(
+            doc(db, 'projects', activeProject.id, 'files', existingFvmrc.id),
+            { content: fvmrcContent, updatedAt: serverTimestamp() },
+            { merge: true }
+          ).catch(() => {});
+        } else {
+          const fileId = `file-fvmrc-${Date.now()}`;
+          await setDoc(doc(db, 'projects', activeProject.id, 'files', fileId), {
+            id: fileId,
+            projectId: activeProject.id,
+            ownerId: firebaseUser.uid,
+            path: '.fvmrc',
+            name: '.fvmrc',
+            type: 'file',
+            language: 'json',
+            content: fvmrcContent,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          }).catch(() => {});
+        }
+
+        if (!existingVsCode) {
+          const vsId = `file-vscode-${Date.now()}`;
+          await setDoc(doc(db, 'projects', activeProject.id, 'files', vsId), {
+            id: vsId,
+            projectId: activeProject.id,
+            ownerId: firebaseUser.uid,
+            path: '.vscode/settings.json',
+            name: 'settings.json',
+            type: 'file',
+            language: 'json',
+            content: vscodeContent,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          }).catch(() => {});
+        }
+      }
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        `Project now uses Flutter ${targetVer} (Dart ${pairedDartForFlutter(targetVer)}).`,
+        'Updated .fvmrc and linked .fvm/flutter_sdk.',
+      ]);
+      return;
+    }
+
+    if (cmd.startsWith('fvm global ')) {
+      const targetVer = cmd.slice('fvm global '.length).trim();
+      if (!targetVer) {
+        setTerminalLines((prev) => [...prev, `$ ${cmd}`, 'Usage: fvm global <version>']);
+        return;
+      }
+      if (!fvmInstalledSdks.includes(targetVer)) {
+        setFvmInstalledSdks((prev) => [...prev, targetVer]);
+      }
+      setFvmGlobalSdk(targetVer);
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        `Flutter ${targetVer} is now set as Global SDK.`,
+      ]);
+      return;
+    }
+
+    if (cmd === 'fvm flutter --version' || cmd === 'flutter --version') {
+      const pinned = readPinnedFvmVersion();
+      const ver = cmd.startsWith('fvm') ? pinned || fvmGlobalSdk : fvmGlobalSdk;
+      const channel = ver.includes('beta') ? 'beta' : ver === 'main' ? 'main' : 'stable';
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        `Flutter ${ver} • channel ${channel} • ${pinned && cmd.startsWith('fvm') ? '.fvm/flutter_sdk' : 'global SDK'}`,
+        `Tools • Dart ${pairedDartForFlutter(ver)} • DevTools 2.40.2`,
+      ]);
+      return;
+    }
+
+    if (cmd === 'fvm flutter doctor' || cmd === 'fvm flutter doctor -v' || cmd === 'flutter doctor' || cmd === 'flutter doctor -v') {
+      const pinned = readPinnedFvmVersion();
+      const activeSdk = pinned || fvmGlobalSdk;
+      const vscodeSettingsFile = files.find((f) => f.type === 'file' && f.path === '.vscode/settings.json');
+      const hasFvmPathInVsCode = vscodeSettingsFile ? getFileContent(vscodeSettingsFile).includes('.fvm/flutter_sdk') : false;
+      const pubspec = files.find((f) => f.type === 'file' && (f.path === 'pubspec.yaml' || f.name === 'pubspec.yaml'));
+      const verbose = cmd.endsWith('-v');
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        `Doctor summary (to see all details, run fvm flutter doctor -v):`,
+        `[✓] Flutter (${pinned ? `Pinned via .fvmrc: ${pinned}` : `Global: ${activeSdk}`}, Dart ${pairedDartForFlutter(activeSdk)})`,
+        `[✓] Sidekick FVM Cache (${fvmInstalledSdks.length} SDK versions cached)`,
+        hasFvmPathInVsCode
+          ? `[✓] VS Code (.vscode/settings.json -> dart.flutterSdkPath: ".fvm/flutter_sdk")`
+          : `[!] VS Code .vscode/settings.json missing "dart.flutterSdkPath": ".fvm/flutter_sdk"`,
+        pubspec ? `[✓] pubspec.yaml manifest verified` : `[!] pubspec.yaml not found in workspace`,
+        ...(verbose
+          ? [
+              `    • Cache path: ~/.fvm/versions/${activeSdk}`,
+              `    • Installed Extensions: ${installedIds.length} active`,
+            ]
+          : []),
+      ]);
+      return;
+    }
+
+    if (cmd === 'fvm flutter pub get' || cmd === 'flutter pub get') {
+      const pinned = readPinnedFvmVersion() || fvmGlobalSdk;
+      const pubspec = files.find((f) => f.type === 'file' && (f.path === 'pubspec.yaml' || f.name === 'pubspec.yaml'));
+      const pubText = pubspec ? getFileContent(pubspec) : '';
+      const depLines = pubText
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => /^[a-z0-9_]+:\s*\^?[\d.]+/i.test(l) && !l.startsWith('sdk:'));
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        `[${pinned}] Running "flutter pub get" in ${activeProject?.name || 'workspace'}...`,
+        ...(depLines.length > 0 ? depLines.map((d) => `+ ${d}`) : ['+ flutter (sdk)', '+ dart:core (built-in)']),
+        'Got dependencies!',
+      ]);
+      return;
+    }
+
+    if (cmd === 'fvm flutter pub outdated' || cmd === 'flutter pub outdated') {
+      const pinned = readPinnedFvmVersion() || fvmGlobalSdk;
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        `[${pinned}] Checking package constraints in pubspec.yaml...`,
+        'Package Name   Current   Upgradable   Resolvable   Latest',
+        'fvm            3.2.1     3.2.1        3.2.1        3.2.1',
+        'test           1.25.0    1.25.8       1.25.8       1.25.8',
+        'All direct constraints are resolvable with current Dart SDK.',
+      ]);
+      return;
+    }
+
+    if (cmd === 'fvm flutter run' || cmd === 'flutter run') {
+      const pinned = readPinnedFvmVersion() || fvmGlobalSdk;
+      const dartFiles = files.filter((f) => f.type === 'file' && (f.language === 'dart' || f.name.endsWith('.dart')));
+      const targetFile =
+        (activeFile && (activeFile.language === 'dart' || activeFile.name.endsWith('.dart'))
+          ? activeFile
+          : dartFiles.find((f) => f.path === 'bin/main.dart' || f.path === 'lib/main.dart' || f.path === 'main.dart')) ||
+        dartFiles[0];
+
+      if (!targetFile) {
+        setTerminalLines((prev) => [
+          ...prev,
+          `$ ${cmd}`,
+          `[${pinned}] No .dart entry file found in workspace. Run "flutter create my_app" or add bin/main.dart.`,
+        ]);
+        return;
+      }
+
+      const dartMap: Record<string, string> = {};
+      for (const df of dartFiles) {
+        dartMap[df.path] = getFileContent(df);
+      }
+
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        `Launching ${targetFile.path} with Flutter ${pinned} (Dart ${pairedDartForFlutter(pinned)})...`,
+      ]);
+      try {
+        const res = await fetch('/api/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            language: 'dart',
+            code: getFileContent(targetFile),
+            files: dartMap,
+            stdin: stdinValue || undefined,
+            timeoutMs: 3500,
+          }),
+        });
+        const data = await readApiJson<{
+          stdout?: string;
+          stderr?: string;
+          error?: string;
+          runtime?: string;
+          durationMs?: number;
+          exitCode?: number;
+        }>(res);
+        const outLines: string[] = [];
+        if (data.stdout) outLines.push(...String(data.stdout).split('\n'));
+        if (data.stderr) outLines.push(`[stderr] ${data.stderr}`);
+        if (data.error) outLines.push(`[error] ${data.error}`);
+        if (outLines.length === 0) outLines.push('(Finished with no output)');
+        setOutputLines(outLines);
+        setDebugInfo(`Runtime: Flutter ${pinned} (${data.runtime || 'Dart 3'}) | Duration: ${data.durationMs ?? 0}ms | Exit Code: ${data.exitCode ?? 0}`);
+        setTerminalLines((prev) => [
+          ...prev,
+          ...outLines,
+          `[Flutter ${pinned}] Application finished with exit code ${data.exitCode ?? 0} (${data.durationMs ?? 0}ms)`,
+        ]);
+      } catch (err) {
+        setTerminalLines((prev) => [
+          ...prev,
+          `[error] ${err instanceof Error ? err.message : 'FVM Flutter run failed.'}`,
+        ]);
+      }
+      return;
+    }
+
+    if (cmd === 'fvm flutter build apk' || cmd === 'fvm flutter build appbundle') {
+      const pinned = readPinnedFvmVersion() || fvmGlobalSdk;
+      const isBundle = cmd.endsWith('appbundle');
+      const artifact = isBundle
+        ? 'build/app/outputs/bundle/release/app-release.aab'
+        : 'build/app/outputs/flutter-apk/app-release.apk';
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        `[Flutter ${pinned} | Dart ${pairedDartForFlutter(pinned)}] Compiling release artifacts...`,
+        `Running Gradle task '${isBundle ? 'bundleRelease' : 'assembleRelease'}'...`,
+        `✓ Built ${artifact}.`,
+      ]);
+      return;
+    }
+
+    if (cmd.startsWith('flutter create ') && activeProject && firebaseUser) {
+      const rawName = cmd.slice('flutter create '.length).trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      if (!rawName) return;
+      const starterMain = `void main() {\n  print('Flutter Sidekick Project "${rawName}" running on Dart 3!');\n}\n`;
+      const mainId = `file-${Date.now()}-main`;
+      const fvmId = `file-${Date.now()}-fvmrc`;
+      await Promise.all([
+        setDoc(doc(db, 'projects', activeProject.id, 'files', mainId), {
+          id: mainId,
+          projectId: activeProject.id,
+          ownerId: firebaseUser.uid,
+          path: `${rawName}/lib/main.dart`,
+          name: 'main.dart',
+          type: 'file',
+          language: 'dart',
+          content: starterMain,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+        setDoc(doc(db, 'projects', activeProject.id, 'files', fvmId), {
+          id: fvmId,
+          projectId: activeProject.id,
+          ownerId: firebaseUser.uid,
+          path: `${rawName}/.fvmrc`,
+          name: '.fvmrc',
+          type: 'file',
+          language: 'json',
+          content: JSON.stringify({ flutter: fvmGlobalSdk }, null, 2) + '\n',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      ]);
+      openFileTab(mainId);
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        `Created ${rawName}/lib/main.dart and ${rawName}/.fvmrc (Flutter ${fvmGlobalSdk}).`,
+      ]);
+      return;
+    }
+
+    if (cmd === 'sidekick status' || cmd === 'sidekick') {
+      const pinned = readPinnedFvmVersion();
+      const vscodeSettingsFile = files.find((f) => f.type === 'file' && f.path === '.vscode/settings.json');
+      const sdkPathOk = vscodeSettingsFile ? getFileContent(vscodeSettingsFile).includes('.fvm/flutter_sdk') : false;
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        'Flutter Sidekick GUI Status:',
+        `  Workspace:   ${activeProject?.name || 'Local Workspace'}`,
+        `  Pinned SDK:  ${pinned ? `${pinned} (from .fvmrc)` : 'Not pinned — run "fvm use 3.24.5"'}`,
+        `  Global SDK:  ${fvmGlobalSdk}`,
+        `  Cached SDKs: ${fvmInstalledSdks.join(', ')}`,
+        `  VS Code SDK: ${sdkPathOk ? '.fvm/flutter_sdk (Configured)' : 'Needs .vscode/settings.json'}`,
+      ]);
+      return;
+    }
+    if (cmd === 'dart --version' || cmd === 'dart version') {
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        'Dart SDK version: 3.6.0 (stable) on "linux_x64" (Sandbox VM)',
+      ]);
+      return;
+    }
+    if (cmd === 'dart pub get') {
+      const pubspec = files.find((f) => f.type === 'file' && (f.path === 'pubspec.yaml' || f.name === 'pubspec.yaml'));
+      const pubText = pubspec ? getFileContent(pubspec) : '';
+      const depLines = pubText
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => /^[a-z0-9_]+:\s*\^?[\d.]+/i.test(l) && !l.startsWith('sdk:'));
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        'Resolving dependencies...',
+        ...(depLines.length > 0 ? depLines.map((d) => `+ ${d}`) : ['+ dart:core (built-in)']),
+        'Got dependencies!',
+      ]);
+      return;
+    }
+    if (cmd === 'dart analyze') {
+      const dartFiles = files.filter((f) => f.type === 'file' && (f.language === 'dart' || f.name.endsWith('.dart')));
+      if (dartFiles.length === 0) {
+        setTerminalLines((prev) => [...prev, `$ ${cmd}`, 'No .dart files found in workspace.']);
+        return;
+      }
+      const analyzerExts = new Set(activeExtIds);
+      analyzerExts.add('dart-code.dart-code');
+      const issues: WorkspaceDiagnostic[] = [];
+      for (const df of dartFiles) {
+        issues.push(...runExtensionDiagnostics(getFileContent(df), 'dart', df.path, analyzerExts));
+      }
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        `Analyzing ${dartFiles.length} Dart file(s)...`,
+        ...(issues.length === 0
+          ? ['No issues found!']
+          : issues.map((d) => `  ${d.severity.toLowerCase()} • ${d.file}:${d.line}:${d.column} • ${d.message}`)),
+      ]);
+      return;
+    }
+    if (cmd === 'dart format' || cmd.startsWith('dart format ')) {
+      const targetArg = cmd.slice('dart format'.length).trim();
+      const dartFiles = files.filter(
+        (f) =>
+          f.type === 'file' &&
+          (f.language === 'dart' || f.name.endsWith('.dart')) &&
+          (!targetArg || targetArg === '.' || f.path === targetArg || f.name === targetArg)
+      );
+      if (dartFiles.length === 0) {
+        setTerminalLines((prev) => [...prev, `$ ${cmd}`, 'No matching .dart files to format.']);
+        return;
+      }
+      let changedCount = 0;
+      const nextDrafts: Record<string, string> = {};
+      const nextDirtyIds: string[] = [];
+      for (const df of dartFiles) {
+        const cur = getFileContent(df);
+        const formatted = formatCodeWithExtensions(cur, 'dart', editorSettings.tabSize);
+        if (formatted !== cur) {
+          changedCount += 1;
+          nextDrafts[df.id] = formatted;
+          nextDirtyIds.push(df.id);
+          if (activeFile?.id === df.id && editorRef.current) {
+            isApplyingExtEditRef.current = true;
+            editorRef.current.setValue(formatted);
+            isApplyingExtEditRef.current = false;
+          }
+        }
+      }
+      if (changedCount > 0) {
+        setDraftContents((prev) => ({ ...prev, ...nextDrafts }));
+        setDirtyIds((prev) => {
+          const next = new Set(prev);
+          nextDirtyIds.forEach((id) => next.add(id));
+          return next;
+        });
+        setSaveStatus('Unsaved');
+      }
+      setTerminalLines((prev) => [
+        ...prev,
+        `$ ${cmd}`,
+        `Formatted ${dartFiles.length} file(s) (${changedCount} changed).`,
+      ]);
+      return;
+    }
+    if (cmd === 'dart run' || cmd.startsWith('dart run ')) {
+      const targetArg = cmd.slice('dart run'.length).trim();
+      const dartFiles = files.filter((f) => f.type === 'file' && (f.language === 'dart' || f.name.endsWith('.dart')));
+      const targetFile =
+        (targetArg
+          ? dartFiles.find((f) => f.path === targetArg || f.name === targetArg)
+          : activeFile && (activeFile.language === 'dart' || activeFile.name.endsWith('.dart'))
+          ? activeFile
+          : dartFiles.find((f) => f.path === 'bin/main.dart' || f.path === 'main.dart')) || dartFiles[0];
+      if (!targetFile) {
+        setTerminalLines((prev) => [
+          ...prev,
+          `$ ${cmd}`,
+          targetArg ? `Target file "${targetArg}" not found.` : 'No .dart file found in workspace.',
+        ]);
+        return;
+      }
+      const dartMap: Record<string, string> = {};
+      for (const df of dartFiles) {
+        dartMap[df.path] = getFileContent(df);
+      }
+      setTerminalLines((prev) => [...prev, `$ ${cmd}`, `Compiling & running ${targetFile.path}...`]);
+      try {
+        const res = await fetch('/api/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            language: 'dart',
+            code: getFileContent(targetFile),
+            files: dartMap,
+            stdin: stdinValue || undefined,
+            timeoutMs: 3500,
+          }),
+        });
+        const data = await readApiJson<{
+          stdout?: string;
+          stderr?: string;
+          error?: string;
+          runtime?: string;
+          durationMs?: number;
+          exitCode?: number;
+        }>(res);
+        const outLines: string[] = [];
+        if (data.stdout) outLines.push(...String(data.stdout).split('\n'));
+        if (data.stderr) outLines.push(`[stderr] ${data.stderr}`);
+        if (data.error) outLines.push(`[error] ${data.error}`);
+        if (outLines.length === 0) outLines.push('(Finished with no output)');
+        setOutputLines(outLines);
+        setDebugInfo(`Runtime: ${data.runtime || 'Dart 3'} | Duration: ${data.durationMs ?? 0}ms | Exit Code: ${data.exitCode ?? 0}`);
+        setTerminalLines((prev) => [
+          ...prev,
+          ...outLines,
+          `Exited with code ${data.exitCode ?? 0} (${data.durationMs ?? 0}ms)`,
+        ]);
+      } catch (err) {
+        setTerminalLines((prev) => [
+          ...prev,
+          `[error] ${err instanceof Error ? err.message : 'Dart execution failed.'}`,
+        ]);
+      }
       return;
     }
     if (cmd === 'ls') {
@@ -1311,11 +2121,107 @@ export function WorkspacePage() {
         action: () => setShowPreview((p) => !p),
       },
       {
+        id: 'file.quickOpen',
+        category: 'File',
+        label: 'Quick Open File...',
+        shortcut: 'Ctrl+P',
+        action: () => setShowQuickOpen(true),
+      },
+      {
+        id: 'file.autoSave',
+        category: 'File',
+        label: 'Toggle Auto Save',
+        action: () =>
+          persistEditorSettings(
+            (s) => ({ ...s, autoSave: s.autoSave === false }),
+            true
+          ),
+      },
+      {
+        id: 'view.zenMode',
+        category: 'View',
+        label: 'Toggle Zen Mode',
+        shortcut: 'Ctrl+K Z',
+        action: () => setZenMode((z) => !z),
+      },
+      {
+        id: 'view.statusBar',
+        category: 'View',
+        label: 'Toggle Status Bar Visibility',
+        action: () => setShowStatusBar((s) => !s),
+      },
+      {
+        id: 'view.wordWrap',
+        category: 'View',
+        label: 'Toggle Word Wrap',
+        shortcut: 'Alt+Z',
+        action: () =>
+          persistEditorSettings((s) => ({
+            ...s,
+            wordWrap: s.wordWrap === 'on' ? 'off' : 'on',
+          })),
+      },
+      {
+        id: 'view.zoomIn',
+        category: 'View',
+        label: 'Editor Zoom In',
+        shortcut: 'Ctrl+=',
+        action: () =>
+          persistEditorSettings((s) => ({ ...s, fontSize: Math.min(24, s.fontSize + 1) })),
+      },
+      {
+        id: 'view.zoomOut',
+        category: 'View',
+        label: 'Editor Zoom Out',
+        shortcut: 'Ctrl+-',
+        action: () =>
+          persistEditorSettings((s) => ({ ...s, fontSize: Math.max(10, s.fontSize - 1) })),
+      },
+      {
+        id: 'view.zoomReset',
+        category: 'View',
+        label: 'Editor Reset Zoom',
+        shortcut: 'Ctrl+0',
+        action: () => persistEditorSettings((s) => ({ ...s, fontSize: 14 })),
+      },
+      {
+        id: 'edit.gotoLine',
+        category: 'Edit',
+        label: 'Go to Line/Column...',
+        shortcut: 'Ctrl+G',
+        action: () => editorRef.current?.getAction('editor.action.gotoLine')?.run(),
+      },
+      {
+        id: 'edit.commentLine',
+        category: 'Edit',
+        label: 'Toggle Line Comment',
+        shortcut: 'Ctrl+/',
+        action: () => editorRef.current?.getAction('editor.action.commentLine')?.run(),
+      },
+      {
         id: 'run.active',
         category: 'Run',
         label: 'Run Active File',
         shortcut: 'F5',
         action: () => handleRunActive(),
+      },
+      {
+        id: 'run.analyze',
+        category: 'Run',
+        label: 'Analyze Workspace Diagnostics',
+        action: () => handleAnalyzeWorkspace(),
+      },
+      {
+        id: 'help.shortcuts',
+        category: 'Help',
+        label: 'Keyboard Shortcuts Reference',
+        action: () => setShowShortcutsModal(true),
+      },
+      {
+        id: 'help.about',
+        category: 'Help',
+        label: 'About VS Code Workspace',
+        action: () => setShowAboutModal(true),
       },
     ];
 
@@ -1348,6 +2254,8 @@ export function WorkspacePage() {
     saveAllFiles,
     formatActiveDocument,
     handleRunActive,
+    handleAnalyzeWorkspace,
+    persistEditorSettings,
     installedThemeOptions,
     handleApplyColorTheme,
     installedIds,
@@ -1575,10 +2483,18 @@ export function WorkspacePage() {
       {/* VS Code Title / Menu Bar */}
       <header
         ref={menuBarRef}
-        className="h-11 px-2 sm:px-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 relative z-30 w-full overflow-hidden"
+        className="h-11 px-2 sm:px-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 relative z-30 w-full overflow-visible"
       >
-        {/* Left: Brand + Classic VS Code Menus */}
-        <div className="flex items-center gap-1 min-w-0">
+        {/* Hidden File Upload Trigger for File -> Upload File */}
+        <input
+          ref={menuUploadInputRef}
+          type="file"
+          onChange={handleUploadFile}
+          className="hidden"
+        />
+
+        {/* Left: Brand + Full Visual Studio Code Menu Bar */}
+        <div className="flex items-center gap-1 min-w-0 shrink-0">
           <Link
             to="/dashboard"
             title={t('nav.dashboard')}
@@ -1588,273 +2504,188 @@ export function WorkspacePage() {
             <span className="hidden xl:inline">{t('ws.academy')}</span>
           </Link>
 
-          {/* Desktop Menu Bar */}
-          <nav className="hidden md:flex items-center gap-0.5 text-xs text-slate-600 dark:text-slate-300 relative">
-            {(
-              [
-                { id: 'file', label: 'File' },
-                { id: 'edit', label: 'Edit' },
-                { id: 'view', label: 'View' },
-                { id: 'run', label: 'Run' },
-                { id: 'extensions', label: 'Extensions' },
-                { id: 'help', label: 'Help' },
-              ] as const
-            ).map((m) => (
-              <div key={m.id} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setOpenMenu((prev) => (prev === m.id ? null : m.id))}
-                  className={`px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-[#1C2128] whitespace-nowrap shrink-0 ${
-                    openMenu === m.id ? 'bg-slate-200 dark:bg-[#1C2128]' : ''
-                  }`}
-                >
-                  {m.label}
-                </button>
-
-                {openMenu === m.id && (
-                  <div className="absolute left-0 top-full mt-1 w-56 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161B22] shadow-xl py-1 z-50 text-xs">
-                    {m.id === 'file' && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            setShowSidebarDesktop(true);
-                            setSidebarView('explorer');
-                            setNewNodeType('file');
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white flex justify-between"
-                        >
-                          <span>New File</span>
-                          <span className="text-[10px] opacity-70">Explorer</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            setShowSidebarDesktop(true);
-                            setSidebarView('explorer');
-                            setNewNodeType('folder');
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white"
-                        >
-                          New Folder
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            if (activeFile) saveFileById(activeFile.id);
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white flex justify-between"
-                        >
-                          <span>Save</span>
-                          <span className="text-[10px] opacity-70">Ctrl+S</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            saveAllFiles();
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white"
-                        >
-                          Save All
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            handleExportProjectZip();
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white"
-                        >
-                          Export Project (.zip)
-                        </button>
-                      </>
-                    )}
-                    {m.id === 'edit' && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            editorRef.current?.trigger('', 'undo', null);
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white flex justify-between"
-                        >
-                          <span>Undo</span>
-                          <span className="text-[10px] opacity-70">Ctrl+Z</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            editorRef.current?.trigger('', 'redo', null);
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white flex justify-between"
-                        >
-                          <span>Redo</span>
-                          <span className="text-[10px] opacity-70">Ctrl+Y</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            editorRef.current?.getAction('editor.action.startFindReplaceAction')?.run();
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white flex justify-between"
-                        >
-                          <span>Find & Replace</span>
-                          <span className="text-[10px] opacity-70">Ctrl+H</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            formatActiveDocument();
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white flex justify-between"
-                        >
-                          <span>Format Document</span>
-                          <span className="text-[10px] opacity-70">Shift+Alt+F</span>
-                        </button>
-                      </>
-                    )}
-                    {m.id === 'view' && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            setShowCommandPalette(true);
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white flex justify-between"
-                        >
-                          <span>Command Palette...</span>
-                          <span className="text-[10px] opacity-70">Ctrl+Shift+P</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            setShowSidebarDesktop((s) => !s);
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white flex justify-between"
-                        >
-                          <span>Toggle Primary Side Bar</span>
-                          <span className="text-[10px] opacity-70">Ctrl+B</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            setShowBottomPanel((b) => !b);
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white flex justify-between"
-                        >
-                          <span>Toggle Bottom Panel</span>
-                          <span className="text-[10px] opacity-70">Ctrl+J</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            setShowSidebarDesktop(true);
-                            setSidebarView('settings');
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white"
-                        >
-                          Color Theme & Settings
-                        </button>
-                      </>
-                    )}
-                    {m.id === 'run' && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            handleRunActive();
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white flex justify-between"
-                        >
-                          <span>Start Debugging / Run</span>
-                          <span className="text-[10px] opacity-70">F5</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            setShowPreview((p) => !p);
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white"
-                        >
-                          Toggle Live Web Preview
-                        </button>
-                      </>
-                    )}
-                    {m.id === 'extensions' && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            setShowSidebarDesktop(true);
-                            setSidebarView('extensions');
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white flex justify-between"
-                        >
-                          <span>Extensions Marketplace</span>
-                          <span className="text-[10px] opacity-70">Ctrl+Shift+X</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            openExtensionTab('esbenp.prettier-vscode');
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white"
-                        >
-                          Manage Prettier Formatter
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            openExtensionTab('dracula-official.theme-dracula');
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white"
-                        >
-                          Install Dracula Theme
-                        </button>
-                      </>
-                    )}
-                    {m.id === 'help' && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenu(null);
-                            setShowCommandPalette(true);
-                          }}
-                          className="w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white"
-                        >
-                          Show All Commands
-                        </button>
-                        <Link
-                          to="/courses"
-                          className="block w-full px-3 py-1.5 text-left hover:bg-blue-600 hover:text-white"
-                        >
-                          Academy Course Library
-                        </Link>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-          </nav>
+          <WorkspaceMenuBar
+            openMenu={openMenu}
+            setOpenMenu={setOpenMenu}
+            activeFile={activeFile}
+            openTabsCount={openTabIds.length}
+            dirtyCount={dirtyIds.size}
+            running={running}
+            showSidebar={showSidebarDesktop && !zenMode}
+            showBottomPanel={showBottomPanel && !zenMode}
+            showStatusBar={showStatusBar && !zenMode}
+            showPreview={showPreview}
+            zenMode={zenMode}
+            bottomTab={bottomTab}
+            editorSettings={editorSettings}
+            installedIds={installedIds}
+            disabledIds={disabledIds}
+            onNewFile={() => {
+              setZenMode(false);
+              setShowSidebarDesktop(true);
+              setSidebarView('explorer');
+              setNewNodeType('file');
+            }}
+            onNewFolder={() => {
+              setZenMode(false);
+              setShowSidebarDesktop(true);
+              setSidebarView('explorer');
+              setNewNodeType('folder');
+            }}
+            onQuickOpen={() => setShowQuickOpen(true)}
+            onOpenProjectList={() => navigate('/projects')}
+            onTriggerUpload={() => menuUploadInputRef.current?.click()}
+            onSave={() => {
+              if (activeFile) saveFileById(activeFile.id);
+            }}
+            onSaveAs={() => {
+              if (activeFile) setShowSaveAsModal(true);
+            }}
+            onSaveAll={() => saveAllFiles()}
+            onToggleAutoSave={() => {
+              const nextEnabled = editorSettings.autoSave === false;
+              persistEditorSettings((s) => ({ ...s, autoSave: nextEnabled }), true);
+              pushToast({
+                title: nextEnabled ? 'Auto Save enabled' : 'Auto Save disabled',
+                variant: 'info',
+              });
+            }}
+            onRevertFile={handleRevertActiveFile}
+            onCloseEditor={() => handleCloseEditorTab()}
+            onCloseAllEditors={handleCloseAllEditorTabs}
+            onSaveSnapshot={handleSaveSnapshot}
+            onExportZip={handleExportProjectZip}
+            onUndo={() => editorRef.current?.trigger('menu', 'undo', null)}
+            onRedo={() => editorRef.current?.trigger('menu', 'redo', null)}
+            onCut={() => handleEditClipboardAction('cut')}
+            onCopy={() => handleEditClipboardAction('copy')}
+            onPaste={() => handleEditClipboardAction('paste')}
+            onFind={() => editorRef.current?.getAction('actions.find')?.run()}
+            onReplace={() => editorRef.current?.getAction('editor.action.startFindReplaceAction')?.run()}
+            onFindInFiles={() => {
+              setZenMode(false);
+              setShowSidebarDesktop(true);
+              setSidebarView('search');
+              window.setTimeout(() => searchSidebarInputRef.current?.focus(), 40);
+            }}
+            onToggleLineComment={() => editorRef.current?.getAction('editor.action.commentLine')?.run()}
+            onToggleBlockComment={() => editorRef.current?.getAction('editor.action.blockComment')?.run()}
+            onFormatDocument={formatActiveDocument}
+            onSelectAll={() => {
+              const editor = editorRef.current;
+              const model = editor?.getModel();
+              if (editor && model) {
+                editor.setSelection(model.getFullModelRange());
+                editor.focus();
+              }
+            }}
+            onGoToLine={() => editorRef.current?.getAction('editor.action.gotoLine')?.run()}
+            onOpenCommandPalette={() => setShowCommandPalette(true)}
+            onOpenSidebarView={(view) => {
+              setZenMode(false);
+              setShowSidebarDesktop(true);
+              setSidebarView(view);
+            }}
+            onToggleSidebar={() => {
+              setZenMode(false);
+              setShowSidebarDesktop((s) => !s);
+            }}
+            onToggleBottomPanel={() => {
+              setZenMode(false);
+              setShowBottomPanel((b) => !b);
+            }}
+            onToggleStatusBar={() => {
+              setZenMode(false);
+              setShowStatusBar((s) => !s);
+            }}
+            onTogglePreview={() => setShowPreview((p) => !p)}
+            onToggleZenMode={() => setZenMode((z) => !z)}
+            onToggleWordWrap={() =>
+              persistEditorSettings((s) => ({
+                ...s,
+                wordWrap: s.wordWrap === 'on' ? 'off' : 'on',
+              }))
+            }
+            onToggleMinimap={() =>
+              persistEditorSettings((s) => ({ ...s, minimap: !s.minimap }))
+            }
+            onToggleIndentGuides={() =>
+              persistEditorSettings((s) => ({
+                ...s,
+                indentGuides: s.indentGuides === false,
+              }))
+            }
+            onZoomIn={() =>
+              persistEditorSettings((s) => ({
+                ...s,
+                fontSize: Math.min(24, s.fontSize + 1),
+              }))
+            }
+            onZoomOut={() =>
+              persistEditorSettings((s) => ({
+                ...s,
+                fontSize: Math.max(10, s.fontSize - 1),
+              }))
+            }
+            onResetZoom={() =>
+              persistEditorSettings((s) => ({ ...s, fontSize: 14 }))
+            }
+            onOpenBottomTab={(tab) => {
+              setZenMode(false);
+              setShowBottomPanel(true);
+              setBottomTab(tab);
+            }}
+            onStartDebugging={() => {
+              setDebugInfo('Debugging session started...');
+              handleRunActive();
+            }}
+            onRunWithoutDebugging={() => handleRunActive()}
+            onStopExecution={() => {
+              abortRef.current?.abort();
+              setRunning(false);
+              setOutputLines((prev) => [...prev, '[stopped] Execution aborted by user.']);
+            }}
+            onRestartExecution={() => {
+              abortRef.current?.abort();
+              window.setTimeout(() => handleRunActive(), 50);
+            }}
+            onAnalyzeWorkspace={handleAnalyzeWorkspace}
+            onClearConsole={() => {
+              setOutputLines([]);
+              setTerminalLines([]);
+            }}
+            onOpenExtensionTab={openExtensionTab}
+            onInstallOrEnableExtension={(extId) => {
+              const isInstalled = installedIds.includes(extId);
+              if (!isInstalled) {
+                handleInstallExtension(extId);
+              } else {
+                handleToggleDisableExtension(extId);
+              }
+            }}
+            onOpenWelcome={() => setShowWelcomeModal(true)}
+            onOpenKeyboardShortcuts={() => setShowShortcutsModal(true)}
+            onPrintTerminalHelp={() => {
+              setZenMode(false);
+              setShowBottomPanel(true);
+              setBottomTab('terminal');
+              setTerminalLines((prev) => [
+                ...prev,
+                '$ help',
+                'Commands: ls, cat <path>, touch <path>, run, dart --version, dart run, dart analyze, dart format, dart pub get, ext list, git status, save, clear',
+              ]);
+            }}
+            onNavigateCourses={() => navigate('/courses')}
+            onNavigateDartTrack={() => navigate('/courses/course-dart-mastery')}
+            onCheckUpdates={() =>
+              pushToast({
+                title: 'VS Code Workspace Up to Date',
+                description: `Monaco Editor + Dart 3.6 Sandbox + ${VSCODE_EXTENSIONS_CATALOG.length} Marketplace Extensions active.`,
+                variant: 'success',
+              })
+            }
+            onOpenAbout={() => setShowAboutModal(true)}
+          />
         </div>
 
         {/* Center: Command Palette Search Box + Project Switcher */}
@@ -1884,6 +2715,15 @@ export function WorkspacePage() {
 
         {/* Right: Quick Action Controls */}
         <div className="flex items-center gap-1 shrink-0">
+          {zenMode && (
+            <button
+              type="button"
+              onClick={() => setZenMode(false)}
+              className="px-2 py-1 text-[11px] font-semibold rounded border border-blue-500/40 bg-blue-600/10 text-blue-500 hover:bg-blue-600 hover:text-white whitespace-nowrap shrink-0"
+            >
+              Exit Zen Mode
+            </button>
+          )}
           <button
             type="button"
             onClick={running ? () => abortRef.current?.abort() : handleRunActive}
@@ -2008,8 +2848,8 @@ export function WorkspacePage() {
         <div
           style={sidebarInlineStyle}
           className={`${
-            mobilePanel === 'files' ? 'flex w-full' : 'hidden'
-          } ${showSidebarDesktop ? 'lg:flex lg:w-76' : 'lg:hidden'} border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] shrink-0`}
+            mobilePanel === 'files' && !zenMode ? 'flex w-full' : 'hidden'
+          } ${showSidebarDesktop && !zenMode ? 'lg:flex lg:w-76' : 'lg:hidden'} border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] shrink-0`}
         >
           {/* Activity Bar */}
           <div
@@ -2271,6 +3111,7 @@ export function WorkspacePage() {
                   {t('ws.searchWorkspace')}
                 </p>
                 <input
+                  ref={searchSidebarInputRef}
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -2830,7 +3671,7 @@ export function WorkspacePage() {
           </div>
 
           {/* Bottom Panel: Terminal / Output / Problems / Debug Console */}
-          {(showBottomPanel || mobilePanel === 'output') && (
+          {!zenMode && (showBottomPanel || mobilePanel === 'output') && (
             <div
               className={`${
                 mobilePanel === 'output' ? 'flex-1' : 'hidden lg:flex h-44'
@@ -2975,6 +3816,7 @@ export function WorkspacePage() {
       </div>
 
       {/* VS Code Bottom Status Bar */}
+      {showStatusBar && !zenMode && (
       <footer
         style={statusBarInlineStyle}
         className="h-6 px-2.5 bg-[#007ACC] text-white text-[11px] flex items-center justify-between gap-3 shrink-0 select-none"
@@ -3067,12 +3909,66 @@ export function WorkspacePage() {
           </button>
         </div>
       </footer>
+      )}
 
       {/* Command Palette Overlay */}
       <CommandPaletteModal
         open={showCommandPalette}
         commands={paletteCommands}
         onClose={() => setShowCommandPalette(false)}
+      />
+
+      {/* Quick Open File Modal (Ctrl+P) */}
+      <QuickOpenModal
+        open={showQuickOpen}
+        files={files}
+        iconThemeId={editorSettings.iconThemeId}
+        activeExtIds={activeExtIds}
+        onSelectFile={openFileTab}
+        onClose={() => setShowQuickOpen(false)}
+      />
+
+      {/* Save As Modal */}
+      <SaveAsModal
+        open={showSaveAsModal}
+        defaultPath={activeFile ? activeFile.path : ''}
+        onConfirm={handleSaveAsPath}
+        onClose={() => setShowSaveAsModal(false)}
+      />
+
+      {/* Keyboard Shortcuts Reference Modal */}
+      <KeyboardShortcutsModal
+        open={showShortcutsModal}
+        onClose={() => setShowShortcutsModal(false)}
+      />
+
+      {/* Welcome & Quick Start Modal */}
+      <WelcomeTourModal
+        open={showWelcomeModal}
+        onClose={() => setShowWelcomeModal(false)}
+        onNewFile={() => {
+          setShowSidebarDesktop(true);
+          setSidebarView('explorer');
+          setNewNodeType('file');
+        }}
+        onQuickOpen={() => setShowQuickOpen(true)}
+        onOpenExtensions={() => {
+          setShowSidebarDesktop(true);
+          setSidebarView('extensions');
+        }}
+        onOpenCommandPalette={() => setShowCommandPalette(true)}
+        onOpenTerminalHelp={() => {
+          setShowBottomPanel(true);
+          setBottomTab('terminal');
+        }}
+        onNavigateCourses={() => navigate('/courses')}
+      />
+
+      {/* About VS Code Workspace Modal */}
+      <AboutWorkspaceModal
+        open={showAboutModal}
+        installedExtensionsCount={installedIds.length}
+        onClose={() => setShowAboutModal(false)}
       />
     </div>
   );

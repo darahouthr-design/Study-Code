@@ -21,6 +21,11 @@
     font-family: var(--font-mono);
   }
 
+  .font-khmer-fasthand {
+    font-family: 'Khmer OS Fasthand', 'Fasthand', 'Plus Jakarta Sans', 'Noto Sans Khmer', sans-serif;
+    font-weight: 400;
+  }
+
   /* Smooth tactile micro-animations for all buttons & action links across Desktop, Tablet, and Mobile */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -65,6 +70,208 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Futuristic Animated Typography Highlights (Light & Dark Mode Contrast Safe) */
+@keyframes futuristic-spectrum-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes futuristic-beam-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.futuristic-eyebrow-text {
+  background-image: linear-gradient(
+    90deg,
+    #1d4ed8 0%,
+    #0284c7 28%,
+    #4f46e5 55%,
+    #0891b2 80%,
+    #1d4ed8 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: futuristic-spectrum-flow 6.5s ease-in-out infinite;
+}
+
+.dark .futuristic-eyebrow-text {
+  background-image: linear-gradient(
+    90deg,
+    #38bdf8 0%,
+    #60a5fa 28%,
+    #a78bfa 55%,
+    #22d3ee 80%,
+    #38bdf8 100%
+  );
+}
+
+.futuristic-beam-track {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(2, 132, 199, 0.22), rgba(79, 70, 229, 0.14), transparent);
+}
+
+.dark .futuristic-beam-track {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.28), rgba(167, 139, 250, 0.18), transparent);
+}
+
+.futuristic-beam-pulse {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, #0284c7, #6366f1, transparent);
+  animation: futuristic-beam-sweep 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.dark .futuristic-beam-pulse {
+  background: linear-gradient(90deg, transparent, #22d3ee, #60a5fa, #a78bfa, transparent);
+}
+
+.futuristic-headline-text {
+  background-image: linear-gradient(
+    105deg,
+    #0f172a 0%,
+    #1e40af 24%,
+    #0284c7 46%,
+    #4f46e5 68%,
+    #0369a1 85%,
+    #0f172a 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: futuristic-spectrum-flow 8s ease-in-out infinite;
+}
+
+.dark .futuristic-headline-text {
+  background-image: linear-gradient(
+    105deg,
+    #f8fafc 0%,
+    #38bdf8 24%,
+    #60a5fa 46%,
+    #a78bfa 68%,
+    #22d3ee 85%,
+    #f8fafc 100%
+  );
+  filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.16));
+}
+
+.futuristic-subtitle-text {
+  background-image: linear-gradient(
+    95deg,
+    #334155 0%,
+    #1e3a8a 35%,
+    #0f172a 55%,
+    #0369a1 75%,
+    #334155 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: futuristic-spectrum-flow 10s ease-in-out infinite;
+}
+
+.dark .futuristic-subtitle-text {
+  background-image: linear-gradient(
+    95deg,
+    #cbd5e1 0%,
+    #e0f2fe 32%,
+    #93c5fd 55%,
+    #c4b5fd 76%,
+    #cbd5e1 100%
+  );
+}
+
+.futuristic-token-highlight {
+  font-weight: 600;
+  background-image: linear-gradient(
+    90deg,
+    #0284c7 0%,
+    #2563eb 50%,
+    #4f46e5 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  border-bottom: 1.5px solid rgba(2, 132, 199, 0.45);
+  padding-bottom: 1px;
+  animation: futuristic-spectrum-flow 5.5s ease-in-out infinite;
+}
+
+.dark .futuristic-token-highlight {
+  background-image: linear-gradient(
+    90deg,
+    #22d3ee 0%,
+    #60a5fa 50%,
+    #a78bfa 100%
+  );
+  border-bottom-color: rgba(34, 211, 238, 0.55);
+}
+
+.futuristic-metric-1,
+.futuristic-metric-2,
+.futuristic-metric-3,
+.futuristic-metric-4 {
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: futuristic-spectrum-flow 6.5s ease-in-out infinite;
+}
+
+.futuristic-metric-1 {
+  background-image: linear-gradient(95deg, #0f172a 0%, #1d4ed8 38%, #0284c7 70%, #0f172a 100%);
+  animation-delay: 0s;
+}
+.dark .futuristic-metric-1 {
+  background-image: linear-gradient(95deg, #f8fafc 0%, #38bdf8 40%, #60a5fa 72%, #f8fafc 100%);
+  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.2));
+}
+
+.futuristic-metric-2 {
+  background-image: linear-gradient(95deg, #0f172a 0%, #0284c7 38%, #4f46e5 70%, #0f172a 100%);
+  animation-delay: 0.7s;
+}
+.dark .futuristic-metric-2 {
+  background-image: linear-gradient(95deg, #f8fafc 0%, #22d3ee 40%, #818cf8 72%, #f8fafc 100%);
+  filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.2));
+}
+
+.futuristic-metric-3 {
+  background-image: linear-gradient(95deg, #0f172a 0%, #4338ca 38%, #2563eb 70%, #0f172a 100%);
+  animation-delay: 1.4s;
+}
+.dark .futuristic-metric-3 {
+  background-image: linear-gradient(95deg, #f8fafc 0%, #a78bfa 40%, #60a5fa 72%, #f8fafc 100%);
+  filter: drop-shadow(0 0 14px rgba(167, 139, 250, 0.2));
+}
+
+.futuristic-metric-4 {
+  background-image: linear-gradient(95deg, #0f172a 0%, #0d9488 38%, #0284c7 70%, #0f172a 100%);
+  animation-delay: 2.1s;
+}
+.dark .futuristic-metric-4 {
+  background-image: linear-gradient(95deg, #f8fafc 0%, #2dd4bf 40%, #38bdf8 72%, #f8fafc 100%);
+  filter: drop-shadow(0 0 14px rgba(45, 212, 191, 0.2));
 }
 
 /* Subtle developer scrollbars */

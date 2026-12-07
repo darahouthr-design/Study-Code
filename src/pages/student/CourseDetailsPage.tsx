@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, Bookmark, CheckCircle2, Circle, Clock, Play, Terminal } from 'lucide-react';
+import { ArrowRight, Bookmark, CheckCircle2, Circle, Clock, Layers, Play, Terminal } from 'lucide-react';
 import { motion } from 'motion/react';
 import { AppShell } from '../../components/layout/AppShell';
 import { useAcademy } from '../../contexts/AcademyContext';
@@ -9,6 +9,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { readApiJson } from '../../lib/api';
 import { fetchCourseLessonsResilient, getSeedLessonsForCourse } from '../../lib/courseLessons';
 import { COURSE_IMAGES } from '../../data/curriculumSeed';
+import { CourseHighlightMedia } from '../../components/courses/CourseHighlightMedia';
 import type { Exercise, Lesson } from '../../types/academy';
 
 export function CourseDetailsPage() {
@@ -27,7 +28,7 @@ export function CourseDetailsPage() {
   );
   const [challengeCode, setChallengeCode] = useState<Record<string, string>>({});
   const [challengeOutput, setChallengeOutput] = useState<
-    Record<string, { stdout: string; stderr: string; passed?: boolean }>
+    Record<string, { stdout: string; stderr: string; passed?: boolean; previewHtml?: string }>
   >({});
   const [runningId, setRunningId] = useState<string | null>(null);
 
@@ -72,8 +73,48 @@ export function CourseDetailsPage() {
     };
   }, [courseId, isAdmin, deletedSeedsKey]);
 
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.data && event.data.__cmaChallengeLog && event.data.exId) {
+        const exId = String(event.data.exId);
+        const line = String(event.data.text || '');
+        const ex = exercises.find((item) => item.id === exId);
+        setChallengeOutput((prev) => {
+          const cur = prev[exId];
+          if (!cur) return prev;
+          const nextStdout = cur.stdout ? `${cur.stdout}\n${line}` : line;
+          const expected = (ex?.expectedOutput || '').trim();
+          const passed = expected
+            ? nextStdout.split('\n').some((l) => l.trim() === expected) || nextStdout.trim() === expected
+            : cur.passed;
+          return {
+            ...prev,
+            [exId]: { ...cur, stdout: nextStdout, passed },
+          };
+        });
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [exercises]);
+
   const runChallenge = async (ex: Exercise) => {
     const code = challengeCode[ex.id] ?? ex.starterCode;
+    if (ex.language === 'html' || ex.language === 'css') {
+      const hook = `<script>(function(){var send=function(args){try{window.parent.postMessage({__cmaChallengeLog:true,exId:${JSON.stringify(ex.id)},text:args.map(function(a){return typeof a==='object'?JSON.stringify(a):String(a)}).join(' ')},'*')}catch(e){}};var orig=console.log;console.log=function(){send(Array.prototype.slice.call(arguments));if(orig)orig.apply(console,arguments)};})();</script>`;
+      const doc =
+        ex.language === 'css'
+          ? `<!DOCTYPE html><html><head><meta charset="UTF-8" /><style>${code}</style>${hook}</head><body style="padding:16px;font-family:system-ui,sans-serif;"><div class="preview-card">Preview Ready</div></body></html>`
+          : /<head>/i.test(code)
+          ? code.replace(/<head>/i, `<head>${hook}`)
+          : `<!DOCTYPE html><html><head><meta charset="UTF-8" />${hook}</head><body>${code}</body></html>`;
+      const passed = ex.expectedOutput ? code.includes(ex.expectedOutput.trim()) : code.trim().length > 0;
+      setChallengeOutput((prev) => ({
+        ...prev,
+        [ex.id]: { stdout: '', stderr: '', passed, previewHtml: doc },
+      }));
+      return;
+    }
     setRunningId(ex.id);
     try {
       const res = await fetch('/api/execute', {
@@ -202,24 +243,33 @@ export function CourseDetailsPage() {
             )}
 
             {firstLesson && (
-              <div>
+              <div className="flex flex-wrap items-center gap-3">
                 <Link
                   to={`/courses/${course.id}/lessons/${firstLesson.id}`}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all active:scale-95"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all active:scale-95 whitespace-nowrap"
                 >
                   {completedIds.size > 0 ? t('courses.continueCurriculum') : t('courses.startFirstLesson')}
                   <ArrowRight className="w-4 h-4" />
                 </Link>
+                {course.category === 'UX/UI Design' && (
+                  <Link
+                    to="/design-studio"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg border border-violet-300 dark:border-violet-700 bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-900/40 transition-colors whitespace-nowrap"
+                  >
+                    <Layers className="w-4 h-4" />
+                    Figma UX/UI Studio
+                  </Link>
+                )}
               </div>
             )}
           </div>
 
           <div className="lg:col-span-5 bg-slate-900">
-            <img
-              src={course.thumbnailUrl || COURSE_IMAGES.web}
-              alt={course.title}
-              referrerPolicy="no-referrer"
-              className="w-full h-56 lg:h-full object-cover"
+            <CourseHighlightMedia
+              title={course.title}
+              imageUrl={course.thumbnailUrl || COURSE_IMAGES.web}
+              videoUrl={course.highlightVideoUrl}
+              className="w-full h-60 sm:h-72 lg:h-full min-h-[240px]"
             />
           </div>
         </section>
@@ -351,20 +401,32 @@ export function CourseDetailsPage() {
                     />
 
                     {result && (
-                      <div className="rounded-lg bg-[#0D1117] border border-slate-800 p-3 font-mono text-xs space-y-1">
-                        <p
-                          className={`font-semibold ${
-                            result.passed ? 'text-emerald-400' : 'text-amber-400'
-                          }`}
-                        >
-                          {result.passed ? t('courses.testPassed') : t('courses.testFailed')}
-                        </p>
-                        {result.stdout && (
-                          <pre className="text-emerald-300 whitespace-pre-wrap">{result.stdout}</pre>
+                      <div className="space-y-3">
+                        {result.previewHtml && (
+                          <div className="rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden bg-white">
+                            <iframe
+                              title={ex.title}
+                              sandbox="allow-scripts"
+                              srcDoc={result.previewHtml}
+                              className="w-full h-[320px] bg-white"
+                            />
+                          </div>
                         )}
-                        {result.stderr && (
-                          <pre className="text-rose-400 whitespace-pre-wrap">{result.stderr}</pre>
-                        )}
+                        <div className="rounded-lg bg-[#0D1117] border border-slate-800 p-3 font-mono text-xs space-y-1">
+                          <p
+                            className={`font-semibold ${
+                              result.passed ? 'text-emerald-400' : 'text-amber-400'
+                            }`}
+                          >
+                            {result.passed ? t('courses.testPassed') : t('courses.testFailed')}
+                          </p>
+                          {result.stdout && (
+                            <pre className="text-emerald-300 whitespace-pre-wrap">{result.stdout}</pre>
+                          )}
+                          {result.stderr && (
+                            <pre className="text-rose-400 whitespace-pre-wrap">{result.stderr}</pre>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>

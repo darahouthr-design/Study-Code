@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { transpileDartToNodeJs } from './dartRuntime';
 
 const execFileAsync = promisify(execFile);
 
@@ -11,6 +12,7 @@ export interface ExecutionRequest {
   code: string;
   stdin?: string;
   timeoutMs?: number;
+  files?: Record<string, string>;
 }
 
 export interface ExecutionResult {
@@ -269,9 +271,48 @@ export async function executeSandboxedCode(req: ExecutionRequest): Promise<Execu
       };
     }
 
+    if (lang === 'dart') {
+      try {
+        await execFileAsync('which', ['dart']);
+        if (req.files && Object.keys(req.files).length > 0) {
+          for (const [relPath, fileContent] of Object.entries(req.files)) {
+            const safeRel = relPath.replace(/\.\./g, '').replace(/^\/+/, '');
+            if (!safeRel) continue;
+            const fullTarget = path.join(tempDir, safeRel);
+            await fs.mkdir(path.dirname(fullTarget), { recursive: true });
+            await fs.writeFile(fullTarget, fileContent, 'utf8');
+          }
+        }
+        const entry = path.join(tempDir, 'main.dart');
+        await fs.writeFile(entry, code, 'utf8');
+        const res = await runProcess('dart', ['run', entry], tempDir, timeoutMs, req.stdin);
+        return {
+          stdout: sanitizeErrorText(res.stdout, tempDir),
+          stderr: sanitizeErrorText(res.stderr, tempDir),
+          exitCode: res.exitCode,
+          durationMs: Date.now() - startedAt,
+          timedOut: res.timedOut,
+          runtime: 'Dart 3 SDK Native',
+        };
+      } catch {
+        const compiledJs = transpileDartToNodeJs(code, req.files, req.stdin);
+        const entry = path.join(tempDir, 'main.dart.cjs');
+        await fs.writeFile(entry, compiledJs, 'utf8');
+        const res = await runProcess(process.execPath, [entry], tempDir, timeoutMs, req.stdin);
+        return {
+          stdout: sanitizeErrorText(res.stdout, tempDir),
+          stderr: sanitizeErrorText(res.stderr, tempDir),
+          exitCode: res.exitCode,
+          durationMs: Date.now() - startedAt,
+          timedOut: res.timedOut,
+          runtime: 'Dart 3 Sandbox VM',
+        };
+      }
+    }
+
     return {
       stdout: '',
-      stderr: `Server execution for "${lang}" requires a dedicated runtime plugin. HTML, CSS, JavaScript, TypeScript, Python, C, C++, and SQL are active natively.`,
+      stderr: `Server execution for "${lang}" requires a dedicated runtime plugin. HTML, CSS, JavaScript, TypeScript, Python, Dart, C, C++, and SQL are active natively.`,
       exitCode: 1,
       durationMs: Date.now() - startedAt,
       timedOut: false,

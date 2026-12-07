@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, Bookmark, BookmarkCheck, Search, ShoppingBag } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
+import { Button3D } from '../../components/ui/Button3D';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { COURSE_IMAGES, LEARNING_LEVELS, PROGRAMMING_CATEGORIES } from '../../data/curriculumSeed';
+import { CourseHighlightMedia } from '../../components/courses/CourseHighlightMedia';
 
 export function CoursesLibraryPage() {
   const { courses, progress, cart, addToCart, removeFromCart, setCartDrawerOpen, loadingData } =
@@ -183,14 +185,13 @@ export function CoursesLibraryPage() {
                   transition={{ duration: 0.16 }}
                   className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1C2128] overflow-hidden flex flex-col"
                 >
-                  <div className="aspect-[4/3] bg-slate-900 overflow-hidden">
-                    <img
-                      src={course.thumbnailUrl || COURSE_IMAGES.web}
-                      alt={course.title}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
+                  <CourseHighlightMedia
+                    title={course.title}
+                    imageUrl={course.thumbnailUrl || COURSE_IMAGES.web}
+                    videoUrl={course.highlightVideoUrl}
+                    compact
+                    className="aspect-[4/3] w-full"
+                  />
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-2">
                       <p className="text-xs text-slate-500 dark:text-[#8B949E]">
@@ -220,13 +221,16 @@ export function CoursesLibraryPage() {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <Link
+                        <Button3D
                           to={`/courses/${course.id}`}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all active:scale-95 whitespace-nowrap"
+                          variant="primary"
+                          size="sm"
+                          fullWidth
+                          className="flex-1"
+                          trailingIcon={<ArrowRight className="w-3.5 h-3.5" />}
                         >
                           {t('landing.startLearning')}
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
+                        </Button3D>
                         <motion.button
                           type="button"
                           whileHover={{ scale: 1.08 }}

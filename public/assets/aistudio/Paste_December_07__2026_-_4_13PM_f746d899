@@ -1,0 +1,2256 @@
+# មេរៀន៖ រចនាសម្ព័ន្ធ UX/UI (Figma)
+## UX/UI Design Structure with Figma
+
+---
+
+# ជំពូកទី១៖ សេចក្ដីផ្ដើមអំពី UX/UI Design
+
+## ១.១ តើ UX/UI Design ជាអ្វី?
+
+UX/UI Design គឺជាដំណើរការរចនាបទពិសោធន៍ និងរូបរាងរបស់ផលិតផលឌីជីថល ដូចជា៖
+
+- Mobile Application
+- Website
+- Desktop Application
+- Dashboard
+- E-commerce Platform
+- Banking Application
+- Social Media Application
+- Online Learning Platform
+
+UX/UI Design មានផ្នែកសំខាន់ពីរ៖
+
+1. UX (User Experience) — បទពិសោធន៍របស់អ្នកប្រើប្រាស់។
+2. UI (User Interface) — ចំណុចប្រទាក់ និងរូបរាងដែលអ្នកប្រើប្រាស់មើលឃើញ។
+
+UX និង UI មានទំនាក់ទំនងគ្នាយ៉ាងជិតស្និទ្ធ ប៉ុន្តែមិនមែនជារឿងតែមួយនោះទេ។
+
+## ១.២ តើ UX (User Experience) ជាអ្វី?
+
+UX គឺជាការរចនាដំណើរការ និងបទពិសោធន៍ដែលអ្នកប្រើប្រាស់ទទួលបាន នៅពេលប្រើប្រាស់ផលិតផលមួយ។
+
+ឧទាហរណ៍៖
+
+អ្នកប្រើប្រាស់ចង់ទិញទំនិញតាម Mobile App។
+
+ដំណើរការដែលគាត់ត្រូវធ្វើ៖
+
+1. បើកកម្មវិធី។
+2. ស្វែងរកផលិតផល។
+3. ចុចមើលព័ត៌មានផលិតផល។
+4. បន្ថែមផលិតផលទៅក្នុងកន្ត្រក។
+5. បញ្ចូលអាសយដ្ឋាន។
+6. ជ្រើសរើសវិធីបង់ប្រាក់។
+7. បញ្ជាក់ការបញ្ជាទិញ។
+
+UX Designer ត្រូវពិចារណាថា៖
+
+- តើអ្នកប្រើប្រាស់អាចស្វែងរកផលិតផលបានងាយស្រួលដែរឬទេ?
+- តើជំហានបញ្ជាទិញច្រើនពេកដែរឬទេ?
+- តើព័ត៌មានមានភាពច្បាស់លាស់ដែរឬទេ?
+- តើអ្នកប្រើប្រាស់អាចត្រឡប់ទៅជំហានមុនបានដែរឬទេ?
+- តើមានការបង្ហាញកំហុសនៅពេលបញ្ចូលព័ត៌មានខុសដែរឬទេ?
+
+គោលដៅរបស់ UX គឺធ្វើឱ្យផលិតផលមានភាពងាយស្រួល យល់បាន និងមានប្រសិទ្ធភាព។
+
+## ១.៣ តើ UI (User Interface) ជាអ្វី?
+
+UI គឺជាផ្នែកដែលអ្នកប្រើប្រាស់មើលឃើញ និងធ្វើអន្តរកម្មជាមួយវា។
+
+UI រួមមាន៖
+
+- Colors — ពណ៌
+- Typography — អក្សរ
+- Buttons — ប៊ូតុង
+- Icons — រូបតំណាង
+- Images — រូបភាព
+- Cards — កាតព័ត៌មាន
+- Navigation — ប្រព័ន្ធរុករក
+- Forms — ទម្រង់បញ្ចូលទិន្នន័យ
+- Layout — ការរៀបចំទីតាំងធាតុ
+- Spacing — ចន្លោះរវាងធាតុ
+
+ឧទាហរណ៍៖
+
+ប៊ូតុង Login មួយអាចមាន៖
+
+- Background ពណ៌ខៀវ។
+- អក្សរពណ៌ស។
+- Border Radius 8px។
+- Padding 12px។
+- អក្សរទំហំ 16px។
+
+នេះជាការរចនាផ្នែក UI។
+
+## ១.៤ ភាពខុសគ្នារវាង UX និង UI
+
+| UX Design | UI Design |
+|---|---|
+| ផ្ដោតលើបទពិសោធន៍ | ផ្ដោតលើរូបរាង |
+| ដោះស្រាយបញ្ហាអ្នកប្រើ | រៀបចំចំណុចប្រទាក់ |
+| User Research | Color System |
+| User Journey | Typography |
+| Information Architecture | Layout |
+| Wireframe | Visual Design |
+| Usability Testing | UI Components |
+| Interaction Flow | Visual Consistency |
+
+ឧទាហរណ៍៖
+
+បើអ្នកបង្កើតកម្មវិធីធនាគារ៖
+
+- UX គឺធ្វើឱ្យអ្នកប្រើប្រាស់អាចផ្ទេរប្រាក់បានដោយមិនស្មុគស្មាញ។
+- UI គឺធ្វើឱ្យផ្ទាំងផ្ទេរប្រាក់មានពណ៌ អក្សរ ប៊ូតុង និងការរៀបចំស្អាត។
+
+ផលិតផលល្អត្រូវការទាំង UX និង UI។
+
+---
+
+# ជំពូកទី២៖ គោលការណ៍ស្នូលនៃ UX Design
+
+## ២.១ User-Centered Design
+
+User-Centered Design (UCD) គឺជាវិធីសាស្ត្ររចនាដែលដាក់អ្នកប្រើប្រាស់ជាចំណុចកណ្ដាល។
+
+មុនពេលរចនា យើងត្រូវស្វែងយល់ពី៖
+
+- អ្នកប្រើប្រាស់ជានរណា?
+- ពួកគេចង់បានអ្វី?
+- ពួកគេជួបបញ្ហាអ្វី?
+- ពួកគេប្រើឧបករណ៍អ្វី?
+- តើពួកគេមានបទពិសោធន៍បច្ចេកវិទ្យាកម្រិតណា?
+
+ឧទាហរណ៍៖
+
+បើបង្កើត App សម្រាប់មនុស្សចាស់ គួរតែ៖
+
+- ប្រើអក្សរធំ។
+- ប្រើប៊ូតុងដែលមានទំហំគ្រប់គ្រាន់។
+- កុំដាក់មុខងារច្រើនពេកក្នុងផ្ទាំងតែមួយ។
+- ប្រើពាក្យសាមញ្ញ។
+- បង្ហាញសារបញ្ជាក់នៅពេលធ្វើសកម្មភាពសំខាន់។
+
+## ២.២ User Research
+
+User Research គឺជាការសិក្សាស្រាវជ្រាវអំពីអ្នកប្រើប្រាស់។
+
+វិធីសាស្ត្រសំខាន់ៗ៖
+
+### ១. Interview
+
+សម្ភាសអ្នកប្រើប្រាស់ដោយផ្ទាល់។
+
+ឧទាហរណ៍៖
+
+- តើអ្នកប្រើ App ប្រភេទនេះញឹកញាប់ប៉ុណ្ណា?
+- តើអ្វីធ្វើឱ្យអ្នកពិបាកប្រើ?
+- តើអ្នកចង់ឱ្យមានមុខងារអ្វីបន្ថែម?
+
+### ២. Survey
+
+បង្កើតសំណួរដើម្បីប្រមូលព័ត៌មានពីអ្នកប្រើប្រាស់ជាច្រើន។
+
+### ៣. Observation
+
+សង្កេតមើលរបៀបដែលអ្នកប្រើប្រាស់ធ្វើការងារជាក់ស្ដែង។
+
+### ៤. Usability Testing
+
+ឱ្យអ្នកប្រើប្រាស់សាកល្បងផលិតផល ហើយសង្កេតមើលថាតើពួកគេអាចប្រើបានងាយស្រួលឬអត់។
+
+## ២.៣ User Persona
+
+User Persona គឺជាតួអង្គតំណាងឱ្យក្រុមអ្នកប្រើប្រាស់គោលដៅ។
+
+ឧទាហរណ៍៖
+
+**ឈ្មោះ៖ សុភា**
+
+- អាយុ៖ ២៥ ឆ្នាំ
+- មុខរបរ៖ បុគ្គលិកការិយាល័យ
+- គោលដៅ៖ ចង់ទិញទំនិញតាមអនឡាញបានលឿន។
+- បញ្ហា៖ មិនចូលចិត្ត App ដែលមានជំហានច្រើន។
+- ឧបករណ៍៖ Android Smartphone។
+
+Persona ជួយឱ្យ Designer មានការយល់ដឹងច្បាស់អំពីអ្នកប្រើប្រាស់ដែលខ្លួនកំពុងរចនាឱ្យ។
+
+## ២.៤ User Journey Map
+
+User Journey Map គឺជាផែនទីបង្ហាញពីដំណើរការដែលអ្នកប្រើប្រាស់ឆ្លងកាត់ ដើម្បីសម្រេចគោលដៅមួយ។
+
+ឧទាហរណ៍៖ ការទិញទំនិញតាម App។
+
+| ជំហាន | សកម្មភាព | អារម្មណ៍ | បញ្ហាអាចកើតឡើង |
+|---|---|---|---|
+| 1 | បើក App | ចាប់អារម្មណ៍ | App ដំណើរការយឺត |
+| 2 | ស្វែងរកទំនិញ | រំពឹងទុក | ស្វែងរកមិនឃើញ |
+| 3 | មើលផលិតផល | ពេញចិត្ត | រូបភាពមិនច្បាស់ |
+| 4 | បន្ថែមទៅកន្ត្រក | រីករាយ | មិនដឹងថាបានបន្ថែមឬអត់ |
+| 5 | បង់ប្រាក់ | បារម្ភ | មិនច្បាស់ពីស្ថានភាពបង់ប្រាក់ |
+
+UX Designer ប្រើផែនទីនេះដើម្បីរកឃើញបញ្ហា និងកែលម្អបទពិសោធន៍។
+
+## ២.៥ Information Architecture (IA)
+
+Information Architecture គឺជាការរៀបចំព័ត៌មាន និងមុខងាររបស់កម្មវិធីឱ្យមានរចនាសម្ព័ន្ធច្បាស់លាស់។
+
+ឧទាហរណ៍៖ E-commerce App
+
+```text
+E-Commerce App
+│
+├── Home
+│   ├── Banner
+│   ├── Categories
+│   └── Featured Products
+│
+├── Search
+│   ├── Search Input
+│   ├── Filters
+│   └── Results
+│
+├── Cart
+│   ├── Product List
+│   ├── Quantity
+│   └── Checkout
+│
+├── Orders
+│   ├── Pending
+│   ├── Shipping
+│   └── Completed
+│
+└── Profile
+    ├── Personal Information
+    ├── Address
+    └── Settings
+```
+
+រចនាសម្ព័ន្ធនេះជួយឱ្យអ្នកប្រើប្រាស់យល់ថា មុខងារនីមួយៗស្ថិតនៅទីណា។
+
+## ២.៦ User Flow
+
+User Flow គឺជាដំណើរការបង្ហាញពីផ្លូវដែលអ្នកប្រើប្រាស់ធ្វើដំណើរឆ្លងកាត់ក្នុងកម្មវិធី។
+
+ឧទាហរណ៍៖ Login Flow
+
+```text
+Start
+  |
+  v
+Login Screen
+  |
+  v
+Enter Email & Password
+  |
+  v
+Validate Input
+  |
+  +---- Invalid ----> Show Error
+  |                       |
+  |                       v
+  |                  Try Again
+  |
+  +---- Valid ------> Dashboard
+```
+
+User Flow ជួយឱ្យ Designer គិតពីស្ថានភាពផ្សេងៗ មិនមែនត្រឹមតែផ្ទាំងធម្មតាមួយប៉ុណ្ណោះទេ។
+
+---
+
+# ជំពូកទី៣៖ គោលការណ៍ស្នូលនៃ UI Design
+
+## ៣.១ Visual Hierarchy
+
+Visual Hierarchy គឺជាការរៀបចំធាតុឱ្យអ្នកប្រើប្រាស់ដឹងថា តើអ្វីសំខាន់ជាងគេ។
+
+វិធីបង្កើត Visual Hierarchy៖
+
+- ប្រើទំហំអក្សរខុសគ្នា។
+- ប្រើពណ៌ដើម្បីបង្ហាញសារៈសំខាន់។
+- ប្រើទម្ងន់អក្សរ (Font Weight)។
+- ប្រើចន្លោះរវាងធាតុ។
+- ប្រើទីតាំងដើម្បីដឹកនាំភ្នែក។
+
+ឧទាហរណ៍៖
+
+```text
+Welcome Back!
+
+Sign in to continue
+
+[ Email Address          ]
+
+[ Password               ]
+
+[       LOGIN            ]
+
+Forgot Password?
+```
+
+ពាក្យ Welcome Back គួរមានទំហំធំជាងអត្ថបទពន្យល់។
+
+ប៊ូតុង LOGIN គួរមានភាពលេចធ្លោជាងតំណ Forgot Password។
+
+## ៣.២ Color Theory
+
+Color Theory គឺជាគោលការណ៍ប្រើប្រាស់ពណ៌ក្នុងការរចនា។
+
+ពណ៌មានឥទ្ធិពលលើអារម្មណ៍ និងការយល់ឃើញរបស់អ្នកប្រើប្រាស់។
+
+ពណ៌ទូទៅ៖
+
+| ពណ៌ | អារម្មណ៍ ឬការប្រើប្រាស់ទូទៅ |
+|---|---|
+| Blue | ទំនុកចិត្ត ស្ថិរភាព |
+| Green | ជោគជ័យ ធម្មជាតិ |
+| Red | ការព្រមាន កំហុស |
+| Yellow | ការយកចិត្តទុកដាក់ |
+| Black | ភាពរឹងមាំ ភាពទំនើប |
+| White | ភាពស្អាត និងសាមញ្ញ |
+| Purple | ភាពច្នៃប្រឌិត |
+
+ឧទាហរណ៍ Color Palette៖
+
+```text
+Primary:       #2563EB
+Secondary:     #7C3AED
+Success:       #16A34A
+Warning:       #F59E0B
+Error:         #DC2626
+Background:    #F8FAFC
+Surface:       #FFFFFF
+Text Primary:  #0F172A
+Text Secondary:#64748B
+Border:        #E2E8F0
+```
+
+មិនគួរជ្រើសរើសពណ៌ដោយគ្មានប្រព័ន្ធទេ។ គួរបង្កើត Color System ដើម្បីឱ្យគ្រប់ផ្ទាំងមានភាពស៊ីសង្វាក់គ្នា។
+
+## ៣.៣ Typography
+
+Typography គឺជាការរៀបចំ និងប្រើប្រាស់អក្សរក្នុង UI។
+
+ធាតុសំខាន់ៗ៖
+
+- Font Family
+- Font Size
+- Font Weight
+- Line Height
+- Letter Spacing
+- Text Alignment
+
+ឧទាហរណ៍៖
+
+| ប្រភេទ | ទំហំគំរូ |
+|---|---:|
+| Display | 40px |
+| H1 | 32px |
+| H2 | 24px |
+| H3 | 20px |
+| Body Large | 18px |
+| Body | 16px |
+| Caption | 12px |
+
+សម្រាប់កម្មវិធីដែលមានភាសាខ្មែរ ត្រូវជ្រើសរើស Font ដែលគាំទ្រអក្សរខ្មែរបានល្អ។
+
+គួរពិនិត្យមើល៖
+
+- រូបរាងអក្សរ។
+- ចន្លោះបន្ទាត់។
+- ភាពងាយស្រួលក្នុងការអាន។
+- ការបង្ហាញអក្សរខ្មែរនៅលើឧបករណ៍ផ្សេងៗ។
+
+## ៣.៤ Spacing System
+
+Spacing គឺជាចន្លោះរវាងធាតុនៅក្នុង UI។
+
+ប្រព័ន្ធដែលពេញនិយមគឺ 8-point spacing system។
+
+ឧទាហរណ៍៖
+
+```text
+4px
+8px
+16px
+24px
+32px
+40px
+48px
+64px
+```
+
+ហេតុអ្វីត្រូវប្រើ Spacing System?
+
+1. ធ្វើឱ្យការរចនាមានសណ្ដាប់ធ្នាប់។
+2. ងាយស្រួលកែប្រែ។
+3. ធ្វើឱ្យ Layout មានភាពស៊ីសង្វាក់គ្នា។
+4. ជួយឱ្យ Developer អនុវត្តតាម Design បានងាយ។
+
+## ៣.៥ Alignment
+
+Alignment គឺជាការតម្រឹមទីតាំងធាតុ។
+
+ប្រភេទសំខាន់ៗ៖
+
+- Left Alignment
+- Center Alignment
+- Right Alignment
+- Top Alignment
+- Bottom Alignment
+
+ឧទាហរណ៍៖
+
+Form ដែលមាន Label និង Input គួរតម្រឹមឱ្យមានទិសដៅដូចគ្នា ដើម្បីឱ្យងាយអាន។
+
+## ៣.៦ Contrast
+
+Contrast គឺជាភាពខុសគ្នារវាងធាតុ ដូចជា ពណ៌ ទំហំ ឬទម្ងន់អក្សរ។
+
+ឧទាហរណ៍៖
+
+- អក្សរពណ៌ខ្មៅលើផ្ទៃពណ៌ស។
+- ប៊ូតុងពណ៌ខៀវលើ Background ពណ៌ស។
+- Heading ធំជាង Body Text។
+
+Contrast ជួយឱ្យ UI មានភាពច្បាស់លាស់ និងងាយស្រួលប្រើ។
+
+## ៣.៧ Consistency
+
+Consistency គឺជាការរក្សារូបរាង និងអាកប្បកិរិយារបស់ធាតុឱ្យមានស្តង់ដារដូចគ្នា។
+
+ឧទាហរណ៍៖
+
+បើប៊ូតុង Primary មាន៖
+
+- ពណ៌ខៀវ។
+- Border Radius 8px។
+- Height 48px។
+
+គួរប្រើលក្ខណៈដូចគ្នានៅគ្រប់ផ្ទាំងដែលត្រូវការប៊ូតុង Primary។
+
+---
+
+# ជំពូកទី៤៖ ស្គាល់ Figma
+
+## ៤.១ តើ Figma ជាអ្វី?
+
+Figma គឺជាឧបករណ៍រចនាឌីជីថលដែលប្រើសម្រាប់៖
+
+- UI Design
+- UX Design
+- Wireframing
+- Prototyping
+- Design Systems
+- Collaboration
+- Design Handoff
+
+Figma អាចប្រើតាម Browser និងកម្មវិធី Desktop។
+
+វាអនុញ្ញាតឱ្យអ្នករចនាជាច្រើននាក់ធ្វើការលើឯកសារតែមួយ និងផ្ដល់មតិយោបល់បាន។
+
+## ៤.២ ផ្នែកសំខាន់ៗនៃ Figma Interface
+
+Figma មានផ្នែកសំខាន់ៗដូចជា៖
+
+### ១. Toolbar
+
+ជាផ្នែកដែលមានឧបករណ៍សម្រាប់បង្កើត និងកែប្រែ Design។
+
+ឧបករណ៍សំខាន់ៗ៖
+
+- Move Tool
+- Frame Tool
+- Shape Tools
+- Pen Tool
+- Text Tool
+- Hand Tool
+- Comment Tool
+
+### ២. Layers Panel
+
+បង្ហាញបញ្ជីធាតុទាំងអស់នៅក្នុង Design។
+
+ឧទាហរណ៍៖
+
+```text
+Login Screen
+│
+├── Background
+├── Logo
+├── Heading
+├── Email Field
+│   ├── Label
+│   └── Input
+├── Password Field
+│   ├── Label
+│   └── Input
+└── Login Button
+```
+
+Layers Panel ជួយឱ្យយើងជ្រើសរើស កែប្រែ និងរៀបចំធាតុបានងាយស្រួល។
+
+### ៣. Canvas
+
+Canvas គឺជាផ្ទៃធ្វើការដែលយើងដាក់ Design នៅលើវា។
+
+### ៤. Properties Panel
+
+ជាផ្នែកសម្រាប់កែប្រែលក្ខណៈរបស់ Object ដែលបានជ្រើសរើស។
+
+ឧទាហរណ៍៖
+
+- Width
+- Height
+- Position
+- Fill
+- Stroke
+- Corner Radius
+- Effects
+- Typography
+- Auto Layout
+- Constraints
+
+### ៥. Pages
+
+Pages ជួយបែងចែក Design តាមផ្នែក។
+
+ឧទាហរណ៍៖
+
+```text
+Project
+│
+├── 01 - Research
+├── 02 - Wireframes
+├── 03 - UI Design
+├── 04 - Components
+├── 05 - Prototype
+└── 06 - Design Handoff
+```
+
+---
+
+# ជំពូកទី៥៖ មូលដ្ឋានគ្រឹះនៃ Figma
+
+## ៥.១ Frame
+
+Frame គឺជាធាតុ Container សម្រាប់ផ្ទុក Object ផ្សេងៗ។
+
+Frame អាចប្រើសម្រាប់បង្កើត៖
+
+- Mobile Screen
+- Website Page
+- Button
+- Card
+- Navigation Bar
+- Form
+
+ឧទាហរណ៍៖
+
+បង្កើត Frame ទំហំ 390 × 844 សម្រាប់ Mobile Screen។
+
+```text
+Mobile Frame
+Width: 390
+Height: 844
+```
+
+បន្ទាប់មកដាក់៖
+
+- Logo
+- Heading
+- Input
+- Button
+- Navigation
+
+ចំណុចសំខាន់៖ Frame មានសមត្ថភាពពិសេសដូចជា Auto Layout, Constraints, Layout Grids និង Prototyping ដែល Group ធម្មតាមិនមានដូចគ្នាទាំងអស់នោះទេ។
+
+## ៥.២ Group
+
+Group គឺជាការដាក់ Object ច្រើនឱ្យក្លាយជាក្រុមតែមួយ។
+
+ឧទាហរណ៍៖
+
+```text
+Group: Social Icon
+│
+├── Circle
+└── Icon
+```
+
+Group មានប្រយោជន៍សម្រាប់ការរៀបចំធាតុ ប៉ុន្តែបើចង់បង្កើត Layout ដែលឆ្លើយតបទៅនឹង Content គួរប្រើ Frame និង Auto Layout។
+
+## ៥.៣ Layers
+
+Layers គឺជាស្រទាប់នៃ Object នីមួយៗ។
+
+ប្រភេទ Layer រួមមាន៖
+
+- Text Layer
+- Shape Layer
+- Image Layer
+- Frame Layer
+- Component Instance
+- Vector Layer
+
+គួរដាក់ឈ្មោះ Layer ឱ្យមានន័យ។
+
+មិនគួរប្រើឈ្មោះដូចជា៖
+
+```text
+Rectangle 1
+Rectangle 2
+Frame 4
+Text 12
+```
+
+គួរប្រើ៖
+
+```text
+Primary Button
+Login Heading
+Email Input
+Profile Avatar
+Product Image
+```
+
+## ៥.៤ Constraints
+
+Constraints កំណត់របៀបដែល Object នៅខាងក្នុង Frame ឆ្លើយតបទៅនឹងការប្ដូរទំហំរបស់ Parent Frame។
+
+ឧទាហរណ៍៖
+
+ប៊ូតុងមួយនៅផ្នែកខាងស្ដាំនៃ Frame អាចកំណត់ឱ្យវានៅជាប់ខាងស្ដាំ នៅពេល Frame ពង្រីក។
+
+Constraints ទូទៅ៖
+
+- Left
+- Right
+- Left and Right
+- Center
+- Top
+- Bottom
+- Top and Bottom
+- Scale
+
+ប្រើ Constraints ដើម្បីគ្រប់គ្រងទីតាំងរបស់ Object នៅពេល Frame ផ្លាស់ប្ដូរទំហំ។
+
+## ៥.៥ Layout Grid
+
+Layout Grid ជួយរៀបចំទីតាំងធាតុឱ្យមានសណ្ដាប់ធ្នាប់។
+
+ប្រភេទ៖
+
+- Grid
+- Columns
+- Rows
+
+ឧទាហរណ៍ Website៖
+
+```text
+Desktop Width: 1440px
+Columns: 12
+Margin: 80px
+Gutter: 24px
+```
+
+Layout Grid ជួយឱ្យ Designer រៀបចំ Content តាមប្រព័ន្ធជួរឈរ និងបង្កើត Layout ដែលមានភាពស៊ីសង្វាក់គ្នា។
+
+---
+
+# ជំពូកទី៦៖ Wireframe Design
+
+## ៦.១ តើ Wireframe ជាអ្វី?
+
+Wireframe គឺជាគំនូរព្រាងនៃរចនាសម្ព័ន្ធ UI មុនពេលដាក់ពណ៌ និងរចនាបែបចុងក្រោយ។
+
+Wireframe ផ្ដោតលើ៖
+
+- ទីតាំងធាតុ។
+- រចនាសម្ព័ន្ធផ្ទាំង។
+- លំដាប់ព័ត៌មាន។
+- Navigation។
+- User Flow។
+
+មិនចាំបាច់ផ្ដោតលើពណ៌ និងរូបភាពលម្អិតទេ។
+
+## ៦.២ Low-Fidelity Wireframe
+
+Low-Fidelity គឺជា Wireframe ដែលមានភាពសាមញ្ញ។
+
+ឧទាហរណ៍៖
+
+```text
++---------------------------+
+|           LOGO            |
++---------------------------+
+|                           |
+|       Welcome Back        |
+|                           |
+|  +---------------------+  |
+|  | Email               |  |
+|  +---------------------+  |
+|                           |
+|  +---------------------+  |
+|  | Password            |  |
+|  +---------------------+  |
+|                           |
+|  +---------------------+  |
+|  |       LOGIN         |  |
+|  +---------------------+  |
+|                           |
+|      Forgot Password?     |
++---------------------------+
+```
+
+## ៦.៣ High-Fidelity Wireframe
+
+High-Fidelity មានព័ត៌មានលម្អិតជាង Low-Fidelity។
+
+វាអាចមាន៖
+
+- ពណ៌។
+- Font។
+- រូបភាព។
+- Icons។
+- Buttons។
+- Cards។
+- Spacing។
+- UI Components។
+
+High-Fidelity ជិតស្និទ្ធនឹង UI ចុងក្រោយ។
+
+## ៦.៤ ហេតុអ្វីត្រូវធ្វើ Wireframe មុន?
+
+1. ជួយរៀបចំគំនិត។
+2. ជួយរកបញ្ហាមុនពេលចំណាយពេលលើ Visual Design។
+3. ងាយស្រួលពិភាក្សាជាមួយក្រុម។
+4. កាត់បន្ថយការកែប្រែធំៗនៅពេលក្រោយ។
+5. ជួយបញ្ជាក់ User Flow។
+
+---
+
+# ជំពូកទី៧៖ Auto Layout ក្នុង Figma
+
+## ៧.១ តើ Auto Layout ជាអ្វី?
+
+Auto Layout គឺជាមុខងារដែលជួយរៀបចំធាតុដោយស្វ័យប្រវត្តិទៅតាមទំហំ និង Content។
+
+ឧទាហរណ៍៖
+
+ប៊ូតុងមួយមានអក្សរ Login។
+
+បើអ្នកប្ដូរអក្សរទៅជា Continue to Dashboard ប៊ូតុងអាចពង្រីកតាម Content ដោយមិនចាំបាច់កែទំហំដោយដៃជានិច្ច។
+
+## ៧.២ របៀបបង្កើត Auto Layout
+
+ជំហាន៖
+
+1. ជ្រើសរើស Object មួយ ឬច្រើន។
+2. ចុច Shift + A។
+3. Figma បង្កើត Auto Layout Frame។
+4. កំណត់ Direction។
+5. កំណត់ Padding។
+6. កំណត់ Spacing។
+7. កំណត់ Alignment។
+8. កំណត់ Resizing។
+
+## ៧.៣ Auto Layout Direction
+
+មាន Flow សំខាន់ៗ៖
+
+### Horizontal
+
+រៀបចំធាតុពីឆ្វេងទៅស្ដាំ។
+
+ឧទាហរណ៍៖
+
+```text
+[ Icon ]  [ Home ]  [ Search ]  [ Profile ]
+```
+
+### Vertical
+
+រៀបចំធាតុពីលើចុះក្រោម។
+
+ឧទាហរណ៍៖
+
+```text
+Heading
+Paragraph
+Input
+Button
+```
+
+### Grid
+
+រៀបចំធាតុជាជួរឈរ និងជួរដេក។
+
+ឧទាហរណ៍៖
+
+```text
+[ Card 1 ] [ Card 2 ]
+[ Card 3 ] [ Card 4 ]
+```
+
+## ៧.៤ Padding
+
+Padding គឺជាចន្លោះខាងក្នុងរបស់ Container។
+
+ឧទាហរណ៍៖
+
+```text
+Button
+Padding Left: 16px
+Padding Right: 16px
+Padding Top: 12px
+Padding Bottom: 12px
+```
+
+## ៧.៥ Spacing Between Items
+
+Spacing Between Items គឺជាចន្លោះរវាង Object នៅក្នុង Auto Layout។
+
+ឧទាហរណ៍៖
+
+```text
+Item 1
+  16px
+Item 2
+  16px
+Item 3
+```
+
+## ៧.៦ Hug Contents
+
+Hug Contents មានន័យថា Frame ពង្រីក ឬបង្រួមទៅតាមទំហំ Content របស់វា។
+
+ឧទាហរណ៍៖
+
+បើ Text មានប្រវែងខ្លី Button នឹងតូចតាម Content។
+
+បើ Text វែង Button នឹងធំឡើងតាម Content និង Padding ដែលបានកំណត់។
+
+## ៧.៧ Fill Container
+
+Fill Container មានន័យថា Child Object ពង្រីកដើម្បីបំពេញទំហំទំនេរដែល Parent Container អនុញ្ញាត។
+
+ឧទាហរណ៍៖
+
+```text
+Parent Frame: 360px
+
+[ Input Field ---------------- ]
+```
+
+Input Field អាចពង្រីកដើម្បីបំពេញទទឹងដែល Parent ផ្ដល់ឱ្យ។
+
+## ៧.៨ Fixed Size
+
+Fixed Size គឺជាការកំណត់ទំហំថេរ។
+
+ឧទាហរណ៍៖
+
+```text
+Icon:
+Width: 24px
+Height: 24px
+```
+
+## ៧.៩ ឧទាហរណ៍បង្កើត Button ដោយ Auto Layout
+
+```text
+Button
+│
+└── Text: Continue
+```
+
+កំណត់៖
+
+```text
+Direction: Horizontal
+Padding Horizontal: 24px
+Padding Vertical: 12px
+Spacing: 8px
+Corner Radius: 8px
+Width: Hug Contents
+Height: Hug Contents
+```
+
+អត្ថប្រយោជន៍៖
+
+- មិនចាំបាច់កែទំហំដោយដៃជានិច្ច។
+- Text អាចប្ដូរបាន។
+- ងាយបង្កើត Button ច្រើនប្រភេទ។
+- ជួយឱ្យ Layout ឆ្លើយតបទៅនឹង Content។
+
+---
+
+# ជំពូកទី៨៖ Components និង Variants
+
+## ៨.១ តើ Component ជាអ្វី?
+
+Component គឺជា UI Element ដែលអាចយកទៅប្រើឡើងវិញបាន។
+
+ឧទាហរណ៍៖
+
+- Button
+- Input Field
+- Checkbox
+- Radio Button
+- Navigation Bar
+- Card
+- Modal
+- Avatar
+
+បើអ្នកបង្កើត Button មួយ ហើយចង់ប្រើវានៅ 20 ផ្ទាំង អ្នកអាចបង្កើត Component មួយ ហើយប្រើ Instance របស់វាច្រើនកន្លែង។
+
+## ៨.២ Main Component
+
+Main Component គឺជាធាតុដើមដែលកំណត់រចនាសម្ព័ន្ធ និងលក្ខណៈរបស់ Component។
+
+ឧទាហរណ៍៖
+
+```text
+Primary Button
+```
+
+វាជាប្រភពដើមសម្រាប់បង្កើត Instance។
+
+## ៨.៣ Instance
+
+Instance គឺជាការប្រើប្រាស់ច្បាប់ចម្លងរបស់ Main Component។
+
+ឧទាហរណ៍៖
+
+```text
+Main Component
+    |
+    +---- Instance 1
+    |
+    +---- Instance 2
+    |
+    +---- Instance 3
+```
+
+នៅពេលកែប្រែ Main Component ការកែប្រែអាចឆ្លុះបញ្ចាំងទៅ Instance ផ្សេងៗ។
+
+## ៨.៤ របៀបបង្កើត Component
+
+1. បង្កើត UI Element។
+2. ជ្រើសរើស Object។
+3. ចុច Create Component។
+4. ដាក់ឈ្មោះ Component។
+5. ប្រើ Instance នៅកន្លែងផ្សេងៗ។
+
+Shortcut ទូទៅ៖
+
+```text
+Ctrl + Alt + K (Windows)
+Option + Command + K (macOS)
+```
+
+Shortcut អាចខុសគ្នាតាមការកំណត់ និងកំណែរបស់កម្មវិធី។
+
+## ៨.៥ Variants
+
+Variants គឺជាការរៀបចំ Component ដែលមានរូបរាង ឬស្ថានភាពខុសគ្នា ឱ្យស្ថិតក្នុង Component Set តែមួយ។
+
+ឧទាហរណ៍ Button៖
+
+```text
+Button
+│
+├── Primary
+├── Secondary
+├── Outline
+└── Danger
+```
+
+ឬបែងចែកតាម State៖
+
+```text
+Button
+│
+├── Default
+├── Hover
+├── Pressed
+├── Disabled
+└── Loading
+```
+
+## ៨.៦ Component Properties
+
+Component Properties ជួយឱ្យយើងកែប្រែលក្ខណៈរបស់ Instance បានងាយស្រួល។
+
+ប្រភេទសំខាន់ៗ៖
+
+- Boolean Property
+- Text Property
+- Instance Swap Property
+- Variant Property
+
+ឧទាហរណ៍៖
+
+Button Component អាចមាន៖
+
+```text
+Label: Sign In
+Show Icon: True
+Variant: Primary
+Size: Large
+State: Default
+```
+
+នេះជួយឱ្យ Component មានភាពបត់បែន និងអាចប្រើឡើងវិញបានច្រើន។
+
+---
+
+# ជំពូកទី៩៖ Design System
+
+## ៩.១ តើ Design System ជាអ្វី?
+
+Design System គឺជាប្រព័ន្ធស្តង់ដារដែលកំណត់ពីរបៀបរចនា និងប្រើប្រាស់ UI របស់ផលិតផលមួយ។
+
+វារួមមាន៖
+
+- Design Principles
+- Color System
+- Typography System
+- Spacing System
+- Icon System
+- Components
+- Layout Rules
+- Interaction Patterns
+- Documentation
+
+## ៩.២ Design Tokens
+
+Design Tokens គឺជាតម្លៃរចនាដែលត្រូវបានកំណត់ជាស្តង់ដារ និងប្រើឡើងវិញ។
+
+ឧទាហរណ៍៖
+
+```text
+color.primary = #2563EB
+color.success = #16A34A
+color.error = #DC2626
+
+spacing.1 = 4px
+spacing.2 = 8px
+spacing.3 = 16px
+spacing.4 = 24px
+
+radius.small = 4px
+radius.medium = 8px
+radius.large = 16px
+```
+
+ជំនួសឱ្យការបញ្ចូលតម្លៃពណ៌ និងចន្លោះដោយដៃរាល់ពេល យើងប្រើ Token ដែលបានកំណត់រួច។
+
+## ៩.៣ Styles
+
+Styles ជួយរក្សាទុកលក្ខណៈរចនាដែលអាចប្រើឡើងវិញ។
+
+ឧទាហរណ៍៖
+
+### Color Styles
+
+```text
+Primary / Blue
+Secondary / Purple
+Success / Green
+Error / Red
+```
+
+### Text Styles
+
+```text
+Heading / H1
+Heading / H2
+Body / Regular
+Body / Medium
+Caption / Small
+```
+
+### Effect Styles
+
+```text
+Shadow / Small
+Shadow / Medium
+Shadow / Large
+```
+
+## ៩.៤ Variables
+
+Variables ក្នុង Figma អាចរក្សាទុកតម្លៃដែលអាចប្រើឡើងវិញ និងកែប្រែតាម Collection ឬ Mode។
+
+ឧទាហរណ៍៖
+
+```text
+Collection: Colors
+
+Primary:
+  Light Mode: #2563EB
+  Dark Mode:  #60A5FA
+
+Background:
+  Light Mode: #FFFFFF
+  Dark Mode:  #0F172A
+```
+
+Modes អាចប្រើសម្រាប់គ្រប់គ្រង Theme ផ្សេងៗ ដូចជា៖
+
+- Light Mode
+- Dark Mode
+
+Variables ក៏អាចប្រើសម្រាប់៖
+
+- Spacing
+- Radius
+- Typography-related values
+- Dimensions
+- Other reusable values
+
+## ៩.៥ Component Library
+
+Component Library គឺជាបណ្ណាល័យដែលផ្ទុក Component ដែលក្រុមការងារអាចយកទៅប្រើប្រាស់ឡើងវិញ។
+
+ឧទាហរណ៍៖
+
+```text
+Design System
+│
+├── Buttons
+│   ├── Primary
+│   ├── Secondary
+│   └── Danger
+│
+├── Inputs
+│   ├── Text Input
+│   ├── Password Input
+│   └── Search Input
+│
+├── Navigation
+│   ├── Top Navigation
+│   └── Bottom Navigation
+│
+├── Cards
+│   ├── Product Card
+│   └── Profile Card
+│
+└── Feedback
+    ├── Alert
+    ├── Toast
+    └── Modal
+```
+
+Design System ជួយកាត់បន្ថយភាពខុសគ្នារវាងផ្ទាំង និងធ្វើឱ្យការងារក្រុមមានប្រសិទ្ធភាព។
+
+---
+
+# ជំពូកទី១០៖ Responsive UI Design
+
+## ១០.១ Responsive Design ជាអ្វី?
+
+Responsive Design គឺជាការរចនា UI ដែលអាចសម្របខ្លួនទៅតាមទំហំអេក្រង់ផ្សេងៗ។
+
+ឧទាហរណ៍៖
+
+- Mobile
+- Tablet
+- Laptop
+- Desktop
+
+Website មួយមិនគួររចនាសម្រាប់អេក្រង់ Desktop តែមួយនោះទេ។
+
+## ១០.២ Breakpoints
+
+Breakpoint គឺជាចំណុចទំហំអេក្រង់ដែល Layout ផ្លាស់ប្ដូររចនាសម្ព័ន្ធ។
+
+ឧទាហរណ៍គំរូ៖
+
+| ប្រភេទ | ទទឹងគំរូ |
+|---|---:|
+| Mobile | 0–599px |
+| Tablet | 600–1023px |
+| Desktop | 1024px ឡើងទៅ |
+
+ទាំងនេះគ្រាន់តែជាតម្លៃគំរូ មិនមែនជាស្តង់ដារដាច់ខាតទេ។ Breakpoint គួរជ្រើសរើសតាម Content និងតម្រូវការផលិតផល។
+
+## ១០.៣ Responsive Layout Example
+
+Desktop៖
+
+```text
++------------------------------------------+
+| Logo       Home   Products   Contact     |
++------------------------------------------+
+|                                          |
+| Sidebar       Main Content               |
+|                                          |
+|               [Card] [Card]              |
+|               [Card] [Card]              |
+|                                          |
++------------------------------------------+
+```
+
+Mobile៖
+
+```text
++----------------------+
+| Logo          Menu   |
++----------------------+
+|                      |
+| Main Content         |
+|                      |
+|       [Card]         |
+|                      |
+|       [Card]         |
+|                      |
+|       [Card]         |
++----------------------+
+```
+
+នៅលើ Mobile Sidebar អាចត្រូវបានលាក់ ឬប្ដូរទៅជា Drawer។
+
+## ១០.៤ គោលការណ៍ Responsive
+
+1. កុំប្រើទំហំថេរគ្រប់ធាតុ។
+2. ប្រើ Auto Layout។
+3. ប្រើ Fill Container និង Hug Contents តាមស្ថានភាព។
+4. ប្រើ Constraints។
+5. ពិនិត្យ Text Wrapping។
+6. គិតពីទំហំរូបភាព។
+7. សាកល្បងលើទំហំអេក្រង់ច្រើន។
+
+ចំណាំ៖ Figma គឺជាឧបករណ៍សម្រាប់រៀបចំ និងសាកល្បង Design។ ការធ្វើឱ្យ Website ឆ្លើយតបបានពិតប្រាកដនៅ Browser ត្រូវការការអនុវត្ត CSS និង Code ផងដែរ។
+
+---
+
+# ជំពូកទី១១៖ Prototyping ក្នុង Figma
+
+## ១១.១ តើ Prototype ជាអ្វី?
+
+Prototype គឺជាគំរូអន្តរកម្មដែលធ្វើឱ្យ Design អាចចុច និងផ្លាស់ប្ដូរផ្ទាំងបាន ដូចជាកម្មវិធីពិត។
+
+ឧទាហរណ៍៖
+
+- ចុច Login ដើម្បីទៅ Dashboard។
+- ចុច Product ដើម្បីទៅ Product Detail។
+- ចុច Menu ដើម្បីបើក Drawer។
+- ចុច Back ដើម្បីត្រឡប់ទៅផ្ទាំងមុន។
+
+## ១១.២ Prototype Connection
+
+Prototype Connection គឺជាការភ្ជាប់រវាង Frame ពីរ ឬច្រើន។
+
+ឧទាហរណ៍៖
+
+```text
+Login Screen
+     |
+     | Click Login
+     v
+Dashboard Screen
+     |
+     | Click Profile
+     v
+Profile Screen
+```
+
+## ១១.៣ Triggers
+
+Trigger គឺជាសកម្មភាពដែលធ្វើឱ្យ Prototype ដំណើរការ។
+
+ប្រភេទទូទៅ៖
+
+- On Click
+- On Drag
+- While Hovering
+- While Pressing
+- On Key/Gamepad
+
+ការមាន Trigger ច្រើនប្រភេទជួយឱ្យយើងសាកល្បង Interaction ផ្សេងៗ។
+
+## ១១.៤ Actions
+
+Action គឺជាសកម្មភាពដែល Prototype អនុវត្តបន្ទាប់ពី Trigger កើតឡើង។
+
+ឧទាហរណ៍៖
+
+- Navigate To
+- Open Overlay
+- Close Overlay
+- Back
+- Scroll To
+- Change To
+
+## ១១.៥ Animation
+
+Animation ជួយធ្វើឱ្យការផ្លាស់ប្ដូររវាងផ្ទាំងមានភាពរលូន។
+
+ប្រភេទ៖
+
+- Instant
+- Dissolve
+- Smart Animate
+- Move In
+- Move Out
+- Push
+- Slide
+
+គួរប្រើ Animation តាមគោលបំណង មិនគួរប្រើច្រើនពេករហូតរំខានអ្នកប្រើប្រាស់ទេ។
+
+## ១១.៦ Smart Animate
+
+Smart Animate អាចជួយបង្កើតចលនារវាង Layer ដែលមានឈ្មោះ និងរចនាសម្ព័ន្ធសមស្របគ្នា។
+
+ឧទាហរណ៍៖
+
+Frame A៖
+
+```text
+Circle Position: X = 50
+```
+
+Frame B៖
+
+```text
+Circle Position: X = 200
+```
+
+បើរៀបចំ Layer ឱ្យសមស្រប Smart Animate អាចបង្ហាញចលនារបស់ Circle ពីទីតាំងដើមទៅទីតាំងថ្មី។
+
+## ១១.៧ Overlay
+
+Overlay គឺជាផ្ទាំងដែលបង្ហាញពីលើផ្ទាំងបច្ចុប្បន្ន។
+
+ឧទាហរណ៍៖
+
+- Dialog
+- Modal
+- Dropdown
+- Popup
+- Menu
+
+---
+
+# ជំពូកទី១២៖ Accessibility ក្នុង UX/UI
+
+## ១២.១ Accessibility ជាអ្វី?
+
+Accessibility គឺជាការរចនាផលិតផលឱ្យមនុស្សដែលមានសមត្ថភាព និងតម្រូវការផ្សេងៗគ្នាអាចប្រើប្រាស់បាន។
+
+ឧទាហរណ៍៖
+
+- អ្នកដែលមើលឃើញពិបាក។
+- អ្នកដែលមានបញ្ហាក្នុងការបែងចែកពណ៌។
+- អ្នកដែលប្រើ Keyboard ជំនួស Mouse។
+- អ្នកដែលប្រើ Screen Reader។
+
+## ១២.២ Color Contrast
+
+អក្សរត្រូវមានភាពខុសគ្នាច្បាស់លាស់ពី Background។
+
+ស្តង់ដារ WCAG 2.2 ជាទូទៅណែនាំ៖
+
+- Text ធម្មតា៖ Contrast Ratio យ៉ាងតិច 4.5:1។
+- Text ធំ៖ Contrast Ratio យ៉ាងតិច 3:1។
+- UI Components និង Graphic Objects សំខាន់ៗ៖ ជាទូទៅ 3:1 ទល់នឹងពណ៌ជិតខាង។
+
+កុំប្រើពណ៌តែមួយដើម្បីបង្ហាញស្ថានភាព។ ឧទាហរណ៍ Error គួរមាន Icon និងសារពន្យល់ផងដែរ។
+
+## ១២.៣ Touch Target
+
+ប៊ូតុងលើ Mobile ត្រូវមានទំហំគ្រប់គ្រាន់សម្រាប់ការចុច។
+
+គោលការណ៍ WCAG 2.2 មានកម្រិត Target Size (Minimum) 24 × 24 CSS pixels ក្នុងលក្ខខណ្ឌដែលបានកំណត់ និងមានករណីលើកលែង។ សម្រាប់ការរចនាដែលងាយចុច គួរពិចារណាប្រើទំហំប្រហែល 44–48px ឬធំជាងនេះតាមបរិបទ។
+
+## ១២.៤ Typography Accessibility
+
+- ប្រើអក្សរដែលងាយអាន។
+- កុំប្រើអក្សរតូចពេក។
+- រក្សាចន្លោះបន្ទាត់ឱ្យសមស្រប។
+- កុំប្រើអក្សរពណ៌ស្រាលពេក។
+- កុំដាក់អត្ថបទច្រើនពេកក្នុងផ្ទាំងតែមួយ។
+
+## ១២.៥ Form Accessibility
+
+Form គួរមាន៖
+
+- Label ច្បាស់លាស់។
+- Error Message ដែលពន្យល់បាន។
+- Required Field Indicator។
+- Keyboard Navigation។
+- Focus State។
+- Hint Text នៅពេលចាំបាច់។
+
+ឧទាហរណ៍៖
+
+```text
+Email Address *
+
+[                         ]
+
+Please enter a valid email address.
+```
+
+---
+
+# ជំពូកទី១៣៖ រចនាសម្ព័ន្ធ UI សម្រាប់ Mobile App
+
+## ១៣.១ Mobile App Structure
+
+កម្មវិធី Mobile App ទូទៅអាចមានរចនាសម្ព័ន្ធ៖
+
+```text
+Mobile Application
+│
+├── Splash Screen
+├── Onboarding
+├── Authentication
+│   ├── Login
+│   ├── Register
+│   └── Forgot Password
+│
+├── Main Application
+│   ├── Home
+│   ├── Search
+│   ├── Notifications
+│   └── Profile
+│
+├── Details
+│   ├── Product Details
+│   └── User Details
+│
+└── Settings
+    ├── Account
+    ├── Language
+    └── Theme
+```
+
+## ១៣.២ Splash Screen
+
+Splash Screen គឺជាផ្ទាំងដំបូងដែលបង្ហាញនៅពេលបើក App។
+
+វាអាចមាន៖
+
+- Logo
+- App Name
+- Loading Indicator
+
+## ១៣.៣ Onboarding Screen
+
+Onboarding គឺជាផ្ទាំងណែនាំអ្នកប្រើប្រាស់អំពីមុខងារសំខាន់ៗរបស់ App។
+
+ឧទាហរណ៍៖
+
+```text
+Welcome to ShopApp
+
+Discover thousands of products.
+
+[ Illustration ]
+
+[ Next ]
+[ Skip ]
+```
+
+## ១៣.៤ Authentication Screen
+
+Authentication មានផ្ទាំង៖
+
+- Login
+- Register
+- Forgot Password
+- Verify OTP
+- Reset Password
+
+## ១៣.៥ Home Screen
+
+Home Screen គឺជាផ្ទាំងសំខាន់សម្រាប់បង្ហាញមុខងារ និងព័ត៌មានសំខាន់ៗ។
+
+វាអាចមាន៖
+
+- App Bar
+- Search Bar
+- Banner
+- Categories
+- Featured Products
+- Bottom Navigation
+
+## ១៣.៦ Bottom Navigation
+
+Bottom Navigation ជួយឱ្យអ្នកប្រើប្រាស់ផ្លាស់ប្ដូរទៅកាន់ផ្នែកសំខាន់ៗ។
+
+ឧទាហរណ៍៖
+
+```text
+Home | Search | Cart | Profile
+```
+
+គួរជ្រើសរើសតែផ្នែកសំខាន់ៗ មិនដាក់ជម្រើសច្រើនពេកទេ។
+
+---
+
+# ជំពូកទី១៤៖ រចនាសម្ព័ន្ធ UI សម្រាប់ Website
+
+## ១៤.១ Website Structure
+
+Website ទូទៅអាចមាន៖
+
+```text
+Website
+│
+├── Header
+│   ├── Logo
+│   ├── Navigation
+│   └── CTA Button
+│
+├── Hero Section
+│   ├── Heading
+│   ├── Description
+│   └── Main Image
+│
+├── Features Section
+│
+├── Services Section
+│
+├── Testimonials
+│
+├── Pricing Section
+│
+├── FAQ
+│
+└── Footer
+    ├── Links
+    ├── Contact
+    └── Social Media
+```
+
+## ១៤.២ Header
+
+Header ជាផ្នែកខាងលើរបស់ Website។
+
+ជាទូទៅមាន៖
+
+- Logo
+- Navigation Links
+- Search
+- Login
+- CTA Button
+
+## ១៤.៣ Hero Section
+
+Hero Section គឺជាផ្នែកដំបូងដែលអ្នកប្រើប្រាស់ឃើញនៅលើ Website។
+
+វាអាចមាន៖
+
+- Main Heading
+- Supporting Text
+- Call-to-Action
+- Hero Image
+
+## ១៤.៤ Cards
+
+Card គឺជាផ្ទាំងសម្រាប់បង្ហាញព័ត៌មានមួយក្រុម។
+
+ឧទាហរណ៍៖
+
+```text
++----------------------+
+|      Product Image   |
+|                      |
+| Product Name         |
+| Product Description |
+| Price: $25           |
+|                      |
+| [ Add to Cart ]      |
++----------------------+
+```
+
+## ១៤.៥ Footer
+
+Footer ស្ថិតនៅផ្នែកខាងក្រោមរបស់ Website។
+
+អាចមាន៖
+
+- About
+- Contact
+- Privacy Policy
+- Terms of Service
+- Social Media
+- Copyright
+
+---
+
+# ជំពូកទី១៥៖ Workflow ពេញលេញនៃ UX/UI Design
+
+ដំណើរការរចនាផលិតផលមួយអាចបែងចែកជាដំណាក់កាលដូចខាងក្រោម។
+
+## Phase 1: Understand the Problem
+
+ស្វែងយល់ពីបញ្ហាដែលផលិតផលត្រូវដោះស្រាយ។
+
+សំណួរ៖
+
+- តើផលិតផលនេះសម្រាប់អ្នកណា?
+- តើអ្នកប្រើប្រាស់ជួបបញ្ហាអ្វី?
+- តើផលិតផលត្រូវមានគោលដៅអ្វី?
+- តើមានដែនកំណត់អ្វីខ្លះ?
+
+## Phase 2: Research
+
+ធ្វើការស្រាវជ្រាវ៖
+
+- User Interview
+- Survey
+- Competitor Analysis
+- User Observation
+
+## Phase 3: Define
+
+កំណត់៖
+
+- User Persona
+- User Needs
+- User Problems
+- Product Goals
+- Success Criteria
+
+## Phase 4: Information Architecture
+
+រៀបចំ៖
+
+- Sitemap
+- Navigation Structure
+- Content Hierarchy
+- User Flow
+
+## Phase 5: Wireframing
+
+បង្កើត Low-Fidelity Wireframe របស់ផ្ទាំងសំខាន់ៗ។
+
+## Phase 6: UI Design
+
+បង្កើត៖
+
+- Color System
+- Typography
+- Layout
+- Components
+- Icons
+- Images
+- Design Tokens
+
+## Phase 7: Prototyping
+
+ភ្ជាប់ Frame និងបង្កើត Interaction។
+
+## Phase 8: Usability Testing
+
+ឱ្យអ្នកប្រើប្រាស់សាកល្បង Prototype។
+
+សង្កេតមើល៖
+
+- តើពួកគេអាចសម្រេចគោលដៅបានដែរឬទេ?
+- តើពួកគេយល់ពីប៊ូតុងដែរឬទេ?
+- តើពួកគេជួបការលំបាកនៅកន្លែងណា?
+- តើមានអ្វីដែលគួរកែលម្អ?
+
+## Phase 9: Iteration
+
+កែប្រែ Design តាមមតិយោបល់ និងលទ្ធផល Testing។
+
+## Phase 10: Developer Handoff
+
+ប្រគល់ Design ទៅកាន់ Developer ដោយមាន៖
+
+- Final UI Screens
+- Components
+- Typography
+- Color Values
+- Spacing
+- Assets
+- Interaction Notes
+- Responsive Behavior
+
+---
+
+# ជំពូកទី១៦៖ អនុវត្តគម្រោងពិត — បង្កើត E-Commerce Mobile App
+
+ក្នុងជំពូកនេះ យើងនឹងអនុវត្តការបង្កើត Design សម្រាប់កម្មវិធីលក់ទំនិញតាមអនឡាញ។
+
+## ១៦.១ កំណត់គោលដៅគម្រោង
+
+ឈ្មោះគម្រោង៖ ShopApp
+
+គោលដៅ៖
+
+បង្កើត Mobile App ដែលអនុញ្ញាតឱ្យអ្នកប្រើប្រាស់៖
+
+- មើលផលិតផល។
+- ស្វែងរកផលិតផល។
+- មើលព័ត៌មានផលិតផល។
+- បន្ថែមទៅកន្ត្រក។
+- បញ្ជាទិញ។
+- មើលប្រវត្តិការបញ្ជាទិញ។
+
+## ១៦.២ រៀបចំ Pages ក្នុង Figma
+
+បង្កើត Pages ដូចខាងក្រោម៖
+
+```text
+ShopApp Project
+│
+├── 01 - Research
+├── 02 - User Flow
+├── 03 - Wireframes
+├── 04 - Design System
+├── 05 - Mobile UI
+├── 06 - Prototype
+└── 07 - Developer Handoff
+```
+
+## ១៦.៣ បង្កើត Color System
+
+```text
+Primary: #2563EB
+Secondary: #7C3AED
+Success: #16A34A
+Error: #DC2626
+Background: #F8FAFC
+Surface: #FFFFFF
+Text: #0F172A
+Muted: #64748B
+Border: #E2E8F0
+```
+
+## ១៦.៤ បង្កើត Typography
+
+```text
+Display: 32px / Bold
+Heading 1: 28px / Bold
+Heading 2: 24px / SemiBold
+Heading 3: 20px / SemiBold
+Body: 16px / Regular
+Caption: 12px / Regular
+Button: 16px / SemiBold
+```
+
+## ១៦.៥ បង្កើត Spacing System
+
+```text
+4px
+8px
+12px
+16px
+24px
+32px
+40px
+48px
+64px
+```
+
+## ១៦.៦ បង្កើត Components
+
+បង្កើត៖
+
+```text
+Components
+│
+├── Button
+│   ├── Primary
+│   ├── Secondary
+│   └── Disabled
+│
+├── Input
+│   ├── Default
+│   ├── Focus
+│   └── Error
+│
+├── Product Card
+├── Category Item
+├── Search Bar
+├── Bottom Navigation
+└── Header
+```
+
+## ១៦.៧ បង្កើត Screens
+
+គម្រោង ShopApp ត្រូវមានផ្ទាំង៖
+
+1. Splash Screen
+2. Onboarding Screen
+3. Login Screen
+4. Register Screen
+5. Home Screen
+6. Search Screen
+7. Product Details Screen
+8. Cart Screen
+9. Checkout Screen
+10. Order Success Screen
+11. Profile Screen
+
+## ១៦.៨ បង្កើត User Flow
+
+```text
+Splash
+  |
+  v
+Onboarding
+  |
+  v
+Login
+  |
+  v
+Home
+  |
+  v
+Product Details
+  |
+  v
+Add to Cart
+  |
+  v
+Cart
+  |
+  v
+Checkout
+  |
+  v
+Order Success
+```
+
+## ១៦.៩ បង្កើត Prototype
+
+ភ្ជាប់ Frame តាមលំដាប់៖
+
+- Splash → Onboarding
+- Onboarding → Login
+- Login → Home
+- Home → Product Details
+- Product Details → Cart
+- Cart → Checkout
+- Checkout → Order Success
+
+បន្ទាប់មកចូល Prototype Preview ដើម្បីសាកល្បងការចុច និងផ្លាស់ប្ដូរផ្ទាំង។
+
+---
+
+# ជំពូកទី១៧៖ រៀបចំ Figma File ឱ្យមានវិជ្ជាជីវៈ
+
+## ១៧.១ Naming Convention
+
+ដាក់ឈ្មោះ Frame និង Layer ឱ្យមានន័យ។
+
+ឧទាហរណ៍៖
+
+```text
+Mobile / Login
+Mobile / Home
+Mobile / Product Details
+Mobile / Checkout
+Desktop / Home
+Desktop / Pricing
+```
+
+## ១៧.២ Component Naming
+
+ប្រើឈ្មោះដែលបង្ហាញប្រភេទ និងមុខងារ។
+
+```text
+Button/Primary
+Button/Secondary
+Input/Default
+Input/Error
+Card/Product
+Navigation/Bottom
+```
+
+## ១៧.៣ File Organization
+
+គួររៀបចំ File ដូចជា៖
+
+```text
+Project
+│
+├── Research
+├── Wireframes
+├── UI Design
+├── Design System
+├── Prototype
+└── Handoff
+```
+
+## ១៧.៤ Version Management
+
+ពេលធ្វើការកែប្រែធំៗ គួរមានការកត់ត្រា៖
+
+- Version Name
+- Date
+- Changes
+- Designer
+- Review Status
+
+ឧទាហរណ៍៖
+
+```text
+Version 1.0
+Initial UI Design
+
+Version 1.1
+Updated Login Form
+
+Version 1.2
+Improved Mobile Navigation
+```
+
+---
+
+# ជំពូកទី១៨៖ Design Handoff ទៅ Developer
+
+## ១៨.១ តើ Design Handoff ជាអ្វី?
+
+Design Handoff គឺជាដំណើរការប្រគល់ Design និងព័ត៌មានបច្ចេកទេសទៅ Developer ដើម្បីអនុវត្តទៅជាកម្មវិធីពិត។
+
+## ១៨.២ ព័ត៌មានដែលត្រូវប្រគល់
+
+### ១. Layout Information
+
+```text
+Screen Width: 390px
+Screen Height: 844px
+Horizontal Padding: 16px
+Vertical Spacing: 24px
+```
+
+### ២. Color Information
+
+```text
+Primary: #2563EB
+Background: #F8FAFC
+Text: #0F172A
+```
+
+### ៣. Typography Information
+
+```text
+Heading: 24px / SemiBold
+Body: 16px / Regular
+Caption: 12px / Regular
+```
+
+### ៤. Component Information
+
+បញ្ជាក់ថា Component នីមួយៗមាន៖
+
+- Default State
+- Hover State (សម្រាប់ឧបករណ៍ដែលគាំទ្រ)
+- Focus State
+- Disabled State
+- Loading State
+- Error State
+
+### ៥. Assets
+
+រៀបចំ៖
+
+- Logo
+- Icons
+- Images
+- Illustrations
+- Other Graphics
+
+Export Assets តាមទម្រង់ដែល Developer ត្រូវការ ដូចជា SVG, PNG ឬ JPG។
+
+## ១៨.៣ ការទំនាក់ទំនងរវាង Designer និង Developer
+
+Designer ត្រូវពន្យល់៖
+
+- តើប៊ូតុងនេះធ្វើអ្វី?
+- តើចុចហើយទៅផ្ទាំងណា?
+- តើ Form មាន Validation អ្វីខ្លះ?
+- តើ Layout ប្រែប្រួលយ៉ាងដូចម្ដេចនៅ Mobile និង Desktop?
+- តើមាន Loading ឬ Error State ដែរឬទេ?
+
+Developer មិនគួរត្រូវទាយពីអាកប្បកិរិយារបស់ UI នោះទេ។
+
+---
+
+# ជំពូកទី១៩៖ កំហុសដែលអ្នកចាប់ផ្ដើមរៀន UX/UI ជួបញឹកញាប់
+
+## ១៩.១ ចាប់ផ្ដើមរចនាដោយមិនស្រាវជ្រាវ
+
+បញ្ហា៖ Design អាចមើលទៅស្អាត ប៉ុន្តែមិនដោះស្រាយបញ្ហាអ្នកប្រើប្រាស់។
+
+ដំណោះស្រាយ៖ ធ្វើ Research និងកំណត់ User Needs ជាមុន។
+
+## ១៩.២ ប្រើពណ៌ច្រើនពេក
+
+បញ្ហា៖ UI មើលទៅរញ៉េរញ៉ៃ។
+
+ដំណោះស្រាយ៖ បង្កើត Color System និងកំណត់ពណ៌តាមតួនាទី។
+
+## ១៩.៣ ប្រើ Font ច្រើនប្រភេទពេក
+
+បញ្ហា៖ ធ្វើឱ្យ UI បាត់បង់ភាពស៊ីសង្វាក់គ្នា។
+
+ដំណោះស្រាយ៖ ជ្រើសរើស Font Family តិចប្រភេទ និងបង្កើត Typography Scale។
+
+## ១៩.៤ មិនប្រើ Auto Layout
+
+បញ្ហា៖ ការកែប្រែ Content ត្រូវចំណាយពេលច្រើន។
+
+ដំណោះស្រាយ៖ ប្រើ Auto Layout សម្រាប់ Button, Card, Form និង Navigation។
+
+## ១៩.៥ មិនប្រើ Components
+
+បញ្ហា៖ មានប៊ូតុង ឬ Input ដែលមើលទៅខុសគ្នា។
+
+ដំណោះស្រាយ៖ បង្កើត Component និងប្រើ Instance។
+
+## ១៩.៦ មិនគិតពី Responsive Design
+
+បញ្ហា៖ Design ស្អាតនៅ Desktop ប៉ុន្តែមិនសមនឹង Mobile។
+
+ដំណោះស្រាយ៖ រចនា និងពិនិត្យលើទំហំអេក្រង់ផ្សេងៗ។
+
+## ១៩.៧ មិនធ្វើ Usability Testing
+
+បញ្ហា៖ Designer គិតថា UI ងាយប្រើ ប៉ុន្តែអ្នកប្រើប្រាស់ពិតប្រាកដអាចជួបបញ្ហា។
+
+ដំណោះស្រាយ៖ សាកល្បងជាមួយអ្នកប្រើប្រាស់ និងកែលម្អតាមលទ្ធផល។
+
+---
+
+# ជំពូកទី២០៖ ផ្លូវរៀន UX/UI Design ពីដំបូងដល់កម្រិតជំនាញ
+
+## Level 1: Foundation
+
+រៀន៖
+
+- UX និង UI
+- User-Centered Design
+- Color Theory
+- Typography
+- Spacing
+- Alignment
+- Visual Hierarchy
+
+គោលដៅ៖ យល់ពីគោលការណ៍រចនា។
+
+## Level 2: Figma Basics
+
+រៀន៖
+
+- Frames
+- Groups
+- Layers
+- Shapes
+- Text
+- Images
+- Constraints
+- Layout Grids
+
+គោលដៅ៖ អាចបង្កើត UI សាមញ្ញបាន។
+
+## Level 3: Intermediate Figma
+
+រៀន៖
+
+- Auto Layout
+- Components
+- Instances
+- Variants
+- Component Properties
+- Styles
+- Variables
+
+គោលដៅ៖ អាចបង្កើត UI ដែលមានប្រព័ន្ធ។
+
+## Level 4: UX Process
+
+រៀន៖
+
+- User Research
+- User Persona
+- User Journey
+- Information Architecture
+- User Flow
+- Wireframing
+- Usability Testing
+
+គោលដៅ៖ អាចរចនាដោយផ្អែកលើបញ្ហាអ្នកប្រើប្រាស់។
+
+## Level 5: Advanced Design
+
+រៀន៖
+
+- Design Systems
+- Responsive Design
+- Accessibility
+- Advanced Prototyping
+- Interaction Design
+- Design Handoff
+
+គោលដៅ៖ អាចបង្កើតផលិតផលដែលមានគុណភាព និងសមស្របសម្រាប់ការអភិវឌ្ឍពិតប្រាកដ។
+
+## Level 6: Portfolio
+
+បង្កើតគម្រោងសម្រាប់បង្ហាញសមត្ថភាព៖
+
+1. E-Commerce Mobile App
+2. Banking Mobile App
+3. Learning Management Website
+4. Admin Dashboard
+5. Food Delivery App
+
+គម្រោងមួយគួរបង្ហាញ៖
+
+- Problem Statement
+- Research
+- User Persona
+- User Flow
+- Wireframes
+- Final UI
+- Prototype
+- Testing Results
+- Design Decisions
+
+---
+
+# ជំពូកទី២១៖ សំណួរត្រួតពិនិត្យចំណេះដឹង
+
+### សំណួរទី១
+តើ UX និង UI ខុសគ្នាយ៉ាងដូចម្ដេច?
+
+### សំណួរទី២
+តើ User Persona មានប្រយោជន៍អ្វី?
+
+### សំណួរទី៣
+តើ Information Architecture គឺជាអ្វី?
+
+### សំណួរទី៤
+តើ Wireframe ប្រើសម្រាប់អ្វី?
+
+### សំណួរទី៥
+តើ Frame និង Group ខុសគ្នាយ៉ាងដូចម្ដេច?
+
+### សំណួរទី៦
+តើ Auto Layout ជួយអ្វីខ្លះ?
+
+### សំណួរទី៧
+តើ Main Component និង Instance ខុសគ្នាយ៉ាងដូចម្ដេច?
+
+### សំណួរទី៨
+តើ Variants ប្រើសម្រាប់អ្វី?
+
+### សំណួរទី៩
+តើ Design System មានធាតុផ្សំអ្វីខ្លះ?
+
+### សំណួរទី១០
+តើ Prototype មានប្រយោជន៍អ្វី?
+
+### សំណួរទី១១
+តើ Responsive Design ជាអ្វី?
+
+### សំណួរទី១២
+តើ Design Handoff មានព័ត៌មានអ្វីខ្លះ?
+
+---
+
+# ជំពូកទី២២៖ លំហាត់អនុវត្ត
+
+## លំហាត់ទី១៖ បង្កើត Login Screen
+
+ត្រូវមាន៖
+
+- Logo
+- Heading
+- Email Input
+- Password Input
+- Login Button
+- Forgot Password
+- Register Link
+
+តម្រូវការ៖
+
+- ប្រើ Auto Layout។
+- ប្រើ Color System។
+- ប្រើ Typography System។
+- បង្កើត Button Component។
+
+## លំហាត់ទី២៖ បង្កើត Product Card
+
+ត្រូវមាន៖
+
+- Product Image
+- Product Name
+- Description
+- Price
+- Rating
+- Add to Cart Button
+
+តម្រូវការ៖
+
+- ប្រើ Auto Layout។
+- បង្កើត Component។
+- បង្កើត Variants ប្រសិនបើចាំបាច់។
+
+## លំហាត់ទី៣៖ បង្កើត Mobile App
+
+បង្កើតកម្មវិធីលក់ទំនិញដែលមាន៖
+
+- Login
+- Home
+- Search
+- Product Details
+- Cart
+- Checkout
+- Profile
+
+តម្រូវការ៖
+
+- មាន User Flow។
+- មាន Wireframe។
+- មាន Design System។
+- មាន Prototype។
+- មាន Responsive Considerations។
+
+## លំហាត់ទី៤៖ បង្កើត Design System
+
+បង្កើត៖
+
+- Color Variables
+- Typography Styles
+- Spacing Rules
+- Button Components
+- Input Components
+- Card Components
+- Navigation Components
+
+គោលដៅ៖ ឱ្យអ្នកអាចប្រើ Design System ដដែលលើផ្ទាំងជាច្រើន។
+
+---
+
+# សេចក្ដីសន្និដ្ឋាន
+
+UX/UI Design មិនមែនគ្រាន់តែជាការធ្វើឱ្យកម្មវិធីមើលទៅស្អាតនោះទេ។ វាជាដំណើរការសិក្សា ស្វែងយល់ រៀបចំ និងដោះស្រាយបញ្ហារបស់អ្នកប្រើប្រាស់។
+
+UX ផ្ដោតលើបទពិសោធន៍ និងដំណើរការប្រើប្រាស់។ UI ផ្ដោតលើរូបរាង និងចំណុចប្រទាក់ដែលអ្នកប្រើប្រាស់ធ្វើអន្តរកម្មជាមួយ។
+
+Figma ជួយឱ្យយើងអនុវត្តគំនិតទាំងនេះតាមរយៈ៖
+
+- Frames
+- Layers
+- Auto Layout
+- Components
+- Variants
+- Variables
+- Design Systems
+- Responsive Layouts
+- Prototyping
+- Collaboration
+- Developer Handoff
+
+អ្នកដែលចង់ក្លាយជា UX/UI Designer គួររៀនទាំងគោលការណ៍រចនា ការយល់ដឹងពីអ្នកប្រើប្រាស់ និងការប្រើប្រាស់ Figma។ ការអនុវត្តគម្រោងពិត និងការធ្វើតេស្តជាមួយអ្នកប្រើប្រាស់ គឺជាវិធីសំខាន់ក្នុងការអភិវឌ្ឍជំនាញនេះ។

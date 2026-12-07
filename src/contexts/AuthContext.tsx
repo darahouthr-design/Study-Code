@@ -31,6 +31,7 @@ export const DEFAULT_EDITOR_SETTINGS: EditorSettings = {
     'esbenp.prettier-vscode',
     'dbaeumer.vscode-eslint',
     'pkief.material-icon-theme',
+    'dart-code.dart-code',
   ],
   disabledExtensions: [],
   colorThemeId: 'default-dark',
@@ -39,6 +40,7 @@ export const DEFAULT_EDITOR_SETTINGS: EditorSettings = {
   autoCloseTags: true,
   autoRenameTags: true,
   indentGuides: true,
+  autoSave: true,
 };
 
 interface AuthContextValue {

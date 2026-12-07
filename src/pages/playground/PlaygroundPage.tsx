@@ -61,7 +61,7 @@ btn.addEventListener('click', () => {
 
 console.log('Web sandbox initialized');`;
 
-const RUNTIME_SAMPLES: Record<string, { label: string; monaco: string; code: string }> = {
+const RUNTIME_SAMPLES: Record<string, { label: string; monaco: string; execLang?: string; code: string }> = {
   python: {
     label: 'Python 3',
     monaco: 'python',
@@ -92,6 +92,17 @@ const RUNTIME_SAMPLES: Record<string, { label: string; monaco: string; code: str
     monaco: 'php',
     code: `<?php\n$items = ['API', 'Database', 'Auth'];\necho "Modules: " . implode(', ', $items) . "\\n";`,
   },
+  dart: {
+    label: 'Dart 3',
+    monaco: 'dart',
+    code: `class Student {\n  final String name;\n  final List<double> scores;\n\n  Student(this.name, this.scores);\n\n  double get average => scores.reduce((a, b) => a + b) / scores.length;\n\n  String get grade => switch (average) {\n        >= 90 => 'A',\n        >= 80 => 'B',\n        >= 70 => 'C',\n        _ => 'F',\n      };\n}\n\nFuture<void> main() async {\n  var students = [\n    Student('Dara', [92, 88, 95]),\n    Student('Sokha', [78, 82, 80]),\n  ];\n\n  for (var s in students) {\n    print('\${s.name} | Avg: \${s.average.toStringAsFixed(2)} | Grade: \${s.grade}');\n  }\n}`,
+  },
+  sidekick: {
+    label: 'Flutter Sidekick & FVM (Dart 3)',
+    monaco: 'dart',
+    execLang: 'dart',
+    code: `import 'dart:convert' as convert;\n\nclass SidekickFvmRunner {\n  String globalVersion = '3.27.4';\n  final Map<String, String> cache = {\n    '3.19.6': '3.3.4',\n    '3.24.5': '3.5.4',\n    '3.27.4': '3.6.2',\n  };\n  final Map<String, String> projectPins = {\n    'project_one': '3.19.6',\n    'project_two': '3.24.5',\n    'project_three': '3.27.4',\n  };\n\n  void runWorkflow() {\n    print('Flutter Sidekick GUI -> FVM Cache Manager');\n    print('Global SDK: Flutter $globalVersion (Dart \${cache[globalVersion]})');\n    for (var entry in projectPins.entries) {\n      var dartVer = cache[entry.value] ?? 'unknown';\n      print('  \${entry.key} -> .fvmrc={"flutter":"\${entry.value}"} | Dart $dartVer');\n    }\n    print('VS Code config: ' + convert.jsonEncode({'dart.flutterSdkPath': '.fvm/flutter_sdk'}));\n  }\n}\n\nvoid main() {\n  SidekickFvmRunner().runWorkflow();\n}`,
+  },
 };
 
 export function PlaygroundPage() {
@@ -104,10 +115,17 @@ export function PlaygroundPage() {
   const [mode, setMode] = useState<PlaygroundMode>(() =>
     initialLang && initialLang !== 'html' && initialLang !== 'css' ? 'runtime' : 'web'
   );
+  const hasCustomHtml = initialLang === 'html' && Boolean(initialCode);
   const [webTab, setWebTab] = useState<'html' | 'css' | 'js'>('html');
-  const [html, setHtml] = useState(initialLang === 'html' && initialCode ? initialCode : DEFAULT_HTML);
-  const [css, setCss] = useState(initialLang === 'css' && initialCode ? initialCode : DEFAULT_CSS);
-  const [js, setJs] = useState(DEFAULT_JS);
+  const [html, setHtml] = useState(hasCustomHtml ? initialCode : DEFAULT_HTML);
+  const [css, setCss] = useState(
+    initialLang === 'css' && initialCode
+      ? initialCode
+      : hasCustomHtml
+      ? ''
+      : DEFAULT_CSS
+  );
+  const [js, setJs] = useState(hasCustomHtml ? '' : DEFAULT_JS);
   const [runNonce, setRunNonce] = useState(1);
   const [fullscreen, setFullscreen] = useState(false);
   const [consoleLogs, setConsoleLogs] = useState<ConsoleEntry[]>([]);
@@ -204,11 +222,12 @@ ${js}
     setRunning(true);
     setExecResult(null);
     try {
+      const resolvedLanguage = RUNTIME_SAMPLES[runtimeLang]?.execLang || runtimeLang;
       const res = await fetch('/api/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          language: runtimeLang,
+          language: resolvedLanguage,
           code: runtimeCode,
           stdin: runtimeStdin,
           timeoutMs: 3500,

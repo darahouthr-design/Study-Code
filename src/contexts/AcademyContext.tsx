@@ -147,12 +147,20 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
             if (!seeded) return data;
             return {
               ...data,
+              thumbnailUrl: data.thumbnailUrl || seeded.thumbnailUrl,
+              highlightVideoUrl: data.highlightVideoUrl || seeded.highlightVideoUrl,
               introduction: data.introduction || seeded.introduction,
               objectives: data.objectives?.length ? data.objectives : seeded.objectives,
               finalProjectTitle: data.finalProjectTitle || seeded.finalProjectTitle,
               finalProjectDescription: data.finalProjectDescription || seeded.finalProjectDescription,
             };
           });
+          const remoteIds = new Set(list.map((c) => c.id));
+          for (const seeded of SEED_COURSES) {
+            if (!remoteIds.has(seeded.id) && (seeded.published || isAdmin)) {
+              list.push(seeded);
+            }
+          }
           list.sort((a, b) => {
             if (a.id === 'course-html5-foundations') return -1;
             if (b.id === 'course-html5-foundations') return 1;
@@ -180,7 +188,14 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
       exercisesQuery,
       (snap) => {
         if (!snap.empty) {
-          setExercises(snap.docs.map((d) => d.data() as Exercise));
+          const list = snap.docs.map((d) => d.data() as Exercise);
+          const remoteIds = new Set(list.map((ex) => ex.id));
+          for (const seeded of SEED_EXERCISES) {
+            if (!remoteIds.has(seeded.id) && (seeded.published || isAdmin)) {
+              list.push(seeded);
+            }
+          }
+          setExercises(list);
         } else {
           setExercises(SEED_EXERCISES);
         }
@@ -297,7 +312,9 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
           (course.id === 'course-php-backend' ||
             course.id === 'course-sql-analytics' ||
             course.id === 'course-c-systems' ||
-            course.id === 'course-csharp-dotnet') &&
+            course.id === 'course-csharp-dotnet' ||
+            course.id === 'course-dart-mastery' ||
+            course.id === 'course-flutter-sidekick') &&
           existingCourse &&
           existingCourse.createdAt &&
           (!existingCourse.introduction ||
@@ -325,6 +342,7 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
             lessonCount: existingLessonsMap.size + addedForCourse,
             updatedAt: serverTimestamp(),
           });
+          lessonsBatchCount += 1;
         }
       }
 

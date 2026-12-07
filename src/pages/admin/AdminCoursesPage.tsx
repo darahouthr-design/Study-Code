@@ -210,6 +210,8 @@ export function AdminCoursesPage() {
                 >
                   <option value={COURSE_IMAGES.web}>Web Architecture Artwork</option>
                   <option value={COURSE_IMAGES.python}>Python & Data Systems Artwork</option>
+                  <option value={COURSE_IMAGES.dart}>Dart 3 & Multi-Platform Artwork</option>
+                  <option value={COURSE_IMAGES.flutterSidekick}>Flutter Sidekick & FVM Artwork</option>
                   <option value={COURSE_IMAGES.security}>Systems & Security Enclave Artwork</option>
                 </select>
               </div>

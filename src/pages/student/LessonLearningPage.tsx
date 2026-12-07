@@ -8,7 +8,9 @@ import {
   CheckCircle2,
   Copy,
   Download,
+  Eye,
   Info,
+  Layers,
   Play,
   Terminal,
 } from 'lucide-react';
@@ -19,6 +21,8 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { readApiJson } from '../../lib/api';
 import { fetchCourseLessonsResilient, getSeedLessonsForCourse } from '../../lib/courseLessons';
 import { RichLessonContent } from '../../components/lessons/RichLessonContent';
+import { CourseHighlightMedia } from '../../components/courses/CourseHighlightMedia';
+import { COURSE_IMAGES } from '../../data/curriculumSeed';
 import type { Lesson, LessonBlock } from '../../types/academy';
 
 export function LessonLearningPage() {
@@ -37,8 +41,9 @@ export function LessonLearningPage() {
   const [quizChecked, setQuizChecked] = useState<Record<string, boolean>>({});
   const [exerciseCode, setExerciseCode] = useState<Record<string, string>>({});
   const [exerciseOut, setExerciseOut] = useState<
-    Record<string, { stdout: string; stderr: string; passed?: boolean }>
+    Record<string, { stdout: string; stderr: string; passed?: boolean; previewHtml?: string }>
   >({});
+  const [liveCodePreviews, setLiveCodePreviews] = useState<Record<string, boolean>>({});
   const [runningBlockId, setRunningBlockId] = useState<string | null>(null);
 
   const course = rawCourse ? localizeCourse(rawCourse) : undefined;
@@ -104,17 +109,65 @@ export function LessonLearningPage() {
     window.setTimeout(() => setCopiedId(null), 1600);
   };
 
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.data && event.data.__cmaLessonLog && event.data.blockId) {
+        const bId = String(event.data.blockId);
+        const line = String(event.data.text || '');
+        setExerciseOut((prev) => {
+          const cur = prev[bId];
+          if (!cur) return prev;
+          const nextStdout = cur.stdout ? `${cur.stdout}\n${line}` : line;
+          const blockObj = lesson?.blocks.find((b) => b.id === bId);
+          const expected = (blockObj?.expectedOutput || '').trim();
+          const passed = expected
+            ? nextStdout.split('\n').some((l) => l.trim() === expected) || nextStdout.trim() === expected
+            : cur.passed;
+          return {
+            ...prev,
+            [bId]: { ...cur, stdout: nextStdout, passed },
+          };
+        });
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [lesson]);
+
+  const buildLivePreviewDoc = (code: string, lang: string, blockId?: string) => {
+    const hookScript = blockId
+      ? `<script>(function(){var send=function(args){try{window.parent.postMessage({__cmaLessonLog:true,blockId:${JSON.stringify(blockId)},text:args.map(function(a){return typeof a==='object'?JSON.stringify(a):String(a)}).join(' ')},'*')}catch(e){}};var origLog=console.log;console.log=function(){send(Array.prototype.slice.call(arguments));if(origLog)origLog.apply(console,arguments)};})();</script>`
+      : '';
+    if (lang === 'css') {
+      return `<!DOCTYPE html><html><head><meta charset="UTF-8" /><style>${code}</style></head><body style="padding:16px;font-family:system-ui,sans-serif;">${hookScript}<div class="preview-card"><strong>CSS Live Preview</strong><p>Custom rules applied cleanly.</p><button>Primary CTA</button></div></body></html>`;
+    }
+    const trimmed = code.trim();
+    if (/<!doctype|<html|<head|<body/i.test(trimmed)) {
+      if (hookScript && /<head>/i.test(trimmed)) {
+        return trimmed.replace(/<head>/i, `<head>${hookScript}`);
+      }
+      if (hookScript && /<body>/i.test(trimmed)) {
+        return trimmed.replace(/<body>/i, `<body>${hookScript}`);
+      }
+      return `${hookScript}${trimmed}`;
+    }
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8" />${hookScript}</head><body style="margin:0;padding:12px;background:#F8FAFC;font-family:system-ui,sans-serif;">${trimmed}</body></html>`;
+  };
+
   const runExerciseBlock = async (block: LessonBlock) => {
     const code = exerciseCode[block.id] ?? block.starterCode ?? '';
     const lang = block.language || course?.language || 'javascript';
 
     if (lang === 'html' || lang === 'css') {
+      const previewDoc = buildLivePreviewDoc(code, lang, block.id);
+      const hasExpected = Boolean((block.expectedOutput || '').trim());
       setExerciseOut((prev) => ({
         ...prev,
         [block.id]: {
-          stdout: 'HTML/CSS markup validated. Open in Playground for full visual rendering.',
+          stdout: lang === 'css' ? 'CSS Live Preview rendered.' : '',
           stderr: '',
-          passed: code.trim().length > 0,
+          passed: hasExpected ? code.includes((block.expectedOutput || '').trim()) : code.trim().length > 0,
+          previewHtml: previewDoc,
         },
       }));
       return;
@@ -241,6 +294,15 @@ export function LessonLearningPage() {
             </div>
           )}
         </header>
+
+        {course.highlightVideoUrl && (
+          <CourseHighlightMedia
+            title={course.title}
+            imageUrl={course.thumbnailUrl || COURSE_IMAGES.web}
+            videoUrl={course.highlightVideoUrl}
+            className="w-full aspect-video rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm"
+          />
+        )}
 
         {/* Lesson Content Blocks */}
         <div className="space-y-6">
@@ -377,19 +439,47 @@ export function LessonLearningPage() {
             if (block.type === 'code') {
               const codeText = block.content || '';
               const lines = codeText.split('\n');
+              const blockLang = block.language || course.language;
+              const isWebPreviewable = blockLang === 'html' || blockLang === 'css';
+              const showLive = Boolean(liveCodePreviews[block.id]);
               return (
                 <div
                   key={block.id}
                   className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-[#0D1117] text-[#F0F6FC]"
                 >
-                  <div className="px-4 py-2.5 bg-[#161B22] border-b border-slate-800 flex items-center justify-between gap-4">
+                  <div className="px-4 py-2.5 bg-[#161B22] border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs font-mono text-[#8B949E]">
-                      {block.title || 'Example'} · {block.language || course.language}
+                      {block.title || 'Example'} · {blockLang}
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isWebPreviewable && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setLiveCodePreviews((prev) => ({ ...prev, [block.id]: !prev[block.id] }))
+                          }
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded transition-colors whitespace-nowrap ${
+                            showLive
+                              ? 'bg-emerald-600 text-white'
+                              : 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/30'
+                          }`}
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          {showLive ? 'Hide Live UI' : 'Live Preview'}
+                        </button>
+                      )}
+                      {course.category === 'UX/UI Design' && (
+                        <Link
+                          to="/design-studio"
+                          className="inline-flex items-center gap-1 text-xs text-violet-300 hover:underline whitespace-nowrap"
+                        >
+                          <Layers className="w-3.5 h-3.5" />
+                          Figma Studio
+                        </Link>
+                      )}
                       <Link
-                        to={`/playground?lang=${encodeURIComponent(block.language || course.language)}&code=${encodeURIComponent(codeText)}`}
-                        className="inline-flex items-center gap-1 text-xs text-blue-400 hover:underline"
+                        to={`/playground?lang=${encodeURIComponent(blockLang)}&code=${encodeURIComponent(codeText)}`}
+                        className="inline-flex items-center gap-1 text-xs text-blue-400 hover:underline whitespace-nowrap"
                       >
                         <Terminal className="w-3.5 h-3.5" />
                         {t('lesson.openPlayground')}
@@ -397,13 +487,23 @@ export function LessonLearningPage() {
                       <button
                         type="button"
                         onClick={() => handleCopy(block.id, codeText)}
-                        className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded border border-slate-700 hover:bg-slate-800"
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded border border-slate-700 hover:bg-slate-800 whitespace-nowrap"
                       >
                         {copiedId === block.id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                         {copiedId === block.id ? t('common.copied') : t('common.copy')}
                       </button>
                     </div>
                   </div>
+                  {showLive && isWebPreviewable && (
+                    <div className="bg-slate-900 border-b border-slate-800 p-3">
+                      <iframe
+                        title={block.title || 'Live UI Preview'}
+                        sandbox="allow-scripts"
+                        srcDoc={buildLivePreviewDoc(codeText, blockLang)}
+                        className="w-full h-[540px] rounded-lg bg-white border border-slate-700"
+                      />
+                    </div>
+                  )}
                   <div className="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-6">
                     {lines.map((line, i) => (
                       <div key={i} className="flex gap-4">
@@ -464,17 +564,29 @@ export function LessonLearningPage() {
                   />
 
                   {out && (
-                    <div className="rounded-lg bg-[#0D1117] border border-slate-800 p-3 font-mono text-xs space-y-1">
-                      <div className="flex items-center justify-between">
-                        <p className="text-[#8B949E]">{t('lesson.execOutput')}</p>
-                        {typeof out.passed === 'boolean' && block.expectedOutput && (
-                          <span className={out.passed ? 'text-emerald-400 font-semibold' : 'text-amber-400'}>
-                            {out.passed ? t('lesson.passed') : t('lesson.notMatched')}
-                          </span>
-                        )}
+                    <div className="space-y-3">
+                      {out.previewHtml && (
+                        <div className="rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden bg-white">
+                          <iframe
+                            title={block.title || 'Exercise Live Preview'}
+                            sandbox="allow-scripts"
+                            srcDoc={out.previewHtml}
+                            className="w-full h-[360px] bg-white"
+                          />
+                        </div>
+                      )}
+                      <div className="rounded-lg bg-[#0D1117] border border-slate-800 p-3 font-mono text-xs space-y-1">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[#8B949E]">{t('lesson.execOutput')}</p>
+                          {typeof out.passed === 'boolean' && block.expectedOutput && (
+                            <span className={out.passed ? 'text-emerald-400 font-semibold' : 'text-amber-400'}>
+                              {out.passed ? t('lesson.passed') : t('lesson.notMatched')}
+                            </span>
+                          )}
+                        </div>
+                        {out.stdout && <pre className="text-emerald-400 whitespace-pre-wrap">{out.stdout}</pre>}
+                        {out.stderr && <pre className="text-rose-400 whitespace-pre-wrap">{out.stderr}</pre>}
                       </div>
-                      {out.stdout && <pre className="text-emerald-400 whitespace-pre-wrap">{out.stdout}</pre>}
-                      {out.stderr && <pre className="text-rose-400 whitespace-pre-wrap">{out.stderr}</pre>}
                     </div>
                   )}
                 </div>

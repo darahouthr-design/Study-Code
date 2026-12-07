@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import {
   ArrowLeft,
   CheckCircle2,
+  Code2,
   Cookie,
   Database,
   FileText,
@@ -107,6 +108,7 @@ export function PrivacyPolicyPage() {
           summary:
             'ប្រសិនបើអ្នកមានសំណួរអំពីគោលការណ៍ឯកជនភាពនេះ សូមទាក់ទងមកក្រុមគ្រប់គ្រងប្រព័ន្ធ។',
           points: [
+            'អ្នកអភិវឌ្ឍន៍ និងអ្នកទទួលខុសត្រូវប្រព័ន្ធ (Developer & Data Controller)៖ ហួត ដារ៉ា (HOUT DARA)',
             'អ៊ីមែលទំនាក់ទំនងផ្លូវការ៖ otpcambodia@gmail.com',
             'យើងអាចកែលម្អគោលការណ៍ឯកជនភាពនេះនៅពេលមានមុខងារថ្មីៗ ដោយបង្ហាញកាលបរិច្ឆេទបច្ចុប្បន្នភាពចុងក្រោយនៅផ្នែកខាងលើនៃទំព័រនេះ។',
           ],
@@ -189,6 +191,7 @@ export function PrivacyPolicyPage() {
           summary:
             'Questions regarding privacy, student safety, or security disclosures are handled directly by our administration team.',
           points: [
+            'Platform Developer & Data Controller: HOUT DARA (ហួត ដារ៉ា)',
             'Official Privacy Contact: otpcambodia@gmail.com',
             'We update this Privacy Policy whenever new platform capabilities launch and display the latest effective date at the top of this document.',
           ],
@@ -232,6 +235,11 @@ export function PrivacyPolicyPage() {
               </h1>
               <p className="text-sm text-slate-600 dark:text-[#8B949E] max-w-2xl leading-relaxed">
                 {t('privacy.subtitle')}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-[#8B949E] pt-1">
+                {isKh
+                  ? 'អ្នកអភិវឌ្ឍន៍ប្រព័ន្ធ និងអ្នកគ្រប់គ្រងទិន្នន័យ៖ ហួត ដារ៉ា (HOUT DARA)'
+                  : 'Platform Developer & Data Controller: HOUT DARA (ហួត ដារ៉ា)'}
               </p>
             </div>
           </div>
@@ -306,6 +314,65 @@ export function PrivacyPolicyPage() {
             </motion.section>
           ))}
         </div>
+
+        {/* Standard Developer & Data Controller Attribution */}
+        <section
+          aria-labelledby="developer-attribution-heading"
+          className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-5 sm:p-7 space-y-4"
+        >
+          <div className="flex items-start gap-4">
+            <Icon3D icon={Code2} variant="blue" size="md" />
+            <div className="space-y-1 min-w-0">
+              <h2
+                id="developer-attribution-heading"
+                className="text-lg sm:text-xl font-bold text-slate-900 dark:text-[#F0F6FC]"
+              >
+                {isKh
+                  ? 'ព័ត៌មានអ្នកអភិវឌ្ឍន៍ និងអភិបាលកិច្ចប្រព័ន្ធ'
+                  : 'Developer & Platform Governance'}
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-[#8B949E] leading-relaxed">
+                {isKh
+                  ? 'ព័ត៌មានផ្លូវការសម្រាប់ការគ្រប់គ្រងប្រព័ន្ធ និងការការពារសិទ្ធិឯកជនភាពរបស់អ្នកប្រើប្រាស់។'
+                  : 'Official maintainer and data governance details for Code Master Academy.'}
+              </p>
+            </div>
+          </div>
+
+          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800/80 text-sm">
+            <div className="space-y-1">
+              <dt className="text-xs font-medium text-slate-500 dark:text-[#8B949E]">
+                {isKh ? 'អ្នកអភិវឌ្ឍន៍ប្រព័ន្ធ (Developer)' : 'Lead Developer'}
+              </dt>
+              <dd className="font-semibold text-slate-900 dark:text-[#F0F6FC]">
+                ហួត ដារ៉ា · HOUT DARA
+              </dd>
+            </div>
+            <div className="space-y-1">
+              <dt className="text-xs font-medium text-slate-500 dark:text-[#8B949E]">
+                {isKh ? 'តួនាទីទទួលខុសត្រូវ' : 'Governance Role'}
+              </dt>
+              <dd className="text-slate-700 dark:text-slate-300">
+                {isKh
+                  ? 'ស្ថាបនិក និងអ្នកគ្រប់គ្រងទិន្នន័យ'
+                  : 'System Architect & Data Controller'}
+              </dd>
+            </div>
+            <div className="space-y-1">
+              <dt className="text-xs font-medium text-slate-500 dark:text-[#8B949E]">
+                {isKh ? 'អ៊ីមែលទំនាក់ទំនង' : 'Official Contact'}
+              </dt>
+              <dd>
+                <a
+                  href="mailto:otpcambodia@gmail.com"
+                  className="font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  otpcambodia@gmail.com
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </section>
       </main>
     </div>
   );

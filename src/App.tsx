@@ -28,6 +28,7 @@ import { ProfilePage } from './pages/student/ProfilePage';
 import { ProjectsPage } from './pages/student/ProjectsPage';
 import { PlaygroundPage } from './pages/playground/PlaygroundPage';
 import { WorkspacePage } from './pages/playground/WorkspacePage';
+import { DesignStudioPage } from './pages/playground/DesignStudioPage';
 import { AdminAnalyticsPage } from './pages/admin/AdminAnalyticsPage';
 import { AdminCoursesPage } from './pages/admin/AdminCoursesPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
@@ -57,6 +58,8 @@ export default function App() {
                 <Route path="/playground" element={<PlaygroundPage />} />
                 <Route path="/workspace" element={<WorkspacePage />} />
                 <Route path="/workspace/:projectId" element={<WorkspacePage />} />
+                <Route path="/design-studio" element={<DesignStudioPage />} />
+                <Route path="/design-studio/:projectId" element={<DesignStudioPage />} />
                 <Route path="/projects" element={<ProjectsPage />} />
                 <Route path="/github" element={<GithubIntegrationPage />} />
                 <Route path="/profile" element={<ProfilePage />} />

@@ -13,6 +13,9 @@ import { PYTHON_BINARY_SEARCH_LESSON_KH } from '../data/pythonBinarySearchLesson
 import { SQL_CORE_LESSON_KH } from '../data/sqlCoreLesson';
 import { C_SYSTEMS_LESSON_KH } from '../data/cSystemsLesson';
 import { CSHARP_DOTNET_LESSON_KH } from '../data/csharpDotnetLesson';
+import { DART_CORE_LESSON_KH } from '../data/dartCoreLesson';
+import { FLUTTER_SIDEKICK_LESSON_KH } from '../data/flutterSidekickLesson';
+import { UXUI_FIGMA_LESSON_KH } from '../data/uxuiFigmaLesson';
 import { SEED_LESSONS } from '../data/curriculumSeed';
 
 interface CourseTranslation {
@@ -141,6 +144,54 @@ export const COURSES_KH: Record<string, CourseTranslation> = {
     finalProjectDescription:
       'សាងសង់ប្រព័ន្ធគ្រប់គ្រងសិស្សពេញលេញដោយប្រើ Encapsulation, List<Student>, LINQ, Nullable Safety និងគោលការណ៍ SOLID។',
   },
+  'course-dart-mastery': {
+    title: 'ការសរសេរកម្មវិធី Dart 3 និងស្ថាបត្យកម្មស្អាត',
+    description:
+      'កម្មវិធីសិក្សា Dart 3 ពេញលេញ ៣០ ជំពូក៖ Dart SDK CLI, អថេរ (var/dynamic/final/const), Sound Null Safety, Operators, Functions, OOP ពេញលេញ, Collections, Future & Stream, Generics, Records & Pattern Matching, Sealed Classes, JSON/File I/O, Isolates, SOLID/Testing និងគម្រោង StudentManager។',
+    introduction:
+      'ភាសា Dart 3 ជាកម្លាំងចលករសម្រាប់កម្មវិធី Mobile (Flutter), Desktop, Web និង Backend CLI។ សិក្សាទាំង ៣០ ជំពូកជាជំហានៗ ចាប់ពីគ្រឹះ SDK និង Null Safety រហូតដល់ OOP, Async Streams, Records, Pattern Matching, Isolates, ស្ថាបត្យកម្មស្អាត និងគម្រោង StudentManager ដែលអាច Live Run បានភ្លាមៗ។',
+    objectives: [
+      'ស្ទាត់ជំនាញវាក្យសម្ព័ន្ធ Dart 3, Type Inference (var/final/const), Sound Null Safety និង Null-Aware Operators',
+      'រចនាកូដជាផ្នែកៗដោយប្រើ OOP, Encapsulation (_), Abstract Interfaces និង Mixins',
+      'បង្កើតដំណើរការ Async ដោយ Future, async/await, Future.wait, Stream, async* និង Isolates',
+      'អនុវត្ត Generics, Records, Pattern Matching, Sealed Classes, JSON និងគោលការណ៍ SOLID Clean Architecture',
+    ],
+    finalProjectTitle: 'ប្រព័ន្ធគ្រប់គ្រងសិស្ស StudentManager CLI និងស្ថាបត្យកម្ម Dart 3',
+    finalProjectDescription:
+      'សាងសង់ និងសាកល្បងកម្មវិធី Student & StudentManager ដោយប្រើ Pattern Matching, OOP Encapsulation, JSON DTO និងការដំណើរការច្រើនឯកសារក្នុង VS Code Workspace។',
+  },
+  'course-flutter-sidekick': {
+    title: 'ការគ្រប់គ្រង Flutter SDK ជាមួយ Flutter Sidekick & FVM',
+    description:
+      'កម្មវិធីសិក្សា Flutter Sidekick ពេញលេញ ១៨ ជំពូក៖ Sidekick GUI vs FVM vs Dart vs Flutter SDK, Release Channels (Stable/Beta/Main), ការដំឡើង, UI, ការប្តូរ Version, ពាក្យបញ្ជា FVM CLI ពេញលេញ, VS Code & Android Studio, Team .fvmrc, Troubleshooting, Best Practices និងគម្រោង ៣ Projects។',
+    introduction:
+      'Flutter Sidekick ផ្តល់ GUI ងាយស្រួលលើ FVM ដើម្បីដំឡើង រក្សាទុក និងកំណត់ Flutter & Dart SDK Version តាម Project នីមួយៗ។ សិក្សាទាំង ១៨ ជំពូកជាជំហានៗ រួមជាមួយ Live Run Dart 3, Playground និងពាក្យបញ្ជា fvm / flutter ក្នុង VS Code Workspace។',
+    objectives: [
+      'បែងចែកតួនាទី Dart, Flutter, Flutter SDK, FVM, Sidekick និង Release Channels (Stable/Beta/Main)',
+      'ដំឡើង និងប្រើប្រាស់ Sidekick Dashboard, Release Explorer, Version Management និង Project Manager',
+      'អនុវត្តពាក្យបញ្ជា FVM CLI (fvm list, install, use, global, flutter doctor, pub get, run, build apk)',
+      'កំណត់ VS Code (dart.flutterSdkPath), Android Studio និង Team Git Workflow តាម .fvmrc',
+    ],
+    finalProjectTitle: 'គម្រោង Multi-Project Sidekick & FVM Workspace',
+    finalProjectDescription:
+      'បង្កើត project_one, project_two និង project_three ដោយកំណត់ Flutter Version ខុសៗគ្នាតាម .fvmrc, រៀបចំ .vscode/settings.json និងតេស្ត Run/Build។',
+  },
+  'course-uxui-figma': {
+    title: 'រចនាសម្ព័ន្ធ UX/UI (Figma)',
+    description:
+      'កម្មវិធីសិក្សា UX/UI (Figma) ពេញលេញ ២២ ជំពូក៖ UX vs UI, UCD, User Research, Personas, Journey Map, IA, User Flow, Visual Hierarchy, Color Palette, Typography, 8-pt Spacing, Frame vs Group, Auto Layout, Components & Variants, Design System & Variables, Responsive UI, Smart Animate Prototyping, WCAG 2.2 Accessibility, Mobile/Web Structure, Workflow ១០ ដំណាក់កាល, គម្រោង ShopApp, Developer Handoff និងសំណួរ ១២។',
+    introduction:
+      'រៀនរចនាផលិតផលឌីជីថលតាំងពីការស្រាវជ្រាវ UX រហូតដល់ការបង្កើត Figma Auto Layout, Components & Variants, Design System Variables (Light/Dark Mode), Prototyping អន្តរកម្ម និងការប្រគល់ Design Handoff ជាក់ស្ដែង។',
+    objectives: [
+      'បែងចែក UX Architecture (Research, Personas, IA, User Flows, Wireframes) និង UI Design (Colors, Typography, 8-pt Spacing)',
+      'ស្ទាត់ជំនាញ Figma Frames (390×844), Auto Layout (Hug/Fill/Fixed) និង Components/Variants',
+      'បង្កើត Design System (Tokens/Variables Light/Dark Mode), Prototypes និង WCAG 2.2 Accessibility',
+      'សាងសង់គម្រោង ShopApp E-Commerce ១១ ផ្ទាំង និងសាកល្បង Live Preview ក្នុង Figma UX/UI Studio និង Workspace',
+    ],
+    finalProjectTitle: 'គម្រោង E-Commerce Mobile App (ShopApp) & Design System',
+    finalProjectDescription:
+      'រចនា និងតេស្តផ្ទាំង ShopApp ទាំង ១១ ផ្ទាំង (Splash ដល់ Order Success) ដោយប្រើ 8-pt Spacing, Light/Dark Variables និង Live Workspace Preview។',
+  },
   'course-react-architecture': {
     title: 'ស្ថាបត្យកម្ម Component ក្នុង React 19',
     description: 'រចនាកម្មវិធី React ជាផ្នែកៗដោយប្រើ Custom Hooks, Context Isolation និងគំរូ UI ស្តង់ដារ។',
@@ -212,6 +263,20 @@ export const EXERCISES_KH: Record<string, { title: string; description: string }
     title: 'បូកសរុប Array ដោយប្រើ Pointer ក្នុង C',
     description: 'បូកលេខ {3, 6, 9, 12} ក្នុងភាសា C ហើយបោះពុម្ពផលបូកសរុប។',
   },
+  'ex-dart-student-grade': {
+    title: 'កម្មវិធីវាយតម្លៃនិទ្ទេសសិស្ស Dart 3 Pattern Matching',
+    description: 'ប្រើ Class Student និង switch pattern matching ក្នុង Dart 3 ដើម្បីគណនាមធ្យមភាគ និងនិទ្ទេសសម្រាប់ Dara ([90, 85, 95])។',
+  },
+  'ex-flutter-sidekick-fvm': {
+    title: 'លំហាត់តេស្ត Flutter Sidekick & FVM Pinning',
+    description:
+      'កំណត់ Flutter SDK Version ផ្សេងគ្នាអោយ project_one (3.19.6), project_two (3.24.5) និង project_three (3.27.4) ក្នុង SidekickWorkspace រួចបោះពុម្ពរបាយការណ៍។',
+  },
+  'ex-uxui-figma-shopapp': {
+    title: 'លំហាត់តេស្ត UX/UI ShopApp Design Tokens & Auto Layout Card',
+    description:
+      'ផ្ទៀងផ្ទាត់ផ្ទាំង ShopApp Product Card (Frame 390x844, ពណ៌ Primary #2563EB, ប៊ូតុង 44px Auto Layout) នៅលើ Live Preview។',
+  },
 };
 
 export const LESSONS_KH: Record<string, LessonTranslation> = {
@@ -248,6 +313,9 @@ export const LESSONS_KH: Record<string, LessonTranslation> = {
   'lesson-course-sql-analytics-1': SQL_CORE_LESSON_KH,
   'lesson-course-c-systems-1': C_SYSTEMS_LESSON_KH,
   'lesson-course-csharp-dotnet-1': CSHARP_DOTNET_LESSON_KH,
+  'lesson-course-dart-mastery-1': DART_CORE_LESSON_KH,
+  'lesson-course-flutter-sidekick-1': FLUTTER_SIDEKICK_LESSON_KH,
+  'lesson-course-uxui-figma-1': UXUI_FIGMA_LESSON_KH,
   ...PHP_BACKEND_LESSONS_KH,
 };
 

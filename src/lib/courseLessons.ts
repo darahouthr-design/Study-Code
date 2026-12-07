@@ -23,6 +23,9 @@ const UPGRADEABLE_STARTER_IDS = new Set([
   'lesson-course-sql-analytics-1',
   'lesson-course-c-systems-1',
   'lesson-course-csharp-dotnet-1',
+  'lesson-course-dart-mastery-1',
+  'lesson-course-flutter-sidekick-1',
+  'lesson-course-uxui-figma-1',
   'lesson-html5-0-complete-guide',
 ]);
 

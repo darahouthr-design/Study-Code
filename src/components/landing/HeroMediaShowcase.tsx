@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Pause, Play } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { COURSE_IMAGES } from '../../data/curriculumSeed';
 
@@ -57,7 +56,6 @@ export function HeroMediaShowcase() {
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -74,37 +72,28 @@ export function HeroMediaShowcase() {
     if (activeSlide.type !== 'video' || !videoRef.current) return;
     const el = videoRef.current;
     enforceSilentVideo(el);
-    if (!isPaused) {
-      try {
-        el.currentTime = 0;
-        const playPromise = el.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {
-            // Autoplay blocked by browser power-saving policy; poster remains visible
-          });
-        }
-      } catch {
-        // Ignore playback state errors during fast slide switches
+    try {
+      el.currentTime = 0;
+      const playPromise = el.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Autoplay blocked by browser power-saving policy; poster remains visible
+        });
       }
-    } else {
-      el.pause();
+    } catch {
+      // Ignore playback state errors during fast slide switches
     }
-  }, [activeSlide.type, activeIndex, isPaused, enforceSilentVideo]);
+  }, [activeSlide.type, activeIndex, enforceSilentVideo]);
 
   useEffect(() => {
-    if (isPaused || prefersReducedMotion) return;
     const timer = window.setTimeout(() => {
       setActiveIndex((prev) => (prev + 1) % SLIDES.length);
     }, activeSlide.durationMs);
     return () => window.clearTimeout(timer);
-  }, [activeIndex, activeSlide.durationMs, isPaused, prefersReducedMotion]);
+  }, [activeIndex, activeSlide.durationMs]);
 
   const handleSelectSlide = (index: number) => {
     setActiveIndex(index);
-  };
-
-  const togglePlayback = () => {
-    setIsPaused((prev) => !prev);
   };
 
   const transitionEase: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -196,8 +185,8 @@ export function HeroMediaShowcase() {
           </motion.div>
         </AnimatePresence>
 
-        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-white/15">
-          <div className="grid grid-cols-3 gap-2 flex-1 min-w-0" role="tablist" aria-label={t('landing.showcaseControls')}>
+        <div className="pt-2.5 border-t border-white/15">
+          <div className="grid grid-cols-3 gap-2 w-full min-w-0" role="tablist" aria-label={t('landing.showcaseControls')}>
             {SLIDES.map((slide, idx) => {
               const isActive = idx === activeIndex;
               return (
@@ -212,19 +201,19 @@ export function HeroMediaShowcase() {
                   }`}
                 >
                   <span className="block h-0.5 w-full bg-white/20 overflow-hidden rounded-full mb-1.5">
-                    {isActive && !isPaused && !prefersReducedMotion ? (
+                    {isActive && !prefersReducedMotion ? (
                       <motion.span
                         key={`${slide.id}-${activeIndex}`}
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: 1 }}
                         transition={{ duration: slide.durationMs / 1000, ease: 'linear' }}
                         style={{ transformOrigin: 'left' }}
-                        className="block h-full w-full bg-blue-400"
+                        className="block h-full w-full bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400"
                       />
                     ) : (
                       <span
                         className={`block h-full w-full transition-opacity ${
-                          isActive ? 'bg-blue-400 opacity-100' : 'bg-white/40 opacity-0 group-hover:opacity-60'
+                          isActive ? 'bg-cyan-400 opacity-100' : 'bg-white/40 opacity-0 group-hover:opacity-60'
                         }`}
                       />
                     )}
@@ -236,16 +225,6 @@ export function HeroMediaShowcase() {
               );
             })}
           </div>
-
-          <button
-            type="button"
-            onClick={togglePlayback}
-            aria-label={isPaused ? t('landing.showcasePlay') : t('landing.showcasePause')}
-            title={isPaused ? t('landing.showcasePlay') : t('landing.showcasePause')}
-            className="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors whitespace-nowrap"
-          >
-            {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-          </button>
         </div>
       </div>
     </div>

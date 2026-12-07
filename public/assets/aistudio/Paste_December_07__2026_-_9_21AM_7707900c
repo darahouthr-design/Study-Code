@@ -1,0 +1,2976 @@
+# ជំពូកទី១៖ សេចក្តីផ្តើមអំពី Dart (Introduction to Dart)
+
+## ១.១. តើ Dart ជាអ្វី?
+
+Dart គឺជាភាសាសរសេរកម្មវិធី (Programming Language) ដែលបង្កើតឡើងដោយក្រុមហ៊ុន Google។ វាត្រូវបានរចនាឡើងដើម្បីជួយអ្នកអភិវឌ្ឍន៍បង្កើតកម្មវិធីដែលមានល្បឿនលឿន មានរចនាសម្ព័ន្ធច្បាស់លាស់ ងាយស្រួលថែទាំ និងអាចដំណើរការលើ Platform ផ្សេងៗបាន។
+
+Dart គឺជា៖
+
+- Object-Oriented Programming Language។
+- Class-Based Programming Language។
+- Strongly Typed Language។
+- Type-Safe Language។
+- Garbage-Collected Language។
+- Multi-Platform Programming Language។
+
+Dart ត្រូវបានប្រើប្រាស់យ៉ាងទូលំទូលាយជាមួយ Flutter Framework ដើម្បីបង្កើតកម្មវិធី Mobile, Web, Desktop និងកម្មវិធីប្រភេទផ្សេងៗទៀត។
+
+## ១.២. ប្រវត្តិនៃ Dart
+
+Dart ត្រូវបានប្រកាសជាផ្លូវការនៅឆ្នាំ ២០១១ ដោយ Google។
+
+គោលបំណងសំខាន់នៃការបង្កើត Dart គឺដើម្បីផ្តល់នូវភាសាសរសេរកម្មវិធីទំនើប ដែលអាចបង្កើតកម្មវិធីធំៗបាន និងមានប្រសិទ្ធភាពខ្ពស់។
+
+Dart មានការវិវត្តជាបន្តបន្ទាប់ ដោយបន្ថែមសមត្ថភាពដូចជា៖
+
+- Null Safety។
+- Sound Type System។
+- Async និង Await។
+- Extension Methods។
+- Records។
+- Pattern Matching។
+- Sealed Classes។
+- Modern Class Modifiers។
+
+## ១.៣. ហេតុអ្វីត្រូវរៀន Dart?
+
+ការរៀន Dart ផ្តល់អត្ថប្រយោជន៍ជាច្រើន៖
+
+1. អាចបង្កើតកម្មវិធី Android និង iOS តាមរយៈ Flutter។
+2. អាចបង្កើត Web Applications។
+3. អាចបង្កើត Desktop Applications។
+4. មាន Syntax ងាយស្រួលយល់។
+5. មានប្រព័ន្ធ Type Safety។
+6. គាំទ្រ Asynchronous Programming។
+7. គាំទ្រ Object-Oriented Programming។
+8. មានសមត្ថភាពដំណើរការលឿន។
+9. មានប្រព័ន្ធ Package Management។
+10. អាចប្រើប្រាស់សម្រាប់បង្កើត Backend និង Command-Line Applications។
+
+## ១.៤. លក្ខណៈពិសេសរបស់ Dart
+
+### A. Object-Oriented
+
+Dart ប្រើ Class និង Object ដើម្បីរៀបចំកម្មវិធី។
+
+### B. Strong Typing
+
+Dart មានប្រព័ន្ធ Type ដែលជួយកំណត់ប្រភេទទិន្នន័យ និងរកឃើញកំហុសមួយចំនួនមុនពេលដំណើរការកម្មវិធី។
+
+### C. Null Safety
+
+Dart អាចការពារកំហុសដែលកើតឡើងដោយការប្រើប្រាស់តម្លៃ Null មិនត្រឹមត្រូវ។
+
+### D. Asynchronous Programming
+
+Dart គាំទ្រ Future, async និង await សម្រាប់ការងារដែលត្រូវការរង់ចាំ។
+
+### E. Cross-Platform
+
+Dart អាច Compile ទៅជា Machine Code ឬ JavaScript និង WebAssembly តាមរយៈឧបករណ៍ដែលគាំទ្រ។
+
+---
+
+# ជំពូកទី២៖ ការដំឡើង និងបរិស្ថានអភិវឌ្ឍន៍ (Development Environment)
+
+## ២.១. ការដំឡើង Dart SDK
+
+Dart SDK (Software Development Kit) គឺជាកញ្ចប់ឧបករណ៍ដែលចាំបាច់សម្រាប់សរសេរ Compile និងដំណើរការកម្មវិធី Dart។
+
+Dart SDK រួមមាន៖
+
+- Dart Compiler។
+- Dart Runtime។
+- Dart Analyzer។
+- Dart Formatter។
+- Dart Command-Line Tools។
+- Package Management Tools។
+
+អ្នកអាចទាញយក Dart SDK ពីគេហទំព័រផ្លូវការ៖
+
+https://dart.dev/get-dart
+
+## ២.២. ការផ្ទៀងផ្ទាត់ការដំឡើង
+
+បន្ទាប់ពីដំឡើងរួច បើក Terminal ឬ Command Prompt ហើយវាយ៖
+
+```bash
+dart --version
+```
+
+បើការដំឡើងត្រឹមត្រូវ អ្នកនឹងឃើញព័ត៌មានអំពីកំណែ Dart ដែលបានដំឡើង។
+
+## ២.៣. ការបង្កើត Project ដំបូង
+
+បង្កើត Project ថ្មី៖
+
+```bash
+dart create my_first_app
+```
+
+ចូលទៅកាន់ Folder៖
+
+```bash
+cd my_first_app
+```
+
+ដំណើរការកម្មវិធី៖
+
+```bash
+dart run
+```
+
+## ២.៤. ការបង្កើត File Dart
+
+បង្កើត File ឈ្មោះ៖
+
+```text
+main.dart
+```
+
+សរសេរកូដ៖
+
+```dart
+void main() {
+  print('Hello, Dart!');
+}
+```
+
+ដំណើរការ៖
+
+```bash
+dart run main.dart
+```
+
+លទ្ធផល៖
+
+```text
+Hello, Dart!
+```
+
+ការពន្យល់៖
+
+- `void` មានន័យថា Function មិនបញ្ជូនតម្លៃត្រឡប់មកវិញ។
+- `main()` គឺជា Entry Point របស់កម្មវិធី Dart ធម្មតា។
+- `print()` ប្រើសម្រាប់បង្ហាញព័ត៌មាន។
+- `'Hello, Dart!'` គឺជា String។
+- `{}` ប្រើសម្រាប់កំណត់ Body របស់ Function។
+
+---
+
+# ជំពូកទី៣៖ គោលការណ៍ស្នូលនៃ Dart (Core Language Fundamentals)
+
+## ៣.១. Syntax
+
+Syntax គឺជាច្បាប់នៃការសរសេរកូដក្នុងភាសា Programming។
+
+ឧទាហរណ៍៖
+
+```dart
+void main() {
+  print('Welcome to Dart');
+}
+```
+
+ក្នុង Dart សញ្ញា `;` ត្រូវប្រើនៅចុងបញ្ចប់នៃ Statement ភាគច្រើន។
+
+## ៣.២. Comments
+
+Comment គឺជាអត្ថបទពន្យល់នៅក្នុង Source Code ដែលមិនត្រូវបានដំណើរការជាកូដ។
+
+### Single-line Comment
+
+```dart
+// This is a comment
+
+void main() {
+  print('Hello');
+}
+```
+
+### Multi-line Comment
+
+```dart
+/*
+This is a
+multi-line comment
+*/
+```
+
+### Documentation Comment
+
+```dart
+/// Calculates the sum of two numbers.
+int add(int a, int b) {
+  return a + b;
+}
+```
+
+Documentation Comments មានប្រយោជន៍សម្រាប់បង្កើតឯកសារពន្យល់អំពី Code API។
+
+## ៣.៣. Variables
+
+Variable គឺជាឈ្មោះដែលតំណាងឱ្យទីតាំងផ្ទុកទិន្នន័យ ឬតម្លៃដែលកម្មវិធីត្រូវប្រើប្រាស់។
+
+ឧទាហរណ៍៖
+
+```dart
+void main() {
+  String name = 'Dara';
+  int age = 20;
+
+  print(name);
+  print(age);
+}
+```
+
+Dart មានវិធីសាស្ត្រប្រកាស Variable ជាច្រើន៖
+
+### A. var
+
+`var` អនុញ្ញាតឱ្យ Dart សន្និដ្ឋានប្រភេទទិន្នន័យដោយស្វ័យប្រវត្តិ។
+
+```dart
+var name = 'Dara';
+var age = 20;
+var price = 12.5;
+```
+
+Dart នឹងសន្និដ្ឋានថា៖
+
+- name ជា String។
+- age ជា int។
+- price ជា double។
+
+### B. dynamic
+
+`dynamic` អនុញ្ញាតឱ្យ Variable ទទួលយកប្រភេទទិន្នន័យផ្សេងៗបាន។
+
+```dart
+dynamic value = 100;
+
+value = 'Hello';
+
+value = true;
+```
+
+ការប្រើប្រាស់ `dynamic` ច្រើនពេកអាចធ្វើឱ្យបាត់បង់អត្ថប្រយោជន៍មួយចំនួននៃ Type Safety។
+
+### C. final
+
+`final` អនុញ្ញាតឱ្យកំណត់តម្លៃតែម្តង ហើយមិនអាច Assign តម្លៃថ្មីទៅ Variable នោះបានទេ។
+
+```dart
+final name = 'Dara';
+```
+
+កូដខាងក្រោមមិនត្រឹមត្រូវទេ៖
+
+```dart
+final age = 20;
+
+age = 25;
+```
+
+### D. const
+
+`const` ប្រើសម្រាប់កំណត់តម្លៃ Constant ដែលអាចដឹងបាននៅ Compile Time។
+
+```dart
+const pi = 3.14159;
+const appName = 'My Application';
+```
+
+### ភាពខុសគ្នារវាង var, dynamic, final និង const
+
+| ប្រភេទ | អាចផ្លាស់ប្តូរតម្លៃ | ប្រភេទទិន្នន័យ |
+|---|---|---|
+| var | បាន | កំណត់តាមតម្លៃដំបូង |
+| dynamic | បាន | អាចផ្លាស់ប្តូរ |
+| final | មិនបាន | កំណត់តាមតម្លៃដំបូង |
+| const | មិនបាន | តម្លៃថេរ Compile Time |
+
+ចំណាំ៖ `final` មិនមានន័យថា Object ខាងក្នុងមិនអាចផ្លាស់ប្តូរបានទាំងស្រុងនោះទេ។ វាមានន័យថា Variable មិនអាចត្រូវបាន Assign ទៅ Object ថ្មីបាន។
+
+---
+
+# ជំពូកទី៤៖ ប្រភេទទិន្នន័យ (Data Types)
+
+Data Type គឺជាប្រភេទដែលកំណត់ថា Variable មួយអាចផ្ទុកទិន្នន័យប្រភេទណា។
+
+## ៤.១. int
+
+`int` ប្រើសម្រាប់ផ្ទុកចំនួនគត់។
+
+```dart
+int age = 25;
+int quantity = 100;
+int temperature = -10;
+```
+
+## ៤.២. double
+
+`double` ប្រើសម្រាប់ផ្ទុកចំនួនទសភាគ។
+
+```dart
+double price = 19.99;
+double height = 1.75;
+double pi = 3.14159;
+```
+
+## ៤.៣. num
+
+`num` ជា Type មេដែលអាចទទួលយកទាំង int និង double។
+
+```dart
+num number = 10;
+
+number = 10.5;
+```
+
+## ៤.៤. String
+
+`String` ប្រើសម្រាប់ផ្ទុកអត្ថបទ។
+
+```dart
+String firstName = 'Dara';
+
+String lastName = "Hout";
+
+String message = 'Welcome to Dart';
+```
+
+### String Interpolation
+
+String Interpolation គឺជាការបញ្ចូលតម្លៃ Variable ទៅក្នុង String។
+
+```dart
+void main() {
+  String name = 'Dara';
+  int age = 20;
+
+  print('My name is $name');
+  print('I am $age years old');
+}
+```
+
+ការបញ្ចូល Expression៖
+
+```dart
+int a = 10;
+int b = 20;
+
+print('Total = ${a + b}');
+```
+
+## ៤.៥. bool
+
+`bool` មានតម្លៃតែពីរប៉ុណ្ណោះ៖
+
+- true
+- false
+
+ឧទាហរណ៍៖
+
+```dart
+bool isLoggedIn = true;
+bool isAdmin = false;
+```
+
+## ៤.៦. List
+
+`List` គឺជា Collection ដែលរក្សាទុកទិន្នន័យជាលំដាប់។
+
+```dart
+List<String> names = [
+  'Dara',
+  'Sokha',
+  'Vanna'
+];
+```
+
+ការចូលប្រើ Element៖
+
+```dart
+print(names[0]);
+print(names[1]);
+```
+
+Index របស់ List ចាប់ផ្តើមពី 0។
+
+ការបន្ថែមទិន្នន័យ៖
+
+```dart
+names.add('Mony');
+```
+
+ការលុបទិន្នន័យ៖
+
+```dart
+names.remove('Sokha');
+```
+
+ចំនួន Element៖
+
+```dart
+print(names.length);
+```
+
+## ៤.៧. Set
+
+`Set` គឺជា Collection ដែលរក្សាទុកតម្លៃមិនស្ទួនគ្នា។
+
+```dart
+Set<int> numbers = {1, 2, 3, 4, 5};
+```
+
+បន្ថែមទិន្នន័យ៖
+
+```dart
+numbers.add(6);
+```
+
+ការបន្ថែមតម្លៃដែលមានរួចហើយ នឹងមិនបង្កើត Element ស្ទួនឡើយ។
+
+```dart
+numbers.add(1);
+```
+
+## ៤.៨. Map
+
+`Map` រក្សាទុកទិន្នន័យក្នុងទម្រង់ Key-Value។
+
+```dart
+Map<String, dynamic> student = {
+  'name': 'Dara',
+  'age': 20,
+  'grade': 'A'
+};
+```
+
+ការចូលប្រើ៖
+
+```dart
+print(student['name']);
+print(student['age']);
+```
+
+ការបន្ថែម ឬកែប្រែ៖
+
+```dart
+student['age'] = 21;
+student['city'] = 'Phnom Penh';
+```
+
+## ៤.៩. Runes
+
+`Runes` ប្រើសម្រាប់តំណាងឱ្យ Unicode Code Points។
+
+```dart
+String text = 'Hello';
+
+print(text.runes);
+```
+
+វាមានប្រយោជន៍នៅពេលធ្វើការជាមួយអក្សរ Unicode និងអក្សរដែលមានរចនាសម្ព័ន្ធច្រើន Code Units។
+
+## ៤.១០. Symbol
+
+`Symbol` ប្រើសម្រាប់តំណាងឱ្យឈ្មោះ Identifier មួយ។
+
+```dart
+Symbol symbol = #myFunction;
+```
+
+វាមានប្រយោជន៍ក្នុងករណីមួយចំនួនដែលទាក់ទងនឹង Reflection និង API ជាក់លាក់។
+
+## ៤.១១. Object និង Null
+
+`Object` ជា Type មេដែល Non-nullable Types ភាគច្រើនអាចទទួលយកបាន។
+
+```dart
+Object value = 'Hello';
+
+value = 100;
+```
+
+`Null` គឺជា Type ដែលមានតម្លៃតែមួយគត់គឺ `null`។
+
+---
+
+# ជំពូកទី៥៖ Operators
+
+Operator គឺជានិមិត្តសញ្ញាដែលប្រើសម្រាប់ធ្វើប្រតិបត្តិការលើតម្លៃ ឬ Variable។
+
+## ៥.១. Arithmetic Operators
+
+ប្រើសម្រាប់គណនាគណិតវិទ្យា។
+
+| Operator | អត្ថន័យ |
+|---|---|
+| + | បូក |
+| - | ដក |
+| * | គុណ |
+| / | ចែក |
+| ~/ | ចែកយកចំនួនគត់ |
+| % | យកសំណល់ |
+
+ឧទាហរណ៍៖
+
+```dart
+void main() {
+  int a = 10;
+  int b = 3;
+
+  print(a + b);
+  print(a - b);
+  print(a * b);
+  print(a / b);
+  print(a ~/ b);
+  print(a % b);
+}
+```
+
+## ៥.២. Comparison Operators
+
+ប្រើសម្រាប់ប្រៀបធៀបតម្លៃ។
+
+- `==` ស្មើគ្នា។
+- `!=` មិនស្មើគ្នា។
+- `>` ធំជាង។
+- `<` តូចជាង។
+- `>=` ធំជាង ឬស្មើ។
+- `<=` តូចជាង ឬស្មើ។
+
+```dart
+int age = 20;
+
+print(age >= 18);
+```
+
+លទ្ធផល៖
+
+```text
+true
+```
+
+## ៥.៣. Logical Operators
+
+- `&&` AND។
+- `||` OR។
+- `!` NOT។
+
+```dart
+bool hasAccount = true;
+bool isVerified = false;
+
+print(hasAccount && isVerified);
+print(hasAccount || isVerified);
+print(!hasAccount);
+```
+
+## ៥.៤. Assignment Operators
+
+```dart
+int number = 10;
+
+number += 5;
+number -= 2;
+number *= 3;
+number ~/= 2;
+```
+
+## ៥.៥. Increment និង Decrement
+
+```dart
+int number = 10;
+
+number++;
+
+number--;
+```
+
+- `++` បង្កើនតម្លៃមួយ។
+- `--` បន្ថយតម្លៃមួយ។
+
+## ៥.៦. Conditional Operator
+
+```dart
+int age = 20;
+
+String result = age >= 18 ? 'Adult' : 'Minor';
+
+print(result);
+```
+
+## ៥.៧. Null-aware Operators
+
+Dart មាន Operators សម្រាប់ដោះស្រាយ Null៖
+
+### Null-aware access (?.)
+
+```dart
+String? name;
+
+print(name?.length);
+```
+
+### Null-coalescing (??)
+
+```dart
+String? name;
+
+String result = name ?? 'Guest';
+```
+
+### Null-aware assignment (??=)
+
+```dart
+String? name;
+
+name ??= 'Dara';
+```
+
+វានឹង Assign តម្លៃថ្មីតែនៅពេល Variable មានតម្លៃ Null ប៉ុណ្ណោះ។
+
+---
+
+# ជំពូកទី៦៖ Control Flow Statements
+
+Control Flow គឺជារចនាសម្ព័ន្ធដែលគ្រប់គ្រងលំដាប់នៃការដំណើរការកម្មវិធី។
+
+## ៦.១. if Statement
+
+```dart
+int age = 20;
+
+if (age >= 18) {
+  print('You are an adult');
+}
+```
+
+## ៦.២. if-else Statement
+
+```dart
+int age = 16;
+
+if (age >= 18) {
+  print('Adult');
+} else {
+  print('Minor');
+}
+```
+
+## ៦.៣. else-if Statement
+
+```dart
+int score = 85;
+
+if (score >= 90) {
+  print('Grade A');
+} else if (score >= 80) {
+  print('Grade B');
+} else if (score >= 70) {
+  print('Grade C');
+} else {
+  print('Grade F');
+}
+```
+
+## ៦.៤. switch Statement
+
+```dart
+int day = 1;
+
+switch (day) {
+  case 1:
+    print('Monday');
+    break;
+
+  case 2:
+    print('Tuesday');
+    break;
+
+  default:
+    print('Unknown day');
+}
+```
+
+## ៦.៥. for Loop
+
+ប្រើសម្រាប់ធ្វើការងារដដែលៗតាមចំនួនជាក់លាក់។
+
+```dart
+for (int i = 1; i <= 5; i++) {
+  print(i);
+}
+```
+
+## ៦.៦. while Loop
+
+```dart
+int i = 1;
+
+while (i <= 5) {
+  print(i);
+  i++;
+}
+```
+
+## ៦.៧. do-while Loop
+
+```dart
+int i = 1;
+
+do {
+  print(i);
+  i++;
+} while (i <= 5);
+```
+
+do-while នឹងដំណើរការ Code ក្នុង Block យ៉ាងហោចណាស់មួយដង មុនពេលពិនិត្យលក្ខខណ្ឌ។
+
+## ៦.៨. for-in Loop
+
+ប្រើសម្រាប់ឆ្លងកាត់ Element ក្នុង Collection។
+
+```dart
+List<String> names = ['Dara', 'Sokha', 'Vanna'];
+
+for (var name in names) {
+  print(name);
+}
+```
+
+## ៦.៩. break និង continue
+
+`break` ប្រើសម្រាប់បញ្ឈប់ Loop។
+
+`continue` ប្រើសម្រាប់រំលងជំហានបច្ចុប្បន្ន ហើយបន្តទៅជំហានបន្ទាប់។
+
+```dart
+for (int i = 1; i <= 10; i++) {
+  if (i == 5) {
+    continue;
+  }
+
+  if (i == 8) {
+    break;
+  }
+
+  print(i);
+}
+```
+
+---
+
+# ជំពូកទី៧៖ Functions
+
+## ៧.១. តើ Function ជាអ្វី?
+
+Function គឺជាប្លុកកូដដែលត្រូវបានបង្កើតឡើងដើម្បីអនុវត្តការងារជាក់លាក់មួយ។
+
+អត្ថប្រយោជន៍៖
+
+- កាត់បន្ថយការសរសេរកូដស្ទួន។
+- ងាយស្រួលថែទាំ។
+- ងាយស្រួលសាកល្បង។
+- ធ្វើឱ្យកម្មវិធីមានរចនាសម្ព័ន្ធច្បាស់លាស់។
+
+## ៧.២. Function មិនមាន Parameter
+
+```dart
+void sayHello() {
+  print('Hello World');
+}
+
+void main() {
+  sayHello();
+}
+```
+
+## ៧.៣. Function មាន Parameter
+
+```dart
+void greet(String name) {
+  print('Hello $name');
+}
+
+void main() {
+  greet('Dara');
+}
+```
+
+## ៧.៤. Function មាន Return Value
+
+```dart
+int add(int a, int b) {
+  return a + b;
+}
+
+void main() {
+  int result = add(10, 20);
+
+  print(result);
+}
+```
+
+`return` ប្រើសម្រាប់បញ្ជូនតម្លៃចេញពី Function។
+
+## ៧.៥. Optional Positional Parameters
+
+```dart
+void greet(String name, [int? age]) {
+  print(name);
+
+  if (age != null) {
+    print(age);
+  }
+}
+```
+
+ការហៅ Function៖
+
+```dart
+greet('Dara');
+greet('Dara', 20);
+```
+
+## ៧.៦. Named Parameters
+
+Named Parameters ជួយឱ្យការហៅ Function មានភាពច្បាស់លាស់។
+
+```dart
+void createUser({
+  required String name,
+  required int age,
+}) {
+  print('$name is $age years old');
+}
+```
+
+ការហៅ៖
+
+```dart
+createUser(
+  name: 'Dara',
+  age: 20,
+);
+```
+
+`required` បញ្ជាក់ថា Parameter នោះត្រូវតែផ្តល់តម្លៃ។
+
+## ៧.៧. Default Parameter Values
+
+```dart
+void greet(String name, {String message = 'Hello'}) {
+  print('$message $name');
+}
+```
+
+```dart
+greet('Dara');
+greet('Sokha', message: 'Welcome');
+```
+
+## ៧.៨. Arrow Functions
+
+Arrow Function ជាទម្រង់សរសេរ Function ខ្លី។
+
+```dart
+int square(int number) => number * number;
+```
+
+## ៧.៩. Anonymous Functions
+
+Anonymous Function គឺជា Function ដែលមិនមានឈ្មោះ។
+
+```dart
+var numbers = [1, 2, 3];
+
+numbers.forEach((number) {
+  print(number);
+});
+```
+
+## ៧.១០. Higher-Order Functions
+
+Higher-Order Function គឺជា Function ដែលទទួលយក Function ផ្សេងទៀតជាប៉ារ៉ាម៉ែត្រ ឬបញ្ជូន Function ត្រឡប់មកវិញ។
+
+```dart
+void calculate(int a, int b, int Function(int, int) operation) {
+  print(operation(a, b));
+}
+
+int add(int a, int b) => a + b;
+
+void main() {
+  calculate(10, 20, add);
+}
+```
+
+---
+
+# ជំពូកទី៨៖ Object-Oriented Programming (OOP)
+
+OOP គឺជាគោលការណ៍សរសេរកម្មវិធីដែលរៀបចំប្រព័ន្ធដោយប្រើ Objects និង Classes។
+
+គោលការណ៍សំខាន់ៗមាន៖
+
+1. Encapsulation។
+2. Inheritance។
+3. Polymorphism។
+4. Abstraction។
+
+## ៨.១. Class
+
+Class គឺជាគំរូ (Blueprint) សម្រាប់បង្កើត Object។
+
+```dart
+class Student {
+  String name = 'Dara';
+  int age = 20;
+
+  void study() {
+    print('$name is studying');
+  }
+}
+```
+
+## ៨.២. Object
+
+Object គឺជាវត្ថុដែលត្រូវបានបង្កើតចេញពី Class។
+
+```dart
+void main() {
+  Student student = Student();
+
+  print(student.name);
+  print(student.age);
+
+  student.study();
+}
+```
+
+## ៨.៣. Constructor
+
+Constructor គឺជា Method ពិសេសដែលត្រូវបានហៅនៅពេលបង្កើត Object។
+
+```dart
+class Student {
+  String name;
+  int age;
+
+  Student(this.name, this.age);
+}
+```
+
+ការបង្កើត Object៖
+
+```dart
+void main() {
+  Student student = Student('Dara', 20);
+
+  print(student.name);
+}
+```
+
+## ៨.៤. Named Constructor
+
+```dart
+class User {
+  String name;
+  int age;
+
+  User(this.name, this.age);
+
+  User.guest()
+      : name = 'Guest',
+        age = 0;
+}
+```
+
+ប្រើប្រាស់៖
+
+```dart
+User user = User.guest();
+```
+
+## ៨.៥. Encapsulation
+
+Encapsulation គឺជាគោលការណ៍នៃការការពារ និងគ្រប់គ្រងទិន្នន័យខាងក្នុង Class។
+
+នៅក្នុង Dart ឈ្មោះដែលចាប់ផ្តើមដោយ `_` គឺជា Library-private។
+
+```dart
+class BankAccount {
+  double _balance = 0;
+
+  void deposit(double amount) {
+    if (amount > 0) {
+      _balance += amount;
+    }
+  }
+
+  double get balance => _balance;
+}
+```
+
+ការប្រើប្រាស់៖
+
+```dart
+void main() {
+  BankAccount account = BankAccount();
+
+  account.deposit(100);
+
+  print(account.balance);
+}
+```
+
+## ៨.៦. Getter និង Setter
+
+Getter ប្រើសម្រាប់ទទួលតម្លៃ។
+
+Setter ប្រើសម្រាប់កែប្រែតម្លៃតាមលក្ខខណ្ឌ។
+
+```dart
+class Person {
+  String _name = '';
+
+  String get name => _name;
+
+  set name(String value) {
+    if (value.isNotEmpty) {
+      _name = value;
+    }
+  }
+}
+```
+
+## ៨.៧. Inheritance
+
+Inheritance គឺជាការទទួលយកលក្ខណៈ និងសមត្ថភាពពី Class មេ។
+
+```dart
+class Animal {
+  void eat() {
+    print('Animal is eating');
+  }
+}
+
+class Dog extends Animal {
+  void bark() {
+    print('Dog is barking');
+  }
+}
+```
+
+ប្រើប្រាស់៖
+
+```dart
+void main() {
+  Dog dog = Dog();
+
+  dog.eat();
+  dog.bark();
+}
+```
+
+## ៨.៨. Method Overriding
+
+Method Overriding គឺជាការសរសេរឡើងវិញនូវ Method ដែលទទួលបានពី Parent Class។
+
+```dart
+class Animal {
+  void sound() {
+    print('Animal sound');
+  }
+}
+
+class Dog extends Animal {
+  @override
+  void sound() {
+    print('Woof!');
+  }
+}
+```
+
+## ៨.៩. Polymorphism
+
+Polymorphism មានន័យថា Object ផ្សេងៗអាចប្រើ Interface ឬ Parent Type ដូចគ្នា ប៉ុន្តែអនុវត្តឥរិយាបថខុសគ្នា។
+
+```dart
+class Animal {
+  void sound() {
+    print('Animal sound');
+  }
+}
+
+class Dog extends Animal {
+  @override
+  void sound() {
+    print('Woof');
+  }
+}
+
+class Cat extends Animal {
+  @override
+  void sound() {
+    print('Meow');
+  }
+}
+
+void main() {
+  List<Animal> animals = [
+    Dog(),
+    Cat(),
+  ];
+
+  for (var animal in animals) {
+    animal.sound();
+  }
+}
+```
+
+## ៨.១០. Abstract Class
+
+Abstract Class គឺជា Class ដែលមិនអាចបង្កើត Object ដោយផ្ទាល់បាន។
+
+```dart
+abstract class Shape {
+  double calculateArea();
+}
+```
+
+Class ដែលទទួលមរតកត្រូវអនុវត្ត Method ដែលត្រូវការ។
+
+```dart
+class Circle extends Shape {
+  double radius;
+
+  Circle(this.radius);
+
+  @override
+  double calculateArea() {
+    return 3.14159 * radius * radius;
+  }
+}
+```
+
+## ៨.១១. Interface
+
+នៅក្នុង Dart Class អាចត្រូវបានប្រើជាអ្នកកំណត់ Interface តាមរយៈ `implements`។
+
+```dart
+class Animal {
+  void sound() {
+    print('Sound');
+  }
+}
+
+class Dog implements Animal {
+  @override
+  void sound() {
+    print('Woof');
+  }
+}
+```
+
+`implements` តម្រូវឱ្យ Class ថ្មីអនុវត្តសមាជិក Interface ដែលមើលឃើញពីខាងក្រៅ។
+
+## ៨.១២. Mixins
+
+Mixin អនុញ្ញាតឱ្យ Class ប្រើប្រាស់សមត្ថភាពពី Mixin ផ្សេងៗ ដោយមិនចាំបាច់ប្រើ Inheritance ជាច្រើនជាន់។
+
+```dart
+mixin CanFly {
+  void fly() {
+    print('Flying');
+  }
+}
+
+mixin CanSwim {
+  void swim() {
+    print('Swimming');
+  }
+}
+
+class Duck with CanFly, CanSwim {}
+```
+
+## ៨.១៣. Static Members
+
+Static Member ជាសមាជិកដែលភ្ជាប់ជាមួយ Class មិនមែនជាមួយ Object នីមួយៗទេ។
+
+```dart
+class Calculator {
+  static int add(int a, int b) {
+    return a + b;
+  }
+}
+```
+
+ប្រើប្រាស់៖
+
+```dart
+print(Calculator.add(10, 20));
+```
+
+---
+
+# ជំពូកទី៩៖ Null Safety
+
+## ៩.១. តើ Null Safety ជាអ្វី?
+
+Null Safety គឺជាប្រព័ន្ធដែលជួយការពារកំហុសនៅពេលកម្មវិធីព្យាយាមប្រើប្រាស់តម្លៃ Null។
+
+នៅក្នុង Dart ប្រភេទទិន្នន័យធម្មតាមិនអាចទទួលយក Null បានទេ លុះត្រាតែបន្ថែមសញ្ញា `?`។
+
+## ៩.២. Non-nullable Variable
+
+```dart
+String name = 'Dara';
+```
+
+Variable `name` មិនអាចមានតម្លៃ Null បានទេ។
+
+## ៩.៣. Nullable Variable
+
+```dart
+String? name;
+
+name = null;
+name = 'Dara';
+```
+
+សញ្ញា `?` បង្ហាញថា Variable អាចមានតម្លៃ Null។
+
+## ៩.៤. Null Assertion Operator
+
+សញ្ញា `!` បញ្ជាក់ថាអ្នកអភិវឌ្ឍន៍ជឿថាតម្លៃមិនមែន Null។
+
+```dart
+String? name = 'Dara';
+
+print(name!.length);
+```
+
+ប្រសិនបើតម្លៃជា Null វានឹងបង្កើត Runtime Error។
+
+## ៩.៥. Null-aware Operator
+
+```dart
+String? name;
+
+print(name?.length);
+```
+
+វាជួយការពារការហៅ Property នៅពេលតម្លៃជា Null។
+
+## ៩.៦. Null Coalescing
+
+```dart
+String? username;
+
+String displayName = username ?? 'Guest';
+```
+
+ប្រសិនបើ `username` មាន Null នោះ `displayName` នឹងទទួលបាន Guest។
+
+## ៩.៧. Null Safety Benefits
+
+- កាត់បន្ថយ Null Reference Errors។
+- បង្កើនភាពជឿជាក់នៃកម្មវិធី។
+- ជួយឱ្យ Analyzer រកឃើញកំហុស។
+- ធ្វើឱ្យ Code មានភាពច្បាស់លាស់។
+- ជួយឱ្យការថែទាំកម្មវិធីកាន់តែងាយស្រួល។
+
+---
+
+# ជំពូកទី១០៖ Collections និង Functional Programming
+
+## ១០.១. List
+
+List ជា Collection ដែលមានលំដាប់ និងអាចផ្ទុកតម្លៃស្ទួនបាន។
+
+```dart
+List<int> numbers = [1, 2, 3, 4, 5];
+```
+
+## ១០.២. List Methods
+
+```dart
+numbers.add(6);
+
+numbers.remove(3);
+
+numbers.insert(0, 100);
+
+numbers.sort();
+
+numbers.contains(5);
+```
+
+## ១០.៣. map()
+
+`map()` ប្រើសម្រាប់បម្លែង Element នីមួយៗទៅជាតម្លៃថ្មី។
+
+```dart
+List<int> numbers = [1, 2, 3];
+
+var doubled = numbers.map((n) => n * 2).toList();
+
+print(doubled);
+```
+
+លទ្ធផល៖
+
+```text
+[2, 4, 6]
+```
+
+## ១០.៤. where()
+
+`where()` ប្រើសម្រាប់ចម្រាញ់ Element តាមលក្ខខណ្ឌ។
+
+```dart
+List<int> numbers = [1, 2, 3, 4, 5, 6];
+
+var evenNumbers = numbers.where((n) => n % 2 == 0).toList();
+
+print(evenNumbers);
+```
+
+## ១០.៥. reduce()
+
+`reduce()` ប្រើសម្រាប់បង្រួម Collection ទៅជាតម្លៃតែមួយ។
+
+```dart
+List<int> numbers = [1, 2, 3, 4];
+
+int total = numbers.reduce((a, b) => a + b);
+
+print(total);
+```
+
+## ១០.៦. fold()
+
+`fold()` ស្រដៀងនឹង reduce ប៉ុន្តែអាចកំណត់ Initial Value បាន។
+
+```dart
+List<int> numbers = [1, 2, 3, 4];
+
+int total = numbers.fold(
+  10,
+  (sum, number) => sum + number,
+);
+
+print(total);
+```
+
+## ១០.៧. forEach()
+
+```dart
+List<String> names = ['Dara', 'Sokha'];
+
+names.forEach((name) {
+  print(name);
+});
+```
+
+## ១០.៨. Collection If និង For
+
+Dart អនុញ្ញាតឱ្យប្រើ if និង for នៅក្នុង Collection Literal។
+
+```dart
+bool isAdmin = true;
+
+var roles = [
+  'User',
+  if (isAdmin) 'Admin',
+];
+```
+
+ឧទាហរណ៍ Collection For៖
+
+```dart
+var numbers = [1, 2, 3];
+
+var squares = [
+  for (var n in numbers) n * n
+];
+```
+
+## ១០.៩. Spread Operator
+
+Spread Operator គឺ `...` ប្រើសម្រាប់បញ្ចូល Element ពី Collection មួយទៅ Collection មួយទៀត។
+
+```dart
+List<int> a = [1, 2, 3];
+
+List<int> b = [
+  0,
+  ...a,
+  4,
+];
+```
+
+Null-aware Spread Operator៖
+
+```dart
+List<int>? numbers;
+
+List<int> result = [
+  ...?numbers,
+];
+```
+
+---
+
+# ជំពូកទី១១៖ Exception Handling
+
+## ១១.១. តើ Exception ជាអ្វី?
+
+Exception គឺជាបញ្ហាដែលកើតឡើងនៅពេលកម្មវិធីកំពុងដំណើរការ ហើយអាចរំខានដល់លំហូរធម្មតានៃកម្មវិធី។
+
+ឧទាហរណ៍៖
+
+- ការចែកលេខដោយសូន្យ។
+- ការបម្លែងទិន្នន័យមិនត្រឹមត្រូវ។
+- ការអាន File ដែលមិនមាន។
+- ការតភ្ជាប់ Network បរាជ័យ។
+
+## ១១.២. try និង catch
+
+```dart
+void main() {
+  try {
+    int result = int.parse('abc');
+
+    print(result);
+  } catch (error) {
+    print('An error occurred: $error');
+  }
+}
+```
+
+`try` ប្រើសម្រាប់ដាក់កូដដែលអាចបង្កកំហុស។
+
+`catch` ប្រើសម្រាប់ចាប់ និងដោះស្រាយកំហុស។
+
+## ១១.៣. on
+
+`on` ប្រើសម្រាប់ចាប់ប្រភេទ Exception ជាក់លាក់។
+
+```dart
+try {
+  int result = int.parse('abc');
+} on FormatException {
+  print('Invalid number format');
+}
+```
+
+## ១១.៤. finally
+
+`finally` នឹងដំណើរការនៅពេលចេញពី try/catch ទោះមាន Exception ឬអត់ក៏ដោយ។
+
+```dart
+try {
+  print('Processing');
+} catch (error) {
+  print(error);
+} finally {
+  print('Finished');
+}
+```
+
+## ១១.៥. throw
+
+`throw` ប្រើសម្រាប់បង្កើត Exception ដោយខ្លួនឯង។
+
+```dart
+void withdraw(double amount) {
+  if (amount <= 0) {
+    throw ArgumentError('Amount must be positive');
+  }
+
+  print('Withdrawal successful');
+}
+```
+
+## ១១.៦. Custom Exception
+
+```dart
+class InsufficientBalanceException implements Exception {
+  final String message;
+
+  InsufficientBalanceException(this.message);
+
+  @override
+  String toString() => message;
+}
+```
+
+---
+
+# ជំពូកទី១២៖ Asynchronous Programming
+
+## ១២.១. តើ Asynchronous Programming ជាអ្វី?
+
+Asynchronous Programming គឺជាវិធីសរសេរកម្មវិធីដែលអនុញ្ញាតឱ្យការងារដែលត្រូវការរង់ចាំអាចដំណើរការដោយមិនចាំបាច់រារាំងលំហូរនៃកម្មវិធីទាំងមូល។
+
+ឧទាហរណ៍៖
+
+- ទាញយកទិន្នន័យពី API។
+- អាន File។
+- ទាញយករូបភាព។
+- ទំនាក់ទំនងជាមួយ Database។
+- ធ្វើការជាមួយ Network។
+
+## ១២.២. Future
+
+`Future` តំណាងឱ្យលទ្ធផលដែលនឹងមាននៅពេលអនាគត។
+
+Future អាចមានលទ្ធផល ឬបរាជ័យដោយ Exception។
+
+```dart
+Future<String> getData() async {
+  return 'Hello from Future';
+}
+```
+
+## ១២.៣. async
+
+`async` ប្រើសម្រាប់កំណត់ Function ដែលដំណើរការបែប Asynchronous។
+
+```dart
+Future<void> main() async {
+  print('Start');
+
+  await Future.delayed(
+    Duration(seconds: 2),
+  );
+
+  print('Finished');
+}
+```
+
+## ១២.៤. await
+
+`await` ប្រើសម្រាប់រង់ចាំលទ្ធផលពី Future នៅក្នុង Async Function។
+
+```dart
+Future<String> fetchUser() async {
+  return 'Dara';
+}
+
+Future<void> main() async {
+  String user = await fetchUser();
+
+  print(user);
+}
+```
+
+## ១២.៥. Future.then()
+
+អាចប្រើ `.then()` ដើម្បីទទួលលទ្ធផលពី Future។
+
+```dart
+Future<String> getName() async {
+  return 'Dara';
+}
+
+void main() {
+  getName().then((name) {
+    print(name);
+  });
+}
+```
+
+## ១២.៦. Future.wait()
+
+ប្រើសម្រាប់រង់ចាំ Future ច្រើនក្នុងពេលតែមួយ។
+
+```dart
+Future<void> main() async {
+  var results = await Future.wait([
+    Future.value('User'),
+    Future.value('Product'),
+    Future.value('Order'),
+  ]);
+
+  print(results);
+}
+```
+
+## ១២.៧. Stream
+
+`Stream` គឺជាប្រភពទិន្នន័យ Asynchronous ដែលអាចបញ្ជូនតម្លៃជាបន្តបន្ទាប់។
+
+ខុសពី Future ដែលផ្តល់លទ្ធផលតែមួយ Stream អាចផ្តល់លទ្ធផលច្រើនតាមពេលវេលា។
+
+```dart
+Stream<int> countNumbers() async* {
+  for (int i = 1; i <= 5; i++) {
+    await Future.delayed(
+      Duration(seconds: 1),
+    );
+
+    yield i;
+  }
+}
+```
+
+ប្រើប្រាស់៖
+
+```dart
+Future<void> main() async {
+  await for (var number in countNumbers()) {
+    print(number);
+  }
+}
+```
+
+## ១២.៨. yield និង yield*
+
+`yield` បញ្ជូនតម្លៃមួយទៅ Stream។
+
+`yield*` បញ្ជូនតម្លៃទាំងអស់ពី Stream ឬ Iterable ផ្សេងទៀត។
+
+```dart
+Stream<int> first() async* {
+  yield 1;
+  yield 2;
+}
+
+Stream<int> second() async* {
+  yield* first();
+  yield 3;
+}
+```
+
+---
+
+# ជំពូកទី១៣៖ Generics
+
+## ១៣.១. តើ Generics ជាអ្វី?
+
+Generics គឺជាបច្ចេកទេសដែលអនុញ្ញាតឱ្យបង្កើត Class ឬ Function ដែលអាចធ្វើការជាមួយប្រភេទទិន្នន័យផ្សេងៗ ដោយនៅតែរក្សា Type Safety។
+
+## ១៣.២. Generic List
+
+```dart
+List<String> names = ['Dara', 'Sokha'];
+
+List<int> numbers = [1, 2, 3];
+```
+
+## ១៣.៣. Generic Function
+
+```dart
+T getFirst<T>(List<T> items) {
+  return items.first;
+}
+```
+
+ប្រើប្រាស់៖
+
+```dart
+void main() {
+  print(getFirst<int>([1, 2, 3]));
+
+  print(getFirst<String>(['A', 'B', 'C']));
+}
+```
+
+## ១៣.៤. Generic Class
+
+```dart
+class Box<T> {
+  T value;
+
+  Box(this.value);
+
+  T getValue() {
+    return value;
+  }
+}
+```
+
+ប្រើប្រាស់៖
+
+```dart
+void main() {
+  Box<int> numberBox = Box(100);
+
+  Box<String> textBox = Box('Hello');
+
+  print(numberBox.getValue());
+
+  print(textBox.getValue());
+}
+```
+
+## ១៣.៥. Bounded Generics
+
+អាចកំណត់ថា Generic Type ត្រូវស្ថិតក្រោមប្រភេទណាមួយ។
+
+```dart
+class NumberBox<T extends num> {
+  T value;
+
+  NumberBox(this.value);
+}
+```
+
+វាអនុញ្ញាតឱ្យប្រើ int និង double ប៉ុន្តែមិនអនុញ្ញាតឱ្យប្រើ String ទេ។
+
+---
+
+# ជំពូកទី១៤៖ Records និង Pattern Matching
+
+## ១៤.១. Records
+
+Record គឺជាប្រភេទទិន្នន័យដែលអាចផ្ទុកតម្លៃច្រើនប្រភេទក្នុងតម្លៃតែមួយ ដោយមិនចាំបាច់បង្កើត Class។
+
+```dart
+var person = ('Dara', 20);
+```
+
+ចូលប្រើតម្លៃ៖
+
+```dart
+print(person.$1);
+print(person.$2);
+```
+
+## ១៤.២. Named Record Fields
+
+```dart
+var user = (
+  name: 'Dara',
+  age: 20,
+);
+```
+
+ចូលប្រើ៖
+
+```dart
+print(user.name);
+print(user.age);
+```
+
+## ១៤.៣. Destructuring
+
+Destructuring អនុញ្ញាតឱ្យបំបែកតម្លៃពី Record ទៅកាន់ Variable ផ្សេងៗ។
+
+```dart
+var (name, age) = ('Dara', 20);
+
+print(name);
+print(age);
+```
+
+## ១៤.៤. Pattern Matching
+
+Pattern Matching ប្រើសម្រាប់ពិនិត្យ និងបំបែកទិន្នន័យតាមរចនាសម្ព័ន្ធ។
+
+```dart
+void main() {
+  var value = (10, 20);
+
+  switch (value) {
+    case (0, 0):
+      print('Origin');
+
+    case (var x, 0):
+      print('X = $x');
+
+    case (0, var y):
+      print('Y = $y');
+
+    case (var x, var y):
+      print('X = $x, Y = $y');
+  }
+}
+```
+
+Pattern Matching មានប្រយោជន៍នៅពេលធ្វើការជាមួយទិន្នន័យស្មុគស្មាញ។
+
+---
+
+# ជំពូកទី១៥៖ Enumerations និង Sealed Classes
+
+## ១៥.១. Enum
+
+Enum គឺជាប្រភេទទិន្នន័យដែលកំណត់សំណុំតម្លៃមានកំណត់។
+
+```dart
+enum Status {
+  pending,
+  approved,
+  rejected
+}
+```
+
+ប្រើប្រាស់៖
+
+```dart
+Status currentStatus = Status.approved;
+
+if (currentStatus == Status.approved) {
+  print('Approved');
+}
+```
+
+## ១៥.២. Enhanced Enum
+
+```dart
+enum UserRole {
+  admin('Administrator'),
+  editor('Editor'),
+  viewer('Viewer');
+
+  final String label;
+
+  const UserRole(this.label);
+}
+```
+
+ប្រើប្រាស់៖
+
+```dart
+print(UserRole.admin.label);
+```
+
+## ១៥.៣. Sealed Classes
+
+Sealed Class ប្រើសម្រាប់កំណត់ក្រុម Subclasses ដែលស្គាល់ជាមុននៅក្នុង Library ដូចគ្នា។
+
+```dart
+sealed class Result {}
+
+class Success extends Result {
+  final String data;
+
+  Success(this.data);
+}
+
+class Failure extends Result {
+  final String message;
+
+  Failure(this.message);
+}
+```
+
+ប្រើ Pattern Matching៖
+
+```dart
+String handleResult(Result result) {
+  return switch (result) {
+    Success(data: var value) => 'Success: $value',
+    Failure(message: var message) => 'Error: $message',
+  };
+}
+```
+
+---
+
+# ជំពូកទី១៦៖ Libraries និង Modules
+
+## ១៦.១. Library
+
+Library គឺជាឯកតាសម្រាប់រៀបចំ និងចែករំលែក Code ក្នុង Dart។
+
+## ១៦.២. import
+
+`import` ប្រើសម្រាប់នាំចូល Library។
+
+```dart
+import 'dart:math';
+```
+
+ឧទាហរណ៍៖
+
+```dart
+import 'dart:math';
+
+void main() {
+  print(sqrt(25));
+}
+```
+
+## ១៦.៣. Export
+
+`export` ប្រើសម្រាប់បង្ហាញសមាជិកពី Library មួយទៅ Library ផ្សេង។
+
+```dart
+export 'models/user.dart';
+```
+
+## ១៦.៤. as
+
+ប្រើសម្រាប់ដាក់ Prefix ឱ្យ Library។
+
+```dart
+import 'dart:math' as math;
+
+void main() {
+  print(math.sqrt(25));
+}
+```
+
+## ១៦.៥. show និង hide
+
+`show` ប្រើសម្រាប់នាំចូលតែសមាជិកដែលចង់ប្រើ។
+
+```dart
+import 'dart:math' show sqrt;
+```
+
+`hide` ប្រើសម្រាប់លាក់សមាជិកមួយចំនួន។
+
+```dart
+import 'dart:math' hide Random;
+```
+
+---
+
+# ជំពូកទី១៧៖ Package Management
+
+## ១៧.១. តើ Package ជាអ្វី?
+
+Package គឺជាកញ្ចប់ Code ដែលអាចប្រើប្រាស់ឡើងវិញនៅក្នុង Project ផ្សេងៗ។
+
+Dart ប្រើប្រាស់ `pub` ជា Package Manager។
+
+## ១៧.២. pubspec.yaml
+
+`pubspec.yaml` គឺជា File សំខាន់ដែលប្រើសម្រាប់កំណត់ព័ត៌មាន និង Dependencies របស់ Project។
+
+ឧទាហរណ៍៖
+
+```yaml
+name: my_app
+
+description: My Dart application
+
+version: 1.0.0
+
+environment:
+  sdk: ^3.0.0
+
+dependencies:
+  http: ^1.0.0
+
+dev_dependencies:
+  test: ^1.0.0
+```
+
+ចំណាំ៖ Version ក្នុងឧទាហរណ៍គឺជាការបង្ហាញរចនាសម្ព័ន្ធ មិនមែនជាការធានាថាជា Version ចុងក្រោយទេ។
+
+## ១៧.៣. ការបន្ថែម Package
+
+```bash
+dart pub add http
+```
+
+## ១៧.៤. ការដំឡើង Dependencies
+
+```bash
+dart pub get
+```
+
+## ១៧.៥. ការអាប់ដេត Dependencies
+
+```bash
+dart pub upgrade
+```
+
+## ១៧.៦. ការប្រើប្រាស់ Package
+
+```dart
+import 'package:http/http.dart' as http;
+```
+
+Package អាចស្វែងរកបាននៅ៖
+
+https://pub.dev/
+
+---
+
+# ជំពូកទី១៨៖ File Handling
+
+## ១៨.១. ការអាន File
+
+Dart មាន Library `dart:io` សម្រាប់ធ្វើការជាមួយ File នៅលើ Platform ដែលគាំទ្រ។
+
+```dart
+import 'dart:io';
+
+Future<void> main() async {
+  File file = File('data.txt');
+
+  String content = await file.readAsString();
+
+  print(content);
+}
+```
+
+## ១៨.២. ការសរសេរ File
+
+```dart
+import 'dart:io';
+
+Future<void> main() async {
+  File file = File('data.txt');
+
+  await file.writeAsString('Hello Dart');
+
+  print('File saved');
+}
+```
+
+## ១៨.៣. ការបន្ថែមទិន្នន័យទៅ File
+
+```dart
+await file.writeAsString(
+  '\nNew data',
+  mode: FileMode.append,
+);
+```
+
+## ១៨.៤. ការពិនិត្យថា File មានឬអត់
+
+```dart
+bool exists = await file.exists();
+
+print(exists);
+```
+
+ចំណាំ៖ `dart:io` មិនអាចប្រើដោយផ្ទាល់ក្នុង Browser ដូចកម្មវិធី Dart ដែលដំណើរការលើ Server ឬ Desktop ទេ។
+
+---
+
+# ជំពូកទី១៩៖ JSON និង Data Serialization
+
+## ១៩.១. តើ JSON ជាអ្វី?
+
+JSON (JavaScript Object Notation) គឺជាទម្រង់ទិន្នន័យដែលប្រើប្រាស់យ៉ាងទូលំទូលាយសម្រាប់ផ្លាស់ប្តូរទិន្នន័យរវាង Client និង Server។
+
+ឧទាហរណ៍៖
+
+```json
+{
+  "name": "Dara",
+  "age": 20,
+  "active": true
+}
+```
+
+## ១៩.២. JSON Encoding
+
+Encoding គឺជាការបម្លែង Object ឬ Map ទៅជា JSON String។
+
+```dart
+import 'dart:convert';
+
+void main() {
+  Map<String, dynamic> user = {
+    'name': 'Dara',
+    'age': 20,
+  };
+
+  String jsonString = jsonEncode(user);
+
+  print(jsonString);
+}
+```
+
+## ១៩.៣. JSON Decoding
+
+Decoding គឺជាការបម្លែង JSON String ទៅជា Dart Object ឬ Map។
+
+```dart
+import 'dart:convert';
+
+void main() {
+  String jsonString = '''
+  {
+    "name": "Dara",
+    "age": 20
+  }
+  ''';
+
+  Map<String, dynamic> user = jsonDecode(jsonString);
+
+  print(user['name']);
+}
+```
+
+## ១៩.៤. Model Class
+
+```dart
+class User {
+  final String name;
+  final int age;
+
+  User({
+    required this.name,
+    required this.age,
+  });
+
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      name: json['name'] as String,
+      age: json['age'] as int,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'age': age,
+    };
+  }
+}
+```
+
+Model Class ជួយឱ្យការគ្រប់គ្រងទិន្នន័យមានរចនាសម្ព័ន្ធច្បាស់លាស់។
+
+---
+
+# ជំពូកទី២០៖ Dart Runtime និង Compilation
+
+## ២០.១. Dart Virtual Machine
+
+Dart VM គឺជាបរិស្ថានដែលអាចដំណើរការ Dart Code ដោយគាំទ្រសមត្ថភាព Runtime ផ្សេងៗ។
+
+## ២០.២. JIT Compilation
+
+JIT (Just-In-Time Compilation) គឺជាបច្ចេកទេស Compile កូដនៅពេលកម្មវិធីកំពុងដំណើរការ។
+
+អត្ថប្រយោជន៍៖
+
+- គាំទ្រ Development Workflow។
+- គាំទ្រ Hot Reload ក្នុង Flutter។
+- ជួយបង្កើនល្បឿនការអភិវឌ្ឍន៍។
+
+## ២០.៣. AOT Compilation
+
+AOT (Ahead-Of-Time Compilation) គឺជាការបម្លែងកូដទៅជា Machine Code មុនពេលកម្មវិធីដំណើរការ។
+
+អត្ថប្រយោជន៍៖
+
+- Startup លឿន។
+- Performance ល្អសម្រាប់ Production។
+- អាចបង្កើត Executable សម្រាប់ Platform ដែលគាំទ្រ។
+
+## ២០.៤. Dart Compilation Modes
+
+Dart មានរបៀបដំណើរការសំខាន់ៗ៖
+
+1. JIT សម្រាប់ Development។
+2. AOT សម្រាប់ Native Production។
+3. JavaScript Compilation សម្រាប់ Web។
+4. WebAssembly Compilation សម្រាប់ Web Environment ដែលគាំទ្រ។
+
+---
+
+# ជំពូកទី២១៖ Concurrency និង Isolates
+
+## ២១.១. តើ Concurrency ជាអ្វី?
+
+Concurrency គឺជាសមត្ថភាពគ្រប់គ្រងការងារច្រើនក្នុងរយៈពេលតែមួយ ដោយមិនចាំបាច់ឱ្យការងារទាំងអស់ដំណើរការតាមលំដាប់តែមួយ។
+
+## ២១.២. Event Loop
+
+Event Loop ជាយន្តការដែលគ្រប់គ្រងការងារដែលត្រូវដំណើរការបន្តបន្ទាប់ក្នុង Event Queue។
+
+Dart ប្រើ Event Loop ដើម្បីគ្រប់គ្រង Asynchronous Tasks។
+
+## ២១.៣. Isolates
+
+Isolate គឺជាឯកតាដំណើរការឯករាជ្យមួយនៅក្នុង Dart។
+
+Isolate មាន៖
+
+- Memory ផ្ទាល់ខ្លួន។
+- Event Loop ផ្ទាល់ខ្លួន។
+- ការគ្រប់គ្រងការងារឯករាជ្យ។
+- ការផ្លាស់ប្តូរទិន្នន័យតាមរយៈ Message Passing។
+
+ឧទាហរណ៍៖
+
+```dart
+import 'dart:isolate';
+
+void calculate(SendPort sendPort) {
+  int result = 10 + 20;
+
+  sendPort.send(result);
+}
+
+Future<void> main() async {
+  ReceivePort receivePort = ReceivePort();
+
+  await Isolate.spawn(
+    calculate,
+    receivePort.sendPort,
+  );
+
+  final result = await receivePort.first;
+
+  print(result);
+}
+```
+
+Isolate មានប្រយោជន៍សម្រាប់ការងារដែលត្រូវប្រើ CPU ច្រើន និងមិនចង់ឱ្យការងារនោះរារាំង Main Isolate។
+
+---
+
+# ជំពូកទី២២៖ Dart Advanced Features
+
+## ២២.១. Extension Methods
+
+Extension Methods អនុញ្ញាតឱ្យបន្ថែម Method ថ្មីទៅលើ Type ដែលមានស្រាប់ ដោយមិនចាំបាច់កែប្រែ Class ដើម។
+
+```dart
+extension StringExtension on String {
+  String capitalize() {
+    if (isEmpty) return this;
+
+    return '${this[0].toUpperCase()}${substring(1)}';
+  }
+}
+```
+
+ប្រើប្រាស់៖
+
+```dart
+void main() {
+  print('dart'.capitalize());
+}
+```
+
+លទ្ធផល៖
+
+```text
+Dart
+```
+
+## ២២.២. Typedef
+
+`typedef` ប្រើសម្រាប់បង្កើតឈ្មោះថ្មីឱ្យ Function Type ឬ Type ផ្សេងៗ។
+
+```dart
+typedef Operation = int Function(int, int);
+
+int add(int a, int b) => a + b;
+
+void calculate(Operation operation) {
+  print(operation(10, 20));
+}
+```
+
+## ២២.៣. Late Variables
+
+`late` ប្រើសម្រាប់ប្រកាស Non-nullable Variable ដែលនឹងត្រូវបានកំណត់តម្លៃនៅពេលក្រោយ មុនពេលប្រើប្រាស់។
+
+```dart
+late String username;
+
+void main() {
+  username = 'Dara';
+
+  print(username);
+}
+```
+
+បើប្រើ Variable មុនពេលកំណត់តម្លៃ វានឹងបង្កើត LateInitializationError។
+
+## ២២.៤. Class Modifiers
+
+Dart មាន Class Modifiers ដែលអនុញ្ញាតឱ្យគ្រប់គ្រងរបៀបប្រើប្រាស់ និងទទួលមរតកពី Class។
+
+Modifiers សំខាន់ៗរួមមាន៖
+
+- abstract
+- base
+- interface
+- final
+- sealed
+- mixin
+
+ឧទាហរណ៍៖
+
+```dart
+abstract class Animal {
+  void sound();
+}
+```
+
+`abstract` កំណត់ថា Class នោះមានលក្ខណៈ Abstract។
+
+Class Modifiers ផ្សេងៗអាចកំណត់ដែនកំណត់លើការប្រើប្រាស់ `extends`, `implements` និង `with`។
+
+## ២២.៥. Cascade Notation
+
+Cascade Operator (`..`) អនុញ្ញាតឱ្យហៅ Method ឬកំណត់ Property ច្រើនលើ Object តែមួយ។
+
+```dart
+class Person {
+  String name = '';
+  int age = 0;
+
+  void show() {
+    print('$name - $age');
+  }
+}
+
+void main() {
+  final person = Person()
+    ..name = 'Dara'
+    ..age = 20
+    ..show();
+}
+```
+
+## ២២.៦. Callable Objects
+
+Class អាចកំណត់ Method ពិសេស `call()` ដើម្បីឱ្យ Object អាចត្រូវបានហៅដូច Function។
+
+```dart
+class Greeter {
+  void call(String name) {
+    print('Hello $name');
+  }
+}
+
+void main() {
+  final greet = Greeter();
+
+  greet('Dara');
+}
+```
+
+---
+
+# ជំពូកទី២៣៖ Testing និង Debugging
+
+## ២៣.១. Unit Testing
+
+Unit Testing គឺជាការសាកល្បងផ្នែកតូចៗនៃកម្មវិធី ដូចជា Function ឬ Method ដើម្បីធានាថាវាដំណើរការត្រឹមត្រូវ។
+
+បន្ថែម Test Package៖
+
+```bash
+dart pub add dev:test
+```
+
+បង្កើត File៖
+
+```text
+test/calculator_test.dart
+```
+
+ឧទាហរណ៍៖
+
+```dart
+import 'package:test/test.dart';
+
+int add(int a, int b) {
+  return a + b;
+}
+
+void main() {
+  test('Addition test', () {
+    expect(add(10, 20), 30);
+  });
+}
+```
+
+ដំណើរការ៖
+
+```bash
+dart test
+```
+
+## ២៣.២. Assertions
+
+Assertion ប្រើសម្រាប់ពិនិត្យលក្ខខណ្ឌដែលគួរតែពិត។
+
+```dart
+void main() {
+  int age = 20;
+
+  assert(age >= 18);
+}
+```
+
+Assertion ជាឧបករណ៍ជំនួយក្នុងការអភិវឌ្ឍន៍ មិនមែនជំនួសការផ្ទៀងផ្ទាត់ទិន្នន័យក្នុង Production ទេ។
+
+## ២៣.៣. Dart Analyzer
+
+Analyzer ប្រើសម្រាប់ពិនិត្យកូដ និងស្វែងរកបញ្ហា។
+
+```bash
+dart analyze
+```
+
+## ២៣.៤. Dart Formatter
+
+Formatter ប្រើសម្រាប់រៀបចំទម្រង់កូដឱ្យមានស្តង់ដារ។
+
+```bash
+dart format .
+```
+
+---
+
+# ជំពូកទី២៤៖ Clean Code និង Best Practices
+
+Clean Code គឺជាគោលការណ៍សរសេរកូដដែលធ្វើឱ្យកម្មវិធីងាយអាន ងាយយល់ ងាយថែទាំ និងងាយពង្រីក។
+
+## ២៤.១. ប្រើឈ្មោះដែលមានន័យ
+
+មិនល្អ៖
+
+```dart
+int x = 20;
+```
+
+ល្អ៖
+
+```dart
+int studentAge = 20;
+```
+
+## ២៤.២. ប្រើ final នៅពេលមិនចាំបាច់កែប្រែ
+
+```dart
+final username = 'Dara';
+```
+
+ការប្រើ `final` ជួយបញ្ជាក់ថាតម្លៃនោះមិនត្រូវបាន Assign ឡើងវិញ។
+
+## ២៤.៣. កុំប្រើ dynamic ច្រើនពេក
+
+មិនល្អ៖
+
+```dart
+dynamic result = 100;
+```
+
+ល្អ៖
+
+```dart
+int result = 100;
+```
+
+## ២៤.៤. បំបែក Function ឱ្យមានតួនាទីច្បាស់លាស់
+
+មិនគួរបង្កើត Function មួយដែលធ្វើការងារច្រើនពេកទេ។
+
+ឧទាហរណ៍ គួរបំបែកជា៖
+
+- validateUser()
+- createUser()
+- saveUser()
+- sendNotification()
+
+## ២៤.៥. ប្រើ Null Safety ឱ្យបានត្រឹមត្រូវ
+
+កុំប្រើ `!` ដោយមិនបានពិនិត្យថាតម្លៃអាចជា Null ឬអត់។
+
+## ២៤.៦. គ្រប់គ្រង Exception
+
+កុំចាប់ Exception ហើយមិនធ្វើអ្វីទាំងអស់។
+
+គួរតែ៖
+
+- បង្ហាញសារកំហុសដែលមានន័យ។
+- កត់ត្រាកំហុសនៅពេលចាំបាច់។
+- ដោះស្រាយកំហុសតាមស្ថានភាព។
+- ជៀសវាងការលាក់បាំងបញ្ហា។
+
+## ២៤.៧. អនុវត្ត SOLID Principles
+
+SOLID ជាគោលការណ៍រចនា Software ដែលមាន ៥ ចំណុច៖
+
+1. Single Responsibility Principle (SRP)៖ Class មួយគួរមានមូលហេតុសំខាន់តែមួយក្នុងការផ្លាស់ប្តូរ។
+2. Open/Closed Principle (OCP)៖ អនុញ្ញាតឱ្យពង្រីកមុខងារ ដោយកាត់បន្ថយការកែប្រែកូដដែលមានស្រាប់។
+3. Liskov Substitution Principle (LSP)៖ Subclass គួរអាចជំនួស Parent Type បានដោយមិនបំផ្លាញអាកប្បកិរិយាដែលរំពឹងទុក។
+4. Interface Segregation Principle (ISP)៖ គួរបំបែក Interface ធំៗទៅជា Interface តូចៗតាមតួនាទី។
+5. Dependency Inversion Principle (DIP)៖ Module កម្រិតខ្ពស់មិនគួរពឹងផ្អែកដោយផ្ទាល់លើ Module កម្រិតទាបទេ។
+
+---
+
+# ជំពូកទី២៥៖ ការប្រើប្រាស់ Dart ជាមួយ Flutter
+
+## ២៥.១. តើ Flutter ជាអ្វី?
+
+Flutter គឺជា UI Framework ដែលបង្កើតឡើងដោយ Google សម្រាប់បង្កើតកម្មវិធីលើ Platform ច្រើន។
+
+Flutter ប្រើ Dart ជាភាសាសរសេរកម្មវិធី។
+
+## ២៥.២. ទំនាក់ទំនងរវាង Dart និង Flutter
+
+Dart គឺជាភាសា Programming។
+
+Flutter គឺជា Framework សម្រាប់បង្កើត User Interface និងកម្មវិធី។
+
+ការប្រៀបធៀប៖
+
+| Dart | Flutter |
+|---|---|
+| Programming Language | UI Framework |
+| សរសេរតក្កវិជ្ជា | បង្កើត UI |
+| គ្រប់គ្រងទិន្នន័យ | គ្រប់គ្រង Widget |
+| បង្កើត Function និង Class | បង្កើត Screen និង Component |
+| ប្រើជាមួយ Flutter | ប្រើ Dart ជាភាសាស្នូល |
+
+## ២៥.៣. Flutter Hello World
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(
+    const MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Text('Hello Flutter'),
+        ),
+      ),
+    ),
+  );
+}
+```
+
+## ២៥.៤. StatelessWidget
+
+StatelessWidget គឺជា Widget ដែលមិនមាន Internal Mutable State។
+
+```dart
+import 'package:flutter/material.dart';
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: Text('Welcome'),
+      ),
+    );
+  }
+}
+```
+
+## ២៥.៥. StatefulWidget
+
+StatefulWidget គឺជា Widget ដែលអាចផ្លាស់ប្តូរ State បាន។
+
+```dart
+import 'package:flutter/material.dart';
+
+class CounterPage extends StatefulWidget {
+  const CounterPage({super.key});
+
+  @override
+  State<CounterPage> createState() => _CounterPageState();
+}
+
+class _CounterPageState extends State<CounterPage> {
+  int counter = 0;
+
+  void increment() {
+    setState(() {
+      counter++;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Text('$counter'),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: increment,
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+```
+
+---
+
+# ជំពូកទី២៦៖ ស្ថាបត្យកម្មកម្មវិធី Dart
+
+នៅពេលបង្កើតកម្មវិធីធំៗ យើងមិនគួរដាក់កូដទាំងអស់នៅក្នុង File តែមួយទេ។
+
+គួររៀបចំ Project ជា Layers និង Modules។
+
+ឧទាហរណ៍រចនាសម្ព័ន្ធ៖
+
+```text
+my_app/
+│
+├── bin/
+│   └── main.dart
+│
+├── lib/
+│   ├── models/
+│   │   └── user.dart
+│   │
+│   ├── services/
+│   │   └── user_service.dart
+│   │
+│   ├── repositories/
+│   │   └── user_repository.dart
+│   │
+│   ├── controllers/
+│   │   └── user_controller.dart
+│   │
+│   └── utils/
+│       └── helpers.dart
+│
+├── test/
+│   └── user_test.dart
+│
+└── pubspec.yaml
+```
+
+## ២៦.១. Model Layer
+
+ទទួលខុសត្រូវលើរចនាសម្ព័ន្ធទិន្នន័យ។
+
+## ២៦.២. Service Layer
+
+គ្រប់គ្រង Business Logic និងប្រតិបត្តិការផ្សេងៗ។
+
+## ២៦.៣. Repository Layer
+
+គ្រប់គ្រងការទទួល និងរក្សាទុកទិន្នន័យពីប្រភពផ្សេងៗ។
+
+## ២៦.៤. Controller Layer
+
+គ្រប់គ្រងការបញ្ជូនទិន្នន័យរវាង UI និង Logic តាមស្ថាបត្យកម្មដែលបានជ្រើសរើស។
+
+## ២៦.៥. Utility Layer
+
+ផ្ទុក Function និង Helper ដែលអាចប្រើប្រាស់ឡើងវិញបាន។
+
+---
+
+# ជំពូកទី២៧៖ គម្រោងអនុវត្តជាក់ស្តែង (Practical Project)
+
+## គម្រោង៖ Student Management System
+
+គោលបំណង៖ បង្កើតកម្មវិធីគ្រប់គ្រងសិស្សដោយប្រើ Dart។
+
+មុខងារ៖
+
+1. បន្ថែមសិស្ស។
+2. បង្ហាញបញ្ជីសិស្ស។
+3. ស្វែងរកសិស្ស។
+4. លុបសិស្ស។
+5. គណនាពិន្ទុមធ្យម។
+6. កំណត់ Grade។
+
+### កូដពេញលេញ
+
+```dart
+class Student {
+  final int id;
+  final String name;
+  final List<double> scores;
+
+  Student({
+    required this.id,
+    required this.name,
+    required this.scores,
+  });
+
+  double get average {
+    if (scores.isEmpty) return 0;
+
+    double total = scores.reduce((a, b) => a + b);
+
+    return total / scores.length;
+  }
+
+  String get grade {
+    if (average >= 90) return 'A';
+    if (average >= 80) return 'B';
+    if (average >= 70) return 'C';
+    if (average >= 60) return 'D';
+
+    return 'F';
+  }
+
+  void display() {
+    print('ID: $id');
+    print('Name: $name');
+    print('Average: ${average.toStringAsFixed(2)}');
+    print('Grade: $grade');
+    print('-------------------');
+  }
+}
+
+class StudentManager {
+  final List<Student> students = [];
+
+  void addStudent(Student student) {
+    students.add(student);
+
+    print('Student added successfully');
+  }
+
+  void showStudents() {
+    if (students.isEmpty) {
+      print('No students found');
+      return;
+    }
+
+    for (var student in students) {
+      student.display();
+    }
+  }
+
+  Student? findStudent(int id) {
+    for (var student in students) {
+      if (student.id == id) {
+        return student;
+      }
+    }
+
+    return null;
+  }
+
+  bool deleteStudent(int id) {
+    return students.removeWhere((student) {
+      return student.id == id;
+    }) >= 0;
+  }
+}
+
+void main() {
+  final manager = StudentManager();
+
+  manager.addStudent(
+    Student(
+      id: 1,
+      name: 'Dara',
+      scores: [90, 85, 95],
+    ),
+  );
+
+  manager.addStudent(
+    Student(
+      id: 2,
+      name: 'Sokha',
+      scores: [75, 80, 70],
+    ),
+  );
+
+  manager.showStudents();
+
+  final student = manager.findStudent(1);
+
+  if (student != null) {
+    print('Found: ${student.name}');
+  }
+}
+```
+
+ចំណាំ៖ ក្នុងការអនុវត្តជាក់ស្តែង Method `deleteStudent` គួរប្រើ `removeWhere` ហើយប្រៀបធៀបចំនួនសិស្សមុន និងក្រោយការលុប ដើម្បីកំណត់ថាការលុបបានជោគជ័យឬអត់។
+
+ឧទាហរណ៍ Method ដែលត្រឹមត្រូវ៖
+
+```dart
+bool deleteStudent(int id) {
+  final oldLength = students.length;
+
+  students.removeWhere((student) => student.id == id);
+
+  return students.length < oldLength;
+}
+```
+
+---
+
+# ជំពូកទី២៨៖ សំណួរត្រួតពិនិត្យចំណេះដឹង
+
+## ផ្នែកទី១៖ សំណួរទ្រឹស្តី
+
+១. តើ Dart ជាអ្វី?
+
+២. តើ Dart ត្រូវបានបង្កើតឡើងដោយក្រុមហ៊ុនណា?
+
+៣. តើ Dart និង Flutter ខុសគ្នាដូចម្តេច?
+
+៤. តើ Variable ជាអ្វី?
+
+៥. តើភាពខុសគ្នារវាង var, dynamic, final និង const ជាអ្វី?
+
+៦. តើ Data Type មានតួនាទីអ្វី?
+
+៧. តើ List, Set និង Map ខុសគ្នាដូចម្តេច?
+
+៨. តើ Function ជាអ្វី?
+
+៩. តើ Class និង Object ខុសគ្នាដូចម្តេច?
+
+១០. តើ Constructor មានតួនាទីអ្វី?
+
+១១. តើ Encapsulation ជាអ្វី?
+
+១២. តើ Inheritance ជាអ្វី?
+
+១៣. តើ Polymorphism ជាអ្វី?
+
+១៤. តើ Abstract Class ជាអ្វី?
+
+១៥. តើ Null Safety មានអត្ថប្រយោជន៍អ្វី?
+
+១៦. តើ Future និង Stream ខុសគ្នាដូចម្តេច?
+
+១៧. តើ async និង await មានតួនាទីអ្វី?
+
+១៨. តើ Generics ជាអ្វី?
+
+១៩. តើ Exception Handling ជាអ្វី?
+
+២០. តើ Isolate មានតួនាទីអ្វី?
+
+## ផ្នែកទី២៖ លំហាត់អនុវត្ត
+
+លំហាត់ទី១៖ សរសេរកម្មវិធីបូក លេខពីរ។
+
+លំហាត់ទី២៖ សរសេរកម្មវិធីពិនិត្យថាលេខមួយជាលេខគូ ឬលេខសេស។
+
+លំហាត់ទី៣៖ សរសេរកម្មវិធីគណនា Factorial។
+
+លំហាត់ទី៤៖ សរសេរកម្មវិធីស្វែងរកលេខធំបំផុតក្នុង List។
+
+លំហាត់ទី៥៖ សរសេរកម្មវិធីតម្រៀបលេខតាមលំដាប់ពីតូចទៅធំ។
+
+លំហាត់ទី៦៖ បង្កើត Class Student ដែលមាន Name, Age និង Score។
+
+លំហាត់ទី៧៖ បង្កើត Bank Account ដែលមាន Deposit និង Withdraw។
+
+លំហាត់ទី៨៖ បង្កើតកម្មវិធី Login ដោយប្រើ Function និង Conditional Statements។
+
+លំហាត់ទី៩៖ បង្កើតកម្មវិធីទាញយកទិន្នន័យដោយប្រើ Future និង async/await។
+
+លំហាត់ទី១០៖ បង្កើតកម្មវិធីគ្រប់គ្រងសិស្សដែលមាន CRUD Operations។
+
+---
+
+# ជំពូកទី២៩៖ ផែនការសិក្សា Dart ពីដំបូងដល់កម្រិតខ្ពស់
+
+ដើម្បីក្លាយជាអ្នកអភិវឌ្ឍន៍ Dart ដែលមានជំនាញ គួរសិក្សាតាមលំដាប់ដូចខាងក្រោម៖
+
+## កម្រិតទី១៖ Beginner
+
+សិក្សា៖
+
+- Introduction to Dart។
+- Syntax។
+- Variables។
+- Data Types។
+- Operators។
+- Conditions។
+- Loops។
+- Functions។
+- Basic Collections។
+
+គោលដៅ៖ អាចសរសេរកម្មវិធីតូចៗដោយខ្លួនឯងបាន។
+
+## កម្រិតទី២៖ Intermediate
+
+សិក្សា៖
+
+- Object-Oriented Programming។
+- Classes and Objects។
+- Constructors។
+- Inheritance។
+- Encapsulation។
+- Polymorphism។
+- Abstract Classes។
+- Interfaces។
+- Mixins។
+- Null Safety។
+- Exception Handling។
+- Generics។
+
+គោលដៅ៖ អាចបង្កើតកម្មវិធីដែលមានរចនាសម្ព័ន្ធ និងអាចថែទាំបាន។
+
+## កម្រិតទី៣៖ Advanced
+
+សិក្សា៖
+
+- Asynchronous Programming។
+- Future and Stream។
+- Isolates。
+- Functional Programming។
+- Records។
+- Pattern Matching។
+- Extension Methods។
+- Sealed Classes។
+- Class Modifiers។
+- JSON Serialization។
+- File Handling។
+- Package Management។
+- Unit Testing។
+
+គោលដៅ៖ អាចបង្កើតកម្មវិធីស្មុគស្មាញ និងប្រើប្រាស់បច្ចេកទេស Dart ទំនើបបាន។
+
+## កម្រិតទី៤៖ Professional
+
+សិក្សា៖
+
+- Clean Architecture។
+- SOLID Principles។
+- Design Patterns។
+- Dependency Injection។
+- State Management។
+- Performance Optimization។
+- Code Testing។
+- API Integration។
+- Database Integration។
+- Security Best Practices។
+- Production Deployment។
+
+គោលដៅ៖ អាចបង្កើត និងថែទាំ Software Projects ដែលប្រើប្រាស់ក្នុងបរិស្ថានពិតប្រាកដបាន។
+
+---
+
+# ជំពូកទី៣០៖ សេចក្តីសន្និដ្ឋាន (Conclusion)
+
+Dart គឺជាភាសាសរសេរកម្មវិធីទំនើបដែលមានសមត្ថភាពខ្ពស់ និងមានប្រព័ន្ធរចនាសម្ព័ន្ធច្បាស់លាស់។ វាផ្តល់នូវមូលដ្ឋានគ្រឹះសំខាន់ៗសម្រាប់ការអភិវឌ្ឍកម្មវិធី ដូចជា៖
+
+- Variables និង Data Types។
+- Operators និង Control Flow។
+- Functions និង Collections។
+- Object-Oriented Programming។
+- Null Safety។
+- Asynchronous Programming។
+- Generics។
+- Exception Handling។
+- File Handling។
+- JSON Serialization។
+- Concurrency និង Isolates។
+- Package Management។
+- Testing និង Debugging។
+- Clean Code និង Software Architecture។
+
+ការយល់ដឹងអំពីគោលការណ៍ទាំងនេះនឹងជួយឱ្យអ្នកអាចសរសេរកូដ Dart បានត្រឹមត្រូវ មានប្រសិទ្ធភាព និងមានសមត្ថភាពក្នុងការអភិវឌ្ឍកម្មវិធីធំៗ។
+
+ជាពិសេស ប្រសិនបើអ្នកចង់ក្លាយជា Flutter Developer ការយល់ដឹងអំពី Dart ឱ្យបានរឹងមាំ គឺជាមូលដ្ឋានគ្រឹះដ៏សំខាន់បំផុតមួយ។

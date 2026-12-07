@@ -917,7 +917,7 @@ export function AdminLessonsPage() {
                           type="text"
                           value={block.language || 'javascript'}
                           onChange={(e) => updateBlock(block.id, { language: e.target.value })}
-                          placeholder="Language (e.g. html, css, javascript, python)"
+                          placeholder="Language (e.g. html, css, javascript, python, dart)"
                           className="w-full px-2.5 py-1.5 text-xs rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D1117]"
                         />
                       )}

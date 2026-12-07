@@ -147,7 +147,7 @@ export const VSCODE_EXTENSIONS_CATALOG: VscodeExtension[] = [
       commands: ['Preferences: File Icon Theme'],
     },
     readmeHighlights: [
-      'Color-coded file badges for HTML5, CSS3, JS, TS, Python, PHP, C/C++, SQL, JSON, and Markdown.',
+      'Color-coded file badges for HTML5, CSS3, JS, TS, Python, Dart, YAML, PHP, C/C++, SQL, JSON, and Markdown.',
       'Updates both the Explorer file tree and open Editor tab icons immediately.',
     ],
     changelog: [
@@ -611,6 +611,37 @@ export const VSCODE_EXTENSIONS_CATALOG: VscodeExtension[] = [
     changelog: [{ version: '1.23.6', date: '2026-01-12', notes: 'C++17 STL completion enhancements.' }],
   },
   {
+    id: 'dart-code.dart-code',
+    name: 'dart-code',
+    displayName: 'Dart',
+    publisher: 'Dart Code',
+    verifiedPublisher: true,
+    version: '3.106.0',
+    category: 'Languages',
+    downloads: '24.8M',
+    rating: 4.8,
+    ratingCount: '1.8K',
+    description: 'Dart language support, IntelliSense snippets, Dart analyzer diagnostics, and Dart 3 Sandbox runner.',
+    descriptionKh: 'ជំនួយភាសា Dart 3 ពេញលេញ (IntelliSense, Snippets, Dart Analyzer និង Live Run ក្នុង Workspace)។',
+    iconBg: '#082F49',
+    iconText: '#38BDF8',
+    shortTag: 'DT',
+    recommended: true,
+    tags: ['dart', 'flutter', 'oop', 'async', 'null-safety', 'analyzer'],
+    contributions: {
+      commands: ['Dart: Run Active File', 'Dart: Analyze Workspace', 'Dart: Format Document'],
+      languages: ['dart'],
+      snippetsCount: 12,
+    },
+    readmeHighlights: [
+      'Autocomplete & snippets for main(), async/Future/Stream, sealed classes, enhanced enums, mixins, extensions, and models.',
+      'Real-time Dart syntax & delimiter analyzer plus integrated terminal commands (dart run, dart analyze, dart format, dart pub get).',
+    ],
+    changelog: [
+      { version: '3.106.0', date: '2026-02-20', notes: 'Full Dart 3.6 records, pattern matching, sealed classes, and multi-file import support.' },
+    ],
+  },
+  {
     id: 'dsznajder.es7-react-js-snippets',
     name: 'es7-react-js-snippets',
     displayName: 'ES7+ React/Redux/JS Snippets',
@@ -730,7 +761,7 @@ export const VSCODE_EXTENSIONS_CATALOG: VscodeExtension[] = [
     shortTag: './',
     tags: ['path', 'files', 'autocomplete', 'import'],
     contributions: {
-      languages: ['html', 'css', 'javascript', 'typescript', 'php'],
+      languages: ['html', 'css', 'javascript', 'typescript', 'php', 'dart'],
     },
     readmeHighlights: [
       'Autocompletes real files from your workspace Explorer whenever typing ./, ../, src=", href=", or import paths.',

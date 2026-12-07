@@ -148,6 +148,18 @@ export async function handleApiRequest(
       const code = typeof body.code === 'string' ? body.code : '';
       const stdin = typeof body.stdin === 'string' ? body.stdin : undefined;
       const timeoutMs = typeof body.timeoutMs === 'number' ? body.timeoutMs : 3000;
+      const rawFiles =
+        body.files && typeof body.files === 'object' && !Array.isArray(body.files)
+          ? (body.files as Record<string, unknown>)
+          : undefined;
+      const files: Record<string, string> | undefined = rawFiles
+        ? Object.fromEntries(
+            Object.entries(rawFiles)
+              .filter(([k, v]) => typeof k === 'string' && typeof v === 'string')
+              .slice(0, 30)
+              .map(([k, v]) => [k, (v as string).slice(0, 50_000)])
+          )
+        : undefined;
 
       if (!language || !code.trim()) {
         sendJson(res, 400, { error: 'Both language and non-empty code are required.' });
@@ -156,7 +168,7 @@ export async function handleApiRequest(
 
       try {
         const { executeSandboxedCode } = await import('./executor');
-        const result = await executeSandboxedCode({ language, code, stdin, timeoutMs });
+        const result = await executeSandboxedCode({ language, code, stdin, timeoutMs, files });
         sendJson(res, 200, result);
       } catch (error) {
         sendJson(res, 400, {
