@@ -1121,6 +1121,7 @@ export const SEED_COURSES: Course[] = [
     finalProjectDescription:
       'Build and test a complete Student & StudentManager application using Dart 3 pattern matching, OOP encapsulation, JSON DTOs, and multi-file VS Code Workspace execution.',
     thumbnailUrl: COURSE_IMAGES.dart,
+    highlightVideoUrl: '/assets/aistudio/_________________Dart_3___________8633283b_f8afa286.mp4',
     lessonCount: 1,
     estimatedHours: 20,
     published: true,
