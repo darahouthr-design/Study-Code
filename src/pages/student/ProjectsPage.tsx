@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
 import JSZip from 'jszip';
 import { collection, doc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import {
   Copy,
   Download,
   Edit3,
-  FolderPlus,
   GitBranch,
   Plus,
   Trash2,
   Upload,
 } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
+import { Button3D } from '../../components/ui/Button3D';
+import { ComposedModuleIcon3D } from '../../components/ui/ComposedModuleIcon3D';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -192,37 +194,45 @@ export function ProjectsPage() {
       breadcrumbs={[{ label: t('projects.breadcrumb') }]}
       actions={
         <div className="flex items-center gap-2">
-          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-[#1C2128] cursor-pointer whitespace-nowrap transition-all active:scale-95">
+          <motion.label
+            whileHover={{ scale: 1.03, y: -1 }}
+            whileTap={{ scale: 0.94 }}
+            className="module-btn-shimmer inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-[#1C2128] cursor-pointer whitespace-nowrap"
+          >
             <Upload className="w-3.5 h-3.5" />
             {t('projects.importZip')}
             <input type="file" accept=".zip" onChange={handleImportZip} className="hidden" />
-          </label>
-          <button
-            type="button"
+          </motion.label>
+          <Button3D
             onClick={() => setShowNewModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 whitespace-nowrap"
+            variant="primary"
+            size="sm"
+            icon={<Plus className="w-3.5 h-3.5" />}
           >
-            <Plus className="w-3.5 h-3.5" />
             {t('projects.newProject')}
-          </button>
+          </Button3D>
         </div>
       }
     >
       <div className="space-y-6">
         {showNewModal && (
-          <form
+          <motion.form
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
             onSubmit={handleCreate}
             className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold">{t('projects.createTitle')}</h2>
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.94 }}
                 onClick={() => setShowNewModal(false)}
                 className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white"
               >
                 {t('common.cancel')}
-              </button>
+              </motion.button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
@@ -261,36 +271,45 @@ export function ProjectsPage() {
                 className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D1117]"
               />
             </div>
-            <button
+            <motion.button
               type="submit"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.94 }}
               disabled={creating}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60"
+              className="module-btn-shimmer px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60"
             >
               {creating ? t('projects.creating') : t('projects.createOpen')}
-            </button>
-          </form>
+            </motion.button>
+          </motion.form>
         )}
 
         {projects.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-12 text-center space-y-3">
-            <FolderPlus className="w-8 h-8 text-slate-400 mx-auto" />
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-12 text-center space-y-4"
+          >
+            <div className="flex justify-center">
+              <ComposedModuleIcon3D module="projects" size="lg" />
+            </div>
             <h2 className="text-base font-semibold">{t('projects.noneYet')}</h2>
             <p className="text-sm text-slate-600 dark:text-[#8B949E]">
               {t('projects.noneDesc')}
             </p>
-            <button
-              type="button"
-              onClick={() => setShowNewModal(true)}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700"
-            >
+            <Button3D onClick={() => setShowNewModal(true)} variant="primary" size="sm">
               {t('projects.createFirst')}
-            </button>
-          </div>
+            </Button3D>
+          </motion.div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {projects.map((proj) => (
-              <div
+            {projects.map((proj, idx) => (
+              <motion.div
                 key={proj.id}
+                layout
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                whileHover={{ y: -3 }}
+                transition={{ duration: 0.18, delay: Math.min(idx * 0.04, 0.2) }}
                 className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-5 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-colors"
               >
                 <div className="space-y-2">
@@ -302,8 +321,10 @@ export function ProjectsPage() {
                         onChange={(e) => setRenameValue(e.target.value)}
                         className="flex-1 px-2.5 py-1 text-sm rounded border border-blue-500 bg-white dark:bg-[#0D1117]"
                       />
-                      <button
+                      <motion.button
                         type="button"
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.92 }}
                         onClick={async () => {
                           if (renameValue.trim()) {
                             await renameProject(proj.id, renameValue);
@@ -313,12 +334,15 @@ export function ProjectsPage() {
                         className="px-2.5 py-1 text-xs font-semibold rounded bg-blue-600 text-white"
                       >
                         {t('common.save')}
-                      </button>
+                      </motion.button>
                     </div>
                   ) : (
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-[#F0F6FC] truncate">
-                      {proj.name}
-                    </h3>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <ComposedModuleIcon3D module="projects" size="xs" interactive={false} />
+                      <h3 className="text-base font-semibold text-slate-900 dark:text-[#F0F6FC] truncate">
+                        {proj.name}
+                      </h3>
+                    </div>
                   )}
                   <p className="text-xs text-slate-500 dark:text-[#8B949E]">
                     {proj.language} · {proj.githubRepo || t('projects.notLinked')}
@@ -332,24 +356,31 @@ export function ProjectsPage() {
 
                 <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                   <div className="flex items-center gap-2">
-                    <Link
+                    <Button3D
                       to={`/workspace/${proj.id}`}
-                      className="flex-1 text-center px-3 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all active:scale-95"
+                      variant="primary"
+                      size="sm"
+                      fullWidth
+                      className="flex-1"
                     >
                       {t('projects.openIde')}
-                    </Link>
-                    <Link
-                      to={`/github?project=${proj.id}`}
-                      className="p-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-[#1C2128] transition-all active:scale-95"
-                      title={t('nav.githubSync')}
-                    >
-                      <GitBranch className="w-4 h-4" />
-                    </Link>
+                    </Button3D>
+                    <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }}>
+                      <Link
+                        to={`/github?project=${proj.id}`}
+                        className="module-btn-shimmer inline-flex p-2.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-[#1C2128]"
+                        title={t('nav.githubSync')}
+                      >
+                        <GitBranch className="w-4 h-4" />
+                      </Link>
+                    </motion.div>
                   </div>
 
                   <div className="flex items-center justify-between text-xs text-slate-500 dark:text-[#8B949E]">
-                    <button
+                    <motion.button
                       type="button"
+                      whileHover={{ scale: 1.06 }}
+                      whileTap={{ scale: 0.92 }}
                       onClick={() => {
                         setRenamingId(proj.id);
                         setRenameValue(proj.name);
@@ -357,33 +388,39 @@ export function ProjectsPage() {
                       className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white"
                     >
                       <Edit3 className="w-3.5 h-3.5" /> {t('common.rename')}
-                    </button>
-                    <button
+                    </motion.button>
+                    <motion.button
                       type="button"
+                      whileHover={{ scale: 1.06 }}
+                      whileTap={{ scale: 0.92 }}
                       onClick={() => duplicateProject(proj)}
                       className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white"
                     >
                       <Copy className="w-3.5 h-3.5" /> {t('common.duplicate')}
-                    </button>
-                    <button
+                    </motion.button>
+                    <motion.button
                       type="button"
+                      whileHover={{ scale: 1.06 }}
+                      whileTap={{ scale: 0.92 }}
                       onClick={() => handleExportZip(proj)}
                       className="inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white"
                     >
                       <Download className="w-3.5 h-3.5" /> {t('projects.zipLabel')}
-                    </button>
-                    <button
+                    </motion.button>
+                    <motion.button
                       type="button"
+                      whileHover={{ scale: 1.06 }}
+                      whileTap={{ scale: 0.92 }}
                       onClick={() => handleDelete(proj)}
                       disabled={deletingId === proj.id}
                       className="inline-flex items-center gap-1 hover:text-rose-500 disabled:opacity-50"
                     >
                       <Trash2 className="w-3.5 h-3.5" />{' '}
                       {deletingId === proj.id ? '...' : t('common.delete')}
-                    </button>
+                    </motion.button>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         )}

@@ -78,60 +78,68 @@ export function CoursesLibraryPage() {
           </div>
 
           <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-[#161B22] overflow-x-auto">
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.94 }}
               onClick={() => setSelectedLevel('All')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
+              className={`module-btn-shimmer px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
                 selectedLevel === 'All'
                   ? 'bg-white dark:bg-[#1C2128] text-slate-900 dark:text-[#F0F6FC] shadow-xs'
                   : 'text-slate-600 dark:text-[#8B949E]'
               }`}
             >
               {t('courses.allLevels')}
-            </button>
+            </motion.button>
             {LEARNING_LEVELS.map((lvl) => (
-              <button
+              <motion.button
                 key={lvl.level}
                 type="button"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.94 }}
                 onClick={() => setSelectedLevel(lvl.level)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
+                className={`module-btn-shimmer px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
                   selectedLevel === lvl.level
                     ? 'bg-white dark:bg-[#1C2128] text-slate-900 dark:text-[#F0F6FC] shadow-xs'
                     : 'text-slate-600 dark:text-[#8B949E]'
                 }`}
               >
                 L{lvl.level}: {localizeLevel(lvl.label)}
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
 
         {/* Category Filter Strip */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-2">
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -1.5, scale: 1.03 }}
+            whileTap={{ scale: 0.94 }}
             onClick={() => setSelectedCategory('All')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg border whitespace-nowrap shrink-0 ${
+            className={`module-btn-shimmer px-3 py-1.5 text-xs font-medium rounded-lg border whitespace-nowrap shrink-0 ${
               selectedCategory === 'All'
                 ? 'border-blue-600 bg-blue-600 text-white'
                 : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] text-slate-600 dark:text-[#8B949E]'
             }`}
           >
             {t('courses.allCategories')}
-          </button>
+          </motion.button>
           {PROGRAMMING_CATEGORIES.map((cat) => (
-            <button
+            <motion.button
               key={cat}
               type="button"
+              whileHover={{ y: -1.5, scale: 1.03 }}
+              whileTap={{ scale: 0.94 }}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg border whitespace-nowrap shrink-0 ${
+              className={`module-btn-shimmer px-3 py-1.5 text-xs font-medium rounded-lg border whitespace-nowrap shrink-0 ${
                 selectedCategory === cat
                   ? 'border-blue-600 bg-blue-600 text-white'
                   : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] text-slate-600 dark:text-[#8B949E]'
               }`}
             >
               {cat}
-            </button>
+            </motion.button>
           ))}
         </div>
 
@@ -153,21 +161,23 @@ export function CoursesLibraryPage() {
             <p className="text-sm text-slate-600 dark:text-[#8B949E]">
               {t('courses.noneDesc')}
             </p>
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.94 }}
               onClick={() => {
                 setSearch('');
                 setSelectedCategory('All');
                 setSelectedLevel('All');
               }}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+              className="module-btn-shimmer px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700"
             >
               {t('courses.resetFilters')}
-            </button>
+            </motion.button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filtered.map((course) => {
+            {filtered.map((course, idx) => {
               const inCart = cart.some((item) => item.courseId === course.id);
               const doneInCourse = progress.filter(
                 (p) => p.courseId === course.id && p.completed
@@ -181,9 +191,11 @@ export function CoursesLibraryPage() {
                 <motion.div
                   key={course.id}
                   layout
-                  whileHover={{ y: -3 }}
-                  transition={{ duration: 0.16 }}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1C2128] overflow-hidden flex flex-col"
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -4, scale: 1.01 }}
+                  transition={{ duration: 0.18, delay: Math.min(idx * 0.03, 0.2) }}
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#1C2128] overflow-hidden flex flex-col hover:border-blue-500/40 transition-colors"
                 >
                   <CourseHighlightMedia
                     title={course.title}

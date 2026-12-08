@@ -1,17 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Award,
-  Bell,
   BookOpen,
   Code2,
-  FolderGit2,
-  GitBranch,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
-  PenTool,
   Settings,
   ShieldCheck,
   ShoppingBag,
@@ -20,13 +15,15 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { COURSE_IMAGES } from '../../data/curriculumSeed';
 import { BrandLogo } from '../ui/BrandLogo';
+import { ComposedModuleIcon3D, type ModuleIconId } from '../ui/ComposedModuleIcon3D';
+import { Icon3D, type Icon3DVariant } from '../ui/Icon3D';
 import { LanguageToggle } from '../ui/LanguageToggle';
 
 interface AppShellProps {
@@ -44,30 +41,45 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
   const { theme, toggleTheme } = useTheme();
   const { t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const studentNav = [
-    { label: t('nav.dashboard'), to: '/dashboard', icon: LayoutDashboard },
-    { label: t('nav.courseLibrary'), to: '/courses', icon: BookOpen },
-    { label: t('nav.vsCodeWorkspace'), to: '/workspace', icon: Code2 },
-    { label: t('nav.figmaStudio'), to: '/design-studio', icon: PenTool },
-    { label: t('nav.livePlayground'), to: '/playground', icon: Terminal },
-    { label: t('nav.myProjects'), to: '/projects', icon: FolderGit2 },
-    { label: t('nav.githubSync'), to: '/github', icon: GitBranch },
-    { label: t('nav.achievements'), to: '/achievements', icon: Award },
-    { label: t('nav.notifications'), to: '/notifications', icon: Bell, badge: unreadCount },
-    { label: t('nav.profile'), to: '/profile', icon: User },
+  const studentNav: Array<{
+    label: string;
+    to: string;
+    module: ModuleIconId;
+    badge?: number;
+  }> = [
+    { label: t('nav.dashboard'), to: '/dashboard', module: 'dashboard' },
+    { label: t('nav.courseLibrary'), to: '/courses', module: 'courses' },
+    { label: t('nav.vsCodeWorkspace'), to: '/workspace', module: 'workspace' },
+    { label: t('nav.figmaStudio'), to: '/design-studio', module: 'design-studio' },
+    { label: t('nav.livePlayground'), to: '/playground', module: 'playground' },
+    { label: t('nav.myProjects'), to: '/projects', module: 'projects' },
+    { label: t('nav.githubSync'), to: '/github', module: 'github' },
+    { label: t('nav.achievements'), to: '/achievements', module: 'achievements' },
+    { label: t('nav.notifications'), to: '/notifications', module: 'notifications', badge: unreadCount },
+    { label: t('nav.profile'), to: '/profile', module: 'profile' },
   ];
 
-  const adminNav = [
-    { label: t('nav.adminOverview'), to: '/admin', icon: ShieldCheck },
-    { label: t('nav.manageCourses'), to: '/admin/courses', icon: BookOpen },
-    { label: t('nav.manageLessons'), to: '/admin/lessons', icon: Code2 },
-    { label: t('nav.manageExercises'), to: '/admin/exercises', icon: Terminal },
-    { label: t('nav.students'), to: '/admin/students', icon: User },
-    { label: t('nav.analytics'), to: '/admin/analytics', icon: LayoutDashboard },
-    { label: t('nav.platformSettings'), to: '/admin/settings', icon: Settings },
+  const activeStudentItem = studentNav.find(
+    (item) => pathname === item.to || (item.to !== '/' && pathname.startsWith(item.to + '/'))
+  );
+
+  const adminNav: Array<{
+    label: string;
+    to: string;
+    icon: typeof ShieldCheck;
+    variant: Icon3DVariant;
+  }> = [
+    { label: t('nav.adminOverview'), to: '/admin', icon: ShieldCheck, variant: 'violet' },
+    { label: t('nav.manageCourses'), to: '/admin/courses', icon: BookOpen, variant: 'blue' },
+    { label: t('nav.manageLessons'), to: '/admin/lessons', icon: Code2, variant: 'indigo' },
+    { label: t('nav.manageExercises'), to: '/admin/exercises', icon: Terminal, variant: 'emerald' },
+    { label: t('nav.students'), to: '/admin/students', icon: User, variant: 'cyan' },
+    { label: t('nav.analytics'), to: '/admin/analytics', icon: LayoutDashboard, variant: 'amber' },
+    { label: t('nav.platformSettings'), to: '/admin/settings', icon: Settings, variant: 'slate' },
   ];
 
   const handleLogout = async () => {
@@ -78,70 +90,112 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
   const renderNavContent = (onNavigate?: () => void) => (
     <div className="flex flex-col h-full">
       <div className="h-14 px-4 flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 shrink-0">
-        <Link
-          to="/"
-          onClick={onNavigate}
-          className="min-w-0 flex items-center hover:opacity-90 transition-opacity"
+        <motion.div
+          whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          className="min-w-0"
         >
-          <BrandLogo size="sm" textClassName="text-[15px]" />
-        </Link>
+          <Link
+            to="/"
+            onClick={onNavigate}
+            className="min-w-0 flex items-center hover:opacity-90 transition-opacity"
+          >
+            <BrandLogo size="sm" textClassName="text-[15px]" />
+          </Link>
+        </motion.div>
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <p className="px-3 text-xs font-medium text-slate-500 dark:text-[#8B949E] mb-2">
             {t('nav.learningIde')}
           </p>
-          {studentNav.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.to || (item.to !== '/' && pathname.startsWith(item.to + '/'));
+          {studentNav.map((item, idx) => {
+            const active =
+              pathname === item.to || (item.to !== '/' && pathname.startsWith(item.to + '/'));
             return (
-              <Link
+              <motion.div
                 key={item.to}
-                to={item.to}
-                onClick={onNavigate}
-                className={`flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all active:scale-[0.98] whitespace-nowrap ${
-                  active
-                    ? 'bg-blue-600/10 text-blue-600 dark:text-blue-400'
-                    : 'text-slate-600 dark:text-[#8B949E] hover:text-slate-900 dark:hover:text-[#F0F6FC] hover:bg-slate-100 dark:hover:bg-[#1C2128]'
-                }`}
+                initial={prefersReducedMotion ? false : { opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 400,
+                  damping: 30,
+                  delay: Math.min(idx * 0.025, 0.22),
+                }}
+                whileHover={prefersReducedMotion ? undefined : { x: 3 }}
+                whileTap={{ scale: 0.97 }}
               >
-                <span className="flex items-center gap-2.5 truncate">
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
-                </span>
-                {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span className="text-xs font-mono tabular-nums text-blue-600 dark:text-blue-400">
-                    {item.badge}
+                <Link
+                  to={item.to}
+                  onClick={onNavigate}
+                  className={`module-btn-shimmer group relative flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
+                    active
+                      ? 'bg-blue-600/12 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 shadow-[inset_0_0_0_1px_rgba(59,130,246,0.28)]'
+                      : 'text-slate-700 dark:text-[#9CA3AF] hover:text-slate-950 dark:hover:text-[#F0F6FC] hover:bg-slate-100/90 dark:hover:bg-[#1C2128]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <ComposedModuleIcon3D
+                      module={item.module}
+                      size="sm"
+                      active={active}
+                      interactive={false}
+                    />
+                    <span className="truncate">{item.label}</span>
                   </span>
-                )}
-              </Link>
+                  {typeof item.badge === 'number' && item.badge > 0 && (
+                    <motion.span
+                      key={item.badge}
+                      initial={{ scale: 0.8 }}
+                      animate={{ scale: 1 }}
+                      transition={{ type: 'spring', stiffness: 450, damping: 18 }}
+                      className="text-xs font-mono font-semibold tabular-nums text-rose-600 dark:text-rose-400 shrink-0"
+                    >
+                      {item.badge}
+                    </motion.span>
+                  )}
+                </Link>
+              </motion.div>
             );
           })}
         </div>
 
         {isAdmin && (
-          <div className="space-y-1 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div className="space-y-1.5 pt-3 border-t border-slate-200 dark:border-slate-800">
             <p className="px-3 text-xs font-medium text-violet-600 dark:text-violet-400 mb-2">
               {t('common.masterAdmin')}
             </p>
-            {adminNav.map((item) => {
-              const Icon = item.icon;
+            {adminNav.map((item, idx) => {
               const active = pathname === item.to;
               return (
-                <Link
+                <motion.div
                   key={item.to}
-                  to={item.to}
-                  onClick={onNavigate}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-all active:scale-[0.98] whitespace-nowrap ${
-                    active
-                      ? 'bg-violet-600/15 text-violet-600 dark:text-violet-400'
-                      : 'text-slate-600 dark:text-[#8B949E] hover:text-slate-900 dark:hover:text-[#F0F6FC] hover:bg-slate-100 dark:hover:bg-[#1C2128]'
-                  }`}
+                  initial={prefersReducedMotion ? false : { opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.16, delay: Math.min(idx * 0.02, 0.14) }}
+                  whileHover={prefersReducedMotion ? undefined : { x: 3 }}
+                  whileTap={{ scale: 0.97 }}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
-                </Link>
+                  <Link
+                    to={item.to}
+                    onClick={onNavigate}
+                    className={`module-btn-shimmer flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
+                      active
+                        ? 'bg-violet-600/15 text-violet-700 dark:text-violet-300 shadow-[inset_0_0_0_1px_rgba(139,92,246,0.3)]'
+                        : 'text-slate-600 dark:text-[#8B949E] hover:text-slate-900 dark:hover:text-[#F0F6FC] hover:bg-slate-100 dark:hover:bg-[#1C2128]'
+                    }`}
+                  >
+                    <Icon3D
+                      icon={item.icon}
+                      variant={item.variant}
+                      size="xs"
+                      interactive={false}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                </motion.div>
               );
             })}
           </div>
@@ -149,44 +203,52 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
       </nav>
 
       <div className="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2 shrink-0">
-        <Link
-          to="/privacy"
-          onClick={onNavigate}
-          className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all active:scale-[0.98] ${
-            pathname === '/privacy'
-              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-              : 'text-slate-500 dark:text-[#8B949E] hover:text-slate-900 dark:hover:text-[#F0F6FC] hover:bg-slate-100 dark:hover:bg-[#1C2128]'
-          }`}
-        >
-          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">{t('nav.privacyPolicy')}</span>
-        </Link>
+        <motion.div whileHover={prefersReducedMotion ? undefined : { x: 2 }} whileTap={{ scale: 0.97 }}>
+          <Link
+            to="/privacy"
+            onClick={onNavigate}
+            className={`module-btn-shimmer flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              pathname === '/privacy'
+                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
+                : 'text-slate-500 dark:text-[#8B949E] hover:text-slate-900 dark:hover:text-[#F0F6FC] hover:bg-slate-100 dark:hover:bg-[#1C2128]'
+            }`}
+          >
+            <Icon3D icon={ShieldCheck} variant="emerald" size="xs" interactive={false} />
+            <span className="truncate">{t('nav.privacyPolicy')}</span>
+          </Link>
+        </motion.div>
 
         <div className="flex items-center justify-between gap-2 px-1">
           <motion.button
             type="button"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.94 }}
+            whileHover={prefersReducedMotion ? undefined : { scale: 1.04, y: -1 }}
+            whileTap={{ scale: 0.93 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 22 }}
             onClick={toggleTheme}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-[#8B949E] hover:bg-slate-100 dark:hover:bg-[#1C2128] whitespace-nowrap"
+            className="module-btn-shimmer flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-[#8B949E] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1C2128] whitespace-nowrap"
           >
-            {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            {theme === 'dark' ? (
+              <Sun className="w-3.5 h-3.5 text-amber-400" />
+            ) : (
+              <Moon className="w-3.5 h-3.5 text-indigo-600" />
+            )}
             <span>{theme === 'dark' ? t('common.lightMode') : t('common.darkMode')}</span>
           </motion.button>
           <motion.button
             type="button"
-            whileHover={{ scale: 1.05 }}
+            whileHover={prefersReducedMotion ? undefined : { scale: 1.06, y: -1 }}
             whileTap={{ scale: 0.92 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 22 }}
             onClick={() => setCartDrawerOpen(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-[#8B949E] hover:bg-slate-100 dark:hover:bg-[#1C2128] whitespace-nowrap"
+            className="module-btn-shimmer flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-[#E5E7EB] bg-slate-100/80 dark:bg-[#1C2128] hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-slate-200/80 dark:border-slate-700/70 whitespace-nowrap"
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
+            <ShoppingBag className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
             <motion.span
               key={cart.length}
-              initial={{ scale: 1.35 }}
+              initial={{ scale: 1.4 }}
               animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 450, damping: 20 }}
-              className="tabular-nums font-mono"
+              transition={{ type: 'spring', stiffness: 460, damping: 18 }}
+              className="tabular-nums font-mono font-semibold text-blue-600 dark:text-blue-400"
             >
               {cart.length}
             </motion.span>
@@ -194,13 +256,16 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
         </div>
 
         {firebaseUser ? (
-          <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-100 dark:bg-[#1C2128]">
+          <motion.div
+            whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+            className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-100 dark:bg-[#1C2128] border border-slate-200/70 dark:border-slate-800"
+          >
             <Link to="/profile" onClick={onNavigate} className="flex items-center gap-2.5 min-w-0">
               <img
                 src={profile?.avatarUrl || COURSE_IMAGES.avatar}
                 alt={profile?.displayName || 'User avatar'}
                 referrerPolicy="no-referrer"
-                className="w-8 h-8 rounded-full object-cover shrink-0"
+                className="w-8 h-8 rounded-full object-cover shrink-0 ring-2 ring-blue-500/30"
               />
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-slate-900 dark:text-[#F0F6FC] truncate">
@@ -211,24 +276,28 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
                 </p>
               </div>
             </Link>
-            <button
+            <motion.button
               type="button"
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.1, rotate: -6 }}
+              whileTap={{ scale: 0.9 }}
               onClick={handleLogout}
               title={t('common.signOut')}
               aria-label={t('common.signOut')}
               className="p-1.5 rounded-md text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-200 dark:hover:bg-slate-800 shrink-0"
             >
               <LogOut className="w-4 h-4" />
-            </button>
-          </div>
+            </motion.button>
+          </motion.div>
         ) : (
-          <Link
-            to="/login"
-            onClick={onNavigate}
-            className="block w-full text-center px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all active:scale-95"
-          >
-            {t('common.signIn')}
-          </Link>
+          <motion.div whileHover={prefersReducedMotion ? undefined : { y: -1.5 }} whileTap={{ scale: 0.96 }}>
+            <Link
+              to="/login"
+              onClick={onNavigate}
+              className="module-btn-shimmer block w-full text-center px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-sm"
+            >
+              {t('common.signIn')}
+            </Link>
+          </motion.div>
         )}
       </div>
     </div>
@@ -237,7 +306,7 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
   return (
     <div className="min-h-screen flex bg-[#F8FAFC] dark:bg-[#0D1117] text-slate-900 dark:text-[#F0F6FC] overflow-x-clip">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] sticky top-0 h-screen">
+      <aside className="hidden lg:block w-68 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] sticky top-0 h-screen">
         {renderNavContent()}
       </aside>
 
@@ -257,16 +326,18 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-              className="fixed top-0 left-0 bottom-0 z-50 w-72 bg-white dark:bg-[#161B22] border-r border-slate-200 dark:border-slate-800 lg:hidden"
+              className="fixed top-0 left-0 bottom-0 z-50 w-76 bg-white dark:bg-[#161B22] border-r border-slate-200 dark:border-slate-800 lg:hidden"
             >
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.1, rotate: 90 }}
+                whileTap={{ scale: 0.9 }}
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close navigation menu"
                 className="absolute top-3.5 right-3 p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </motion.button>
               {renderNavContent(() => setMobileMenuOpen(false))}
             </motion.aside>
           </>
@@ -277,17 +348,24 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
       <div className="flex-1 min-w-0 flex flex-col pb-16 lg:pb-0">
         <header className="sticky top-0 z-20 h-14 px-3 sm:px-6 border-b border-slate-200 dark:border-slate-800 bg-[#F8FAFC]/90 dark:bg-[#0D1117]/90 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 overflow-hidden">
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.92 }}
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
               className="lg:hidden p-2 -ml-1.5 rounded-lg text-slate-600 dark:text-[#8B949E] hover:bg-slate-200/60 dark:hover:bg-[#1C2128] shrink-0"
             >
               <Menu className="w-5 h-5" />
-            </button>
+            </motion.button>
             <Link to="/" className="lg:hidden shrink-0">
               <BrandLogo size="sm" showText={false} />
             </Link>
+            {activeStudentItem && (
+              <span className="hidden sm:inline-flex shrink-0">
+                <ComposedModuleIcon3D module={activeStudentItem.module} size="xs" active />
+              </span>
+            )}
             <div className="min-w-0 flex-1 overflow-hidden">
               {breadcrumbs && breadcrumbs.length > 0 ? (
                 <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm min-w-0 overflow-hidden">
@@ -336,13 +414,15 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
               <p className="text-sm text-slate-600 dark:text-[#8B949E]">
                 {t('suspended.desc')}
               </p>
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={handleLogout}
                 className="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700"
               >
                 {t('common.signOut')}
-              </button>
+              </motion.button>
             </div>
           ) : (
             children
@@ -353,26 +433,32 @@ export function AppShell({ title, breadcrumbs, actions, children }: AppShellProp
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile quick navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 h-14 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] grid grid-cols-5"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 h-15 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#161B22]/95 backdrop-blur-md grid grid-cols-5"
       >
-        {[
-          { label: t('nav.home'), to: '/dashboard', icon: LayoutDashboard },
-          { label: t('nav.courses'), to: '/courses', icon: BookOpen },
-          { label: t('nav.editor'), to: '/workspace', icon: Code2 },
-          { label: t('common.run'), to: '/playground', icon: Terminal },
-          { label: t('nav.github'), to: '/github', icon: GitBranch },
-        ].map((item) => {
-          const Icon = item.icon;
+        {(
+          [
+            { label: t('nav.home'), to: '/dashboard', module: 'dashboard' },
+            { label: t('nav.courses'), to: '/courses', module: 'courses' },
+            { label: t('nav.editor'), to: '/workspace', module: 'workspace' },
+            { label: t('common.run'), to: '/playground', module: 'playground' },
+            { label: t('nav.github'), to: '/github', module: 'github' },
+          ] as Array<{ label: string; to: string; module: ModuleIconId }>
+        ).map((item) => {
           const active = pathname === item.to || pathname.startsWith(item.to + '/');
           return (
             <Link
               key={item.to}
               to={item.to}
-              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-transform active:scale-95 ${
                 active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-[#8B949E]'
               }`}
             >
-              <Icon className="w-4 h-4" />
+              <ComposedModuleIcon3D
+                module={item.module}
+                size="xs"
+                active={active}
+                interactive={false}
+              />
               <span className="truncate max-w-full px-1">{item.label}</span>
             </Link>
           );

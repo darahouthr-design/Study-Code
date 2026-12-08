@@ -192,11 +192,11 @@
 .dark .futuristic-subtitle-text {
   background-image: linear-gradient(
     95deg,
-    #cbd5e1 0%,
-    #e0f2fe 32%,
-    #93c5fd 55%,
-    #c4b5fd 76%,
-    #cbd5e1 100%
+    #e2e8f0 0%,
+    #f0f9ff 32%,
+    #bae6fd 55%,
+    #ddd6fe 76%,
+    #e2e8f0 100%
   );
 }
 
@@ -422,6 +422,97 @@
   box-shadow:
     0 6px 20px -4px rgba(168, 85, 247, 0.42),
     0 0 16px -4px rgba(34, 211, 238, 0.35);
+}
+
+/* Clean Galaxy Hero Section Surface (Light & Dark Mode Contrast Safe) */
+.galaxy-hero-surface {
+  position: relative;
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(ellipse 68% 58% at 14% 22%, rgba(56, 189, 248, 0.16), transparent 68%),
+    radial-gradient(ellipse 60% 54% at 54% 12%, rgba(99, 102, 241, 0.14), transparent 68%),
+    radial-gradient(ellipse 56% 52% at 86% 34%, rgba(168, 85, 247, 0.13), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 32% 78%, rgba(236, 72, 153, 0.08), transparent 70%),
+    linear-gradient(180deg, #f5f8ff 0%, #f3f5ff 46%, #f8fafc 100%);
+}
+
+.dark .galaxy-hero-surface {
+  background-color: #0d1117;
+  background-image:
+    radial-gradient(ellipse 68% 58% at 14% 22%, rgba(14, 165, 233, 0.2), transparent 68%),
+    radial-gradient(ellipse 60% 54% at 52% 10%, rgba(99, 102, 241, 0.22), transparent 68%),
+    radial-gradient(ellipse 56% 54% at 86% 32%, rgba(168, 85, 247, 0.2), transparent 70%),
+    radial-gradient(ellipse 48% 44% at 34% 78%, rgba(236, 72, 153, 0.11), transparent 70%),
+    linear-gradient(180deg, #070b16 0%, #0e1328 48%, #0d1117 100%);
+}
+
+.galaxy-hero-stars {
+  background-image:
+    radial-gradient(1.2px 1.2px at 8% 18%, rgba(79, 70, 229, 0.34) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 22% 44%, rgba(14, 165, 233, 0.34) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 38% 14%, rgba(139, 92, 246, 0.3) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 64% 26%, rgba(56, 189, 248, 0.32) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 78% 12%, rgba(236, 72, 153, 0.25) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 90% 58%, rgba(99, 102, 241, 0.3) 50%, transparent 100%),
+    radial-gradient(1px 1px at 46% 74%, rgba(14, 165, 233, 0.28) 50%, transparent 100%);
+  background-size: 460px 360px;
+}
+
+.dark .galaxy-hero-stars {
+  background-image:
+    radial-gradient(1.3px 1.3px at 8% 18%, rgba(224, 242, 254, 0.6) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 22% 44%, rgba(56, 189, 248, 0.65) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 38% 14%, rgba(196, 181, 253, 0.55) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 64% 26%, rgba(255, 255, 255, 0.55) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 78% 12%, rgba(244, 114, 182, 0.5) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 90% 58%, rgba(129, 140, 248, 0.6) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 46% 74%, rgba(34, 211, 238, 0.5) 50%, transparent 100%);
+  background-size: 420px 320px;
+}
+
+/* Module Button Sheen & Card Micro-Motion Utilities */
+.module-btn-shimmer {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.module-btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 80%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.module-btn-shimmer:hover::after {
+  transform: translateX(130%);
+}
+
+@keyframes cart-item-glow {
+  0%, 100% {
+    box-shadow: 0 4px 14px -6px rgba(59, 130, 246, 0.2);
+  }
+  50% {
+    box-shadow: 0 8px 22px -6px rgba(99, 102, 241, 0.32);
+  }
+}
+
+.cart-item-card {
+  position: relative;
+  overflow: hidden;
+  animation: cart-item-glow 4s ease-in-out infinite;
 }
 
 /* Subtle developer scrollbars */

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { motion } from 'motion/react';
 import {
   collection,
   doc,
@@ -13,7 +14,6 @@ import {
 import {
   CheckCircle2,
   ExternalLink,
-  GitBranch,
   GitCommit,
   KeyRound,
   Link2,
@@ -25,6 +25,7 @@ import {
   DownloadCloud,
 } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
+import { ComposedModuleIcon3D } from '../../components/ui/ComposedModuleIcon3D';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAcademy } from '../../contexts/AcademyContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -513,9 +514,7 @@ export function GithubIntegrationPage() {
                   className="w-12 h-12 rounded-full border border-slate-700"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-[#1C2128] flex items-center justify-center">
-                  <GitBranch className="w-5 h-5 text-slate-500" />
-                </div>
+                <ComposedModuleIcon3D module="github" size="lg" />
               )}
               <div>
                 <h2 className="text-base font-semibold">
@@ -529,30 +528,36 @@ export function GithubIntegrationPage() {
 
             <div className="flex items-center gap-2">
               {connected ? (
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ scale: 1.03, y: -1 }}
+                  whileTap={{ scale: 0.94 }}
                   onClick={handleDisconnect}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                  className="module-btn-shimmer inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                 >
                   <Unlink className="w-3.5 h-3.5" />
                   {t('github.disconnect')}
-                </button>
+                </motion.button>
               ) : (
                 <>
                   {oauthConfigured && (
-                    <button
+                    <motion.button
                       type="button"
+                      whileHover={{ scale: 1.03, y: -1 }}
+                      whileTap={{ scale: 0.94 }}
                       onClick={handleOAuthConnect}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+                      className="module-btn-shimmer inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700"
                     >
                       <Link2 className="w-3.5 h-3.5" />
                       {t('github.connectOauth')}
-                    </button>
+                    </motion.button>
                   )}
-                  <button
+                  <motion.button
                     type="button"
+                    whileHover={{ scale: 1.03, y: -1 }}
+                    whileTap={{ scale: 0.94 }}
                     onClick={() => setShowPatBox((s) => !s)}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg ${
+                    className={`module-btn-shimmer inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg ${
                       oauthConfigured
                         ? 'border border-slate-300 dark:border-slate-700'
                         : 'bg-blue-600 text-white hover:bg-blue-700'
@@ -560,7 +565,7 @@ export function GithubIntegrationPage() {
                   >
                     <KeyRound className="w-3.5 h-3.5" />
                     {t('github.useToken')}
-                  </button>
+                  </motion.button>
                 </>
               )}
             </div>
@@ -716,24 +721,28 @@ export function GithubIntegrationPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ scale: 1.03, y: -1 }}
+                  whileTap={{ scale: 0.94 }}
                   disabled={syncing || !selectedProjectId || !selectedRepo}
                   onClick={handlePushProject}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="module-btn-shimmer inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
                 >
                   <UploadCloud className="w-4 h-4" />
                   {syncing ? t('github.syncing') : t('github.pushBtn')}
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileHover={{ scale: 1.03, y: -1 }}
+                  whileTap={{ scale: 0.94 }}
                   disabled={syncing || !selectedProjectId || !selectedRepo}
                   onClick={handlePullProject}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-[#1C2128] disabled:opacity-50"
+                  className="module-btn-shimmer inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-[#1C2128] disabled:opacity-50"
                 >
                   <DownloadCloud className="w-4 h-4" />
                   {t('github.pullBtn')}
-                </button>
+                </motion.button>
               </div>
 
               {/* Create New Repository Inline */}
@@ -760,14 +769,16 @@ export function GithubIntegrationPage() {
                     />
                     {t('github.private')}
                   </label>
-                  <button
+                  <motion.button
                     type="submit"
+                    whileHover={{ scale: 1.03, y: -1 }}
+                    whileTap={{ scale: 0.94 }}
                     disabled={creatingRepo || !newRepoName.trim()}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-violet-600 text-white disabled:opacity-60"
+                    className="module-btn-shimmer inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-violet-600 text-white disabled:opacity-60"
                   >
                     {creatingRepo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                     {t('github.createRepoBtn')}
-                  </button>
+                  </motion.button>
                 </div>
               </form>
             </section>

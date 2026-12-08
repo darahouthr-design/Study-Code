@@ -55,127 +55,137 @@ export function LandingPage() {
 
       <main className="flex-1">
         {/* Hero Split Section */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-12 lg:pt-20 lg:pb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            <div className="lg:col-span-6 relative flex flex-col justify-center space-y-6">
-              {/* Subtle ambient futuristic glow behind hero copy */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-10 -left-10 w-72 h-72 rounded-full bg-gradient-to-tr from-cyan-500/10 via-blue-500/10 to-indigo-500/10 dark:from-cyan-400/12 dark:via-blue-500/10 dark:to-violet-500/12 blur-3xl"
-              />
+        <section className="galaxy-hero-surface relative overflow-hidden">
+          {/* Subtle starlight specks + smooth cosmic ambient drift */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 galaxy-hero-stars opacity-75 dark:opacity-85"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-28 left-1/4 w-[32rem] h-[24rem] rounded-full bg-gradient-to-tr from-sky-400/18 via-indigo-400/14 to-fuchsia-400/12 dark:from-cyan-500/16 dark:via-indigo-500/18 dark:to-purple-500/16 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#F8FAFC] dark:to-[#0D1117]"
+          />
 
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className="relative space-y-2"
-              >
-                <p className="text-xs sm:text-sm font-semibold tracking-wide leading-relaxed py-0.5 futuristic-eyebrow-text">
-                  {t('landing.eyebrow')}
-                </p>
-                <div className="h-[2px] w-40 sm:w-52 rounded-full futuristic-beam-track" aria-hidden="true">
-                  <span className="futuristic-beam-pulse rounded-full" />
-                </div>
-              </motion.div>
-
-              <motion.h1
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className={`relative py-1.5 -my-1 tracking-tight futuristic-headline-text ${
-                  lang === 'kh'
-                    ? 'text-[clamp(1.6rem,2.6vw,2.35rem)] font-khmer-fasthand font-normal leading-[1.55]'
-                    : 'text-[clamp(2.2rem,4vw,3.45rem)] font-bold leading-[1.28]'
-                }`}
-              >
-                {t('landing.heroTitle')}
-              </motion.h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-                className="relative text-base sm:text-lg leading-[1.75] py-0.5 max-w-xl"
-              >
-                {renderHighlightedHeroCopy(t('landing.heroSubtitle'))}
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                className="relative grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-4 pt-2"
-              >
-                <Button3D
-                  to="/courses"
-                  variant="primary"
-                  size="hero"
-                  trailingIcon={<ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-12 lg:pt-20 lg:pb-16">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+              <div className="lg:col-span-6 relative flex flex-col justify-center space-y-6">
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative space-y-2"
                 >
-                  {t('landing.exploreCurriculum')}
-                </Button3D>
-                <Button3D
-                  to="/playground"
-                  variant="secondary"
-                  size="hero"
-                  icon={<Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-cyan-400" />}
+                  <p className="text-xs sm:text-sm font-semibold tracking-wide leading-relaxed py-0.5 futuristic-eyebrow-text">
+                    {t('landing.eyebrow')}
+                  </p>
+                  <div className="h-[2px] w-40 sm:w-52 rounded-full futuristic-beam-track" aria-hidden="true">
+                    <span className="futuristic-beam-pulse rounded-full" />
+                  </div>
+                </motion.div>
+
+                <motion.h1
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+                  className={`relative py-1.5 -my-1 tracking-tight futuristic-headline-text ${
+                    lang === 'kh'
+                      ? 'text-[clamp(1.6rem,2.6vw,2.35rem)] font-khmer-fasthand font-normal leading-[1.55]'
+                      : 'text-[clamp(2.2rem,4vw,3.45rem)] font-bold leading-[1.28]'
+                  }`}
                 >
-                  {t('landing.launchPlayground')}
-                </Button3D>
-              </motion.div>
+                  {t('landing.heroTitle')}
+                </motion.h1>
+
+                <motion.p
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative text-base sm:text-lg leading-[1.75] py-0.5 max-w-xl"
+                >
+                  {renderHighlightedHeroCopy(t('landing.heroSubtitle'))}
+                </motion.p>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-4 pt-2"
+                >
+                  <Button3D
+                    to="/courses"
+                    variant="primary"
+                    size="hero"
+                    trailingIcon={<ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+                  >
+                    {t('landing.exploreCurriculum')}
+                  </Button3D>
+                  <Button3D
+                    to="/playground"
+                    variant="secondary"
+                    size="hero"
+                    icon={<Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-cyan-400" />}
+                  >
+                    {t('landing.launchPlayground')}
+                  </Button3D>
+                </motion.div>
+              </div>
+
+              <div className="lg:col-span-6 flex">
+                <HeroMediaShowcase />
+              </div>
             </div>
 
-            <div className="lg:col-span-6 flex">
-              <HeroMediaShowcase />
+            {/* 4-Column Metric Strip */}
+            <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-6 border-t border-indigo-200/70 dark:border-indigo-500/20 pt-8">
+              {[
+                {
+                  title: t('landing.m1Title'),
+                  sub: t('landing.m1Sub'),
+                  metricClass: 'futuristic-metric-1',
+                  beamGradient: 'from-blue-500 via-cyan-400 to-transparent',
+                },
+                {
+                  title: t('landing.m2Title'),
+                  sub: t('landing.m2Sub'),
+                  metricClass: 'futuristic-metric-2',
+                  beamGradient: 'from-cyan-500 via-indigo-400 to-transparent',
+                },
+                {
+                  title: t('landing.m3Title'),
+                  sub: t('landing.m3Sub'),
+                  metricClass: 'futuristic-metric-3',
+                  beamGradient: 'from-indigo-500 via-violet-400 to-transparent',
+                },
+                {
+                  title: t('landing.m4Title'),
+                  sub: t('landing.m4Sub'),
+                  metricClass: 'futuristic-metric-4',
+                  beamGradient: 'from-teal-500 via-cyan-400 to-transparent',
+                },
+              ].map((metric, idx) => (
+                <motion.div
+                  key={metric.metricClass}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  whileHover={{ y: -2 }}
+                  transition={{ duration: 0.4, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                  className="group space-y-1.5"
+                >
+                  <div className={`h-[2px] w-12 rounded-full bg-gradient-to-r ${metric.beamGradient} opacity-85 group-hover:w-20 transition-all duration-300`} aria-hidden="true" />
+                  <p className={`text-2xl sm:text-3xl font-bold tabular-nums leading-[1.3] py-0.5 -my-0.5 ${metric.metricClass}`}>
+                    {metric.title}
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    {metric.sub}
+                  </p>
+                </motion.div>
+              ))}
             </div>
-          </div>
-
-          {/* 4-Column Metric Strip */}
-          <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-6 border-t border-slate-200 dark:border-slate-800 pt-8">
-            {[
-              {
-                title: t('landing.m1Title'),
-                sub: t('landing.m1Sub'),
-                metricClass: 'futuristic-metric-1',
-                beamGradient: 'from-blue-500 via-cyan-400 to-transparent',
-              },
-              {
-                title: t('landing.m2Title'),
-                sub: t('landing.m2Sub'),
-                metricClass: 'futuristic-metric-2',
-                beamGradient: 'from-cyan-500 via-indigo-400 to-transparent',
-              },
-              {
-                title: t('landing.m3Title'),
-                sub: t('landing.m3Sub'),
-                metricClass: 'futuristic-metric-3',
-                beamGradient: 'from-indigo-500 via-blue-400 to-transparent',
-              },
-              {
-                title: t('landing.m4Title'),
-                sub: t('landing.m4Sub'),
-                metricClass: 'futuristic-metric-4',
-                beamGradient: 'from-teal-500 via-cyan-400 to-transparent',
-              },
-            ].map((metric, idx) => (
-              <motion.div
-                key={metric.metricClass}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                whileHover={{ y: -2 }}
-                transition={{ duration: 0.4, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className="group space-y-1.5"
-              >
-                <div className={`h-[2px] w-12 rounded-full bg-gradient-to-r ${metric.beamGradient} opacity-80 group-hover:w-20 transition-all duration-300`} aria-hidden="true" />
-                <p className={`text-2xl sm:text-3xl font-bold tabular-nums leading-[1.3] py-0.5 -my-0.5 ${metric.metricClass}`}>
-                  {metric.title}
-                </p>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8B949E] leading-relaxed">
-                  {metric.sub}
-                </p>
-              </motion.div>
-            ))}
           </div>
         </section>
 

@@ -20,6 +20,7 @@ import {
   YAxis,
 } from 'recharts';
 import { AppShell } from '../../components/layout/AppShell';
+import { Button3D } from '../../components/ui/Button3D';
 import { Icon3D, type Icon3DVariant } from '../../components/ui/Icon3D';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAcademy } from '../../contexts/AcademyContext';
@@ -64,19 +65,25 @@ export function DashboardPage() {
       title={t('dash.title')}
       actions={
         continueCourse ? (
-          <Link
+          <Button3D
             to={`/courses/${continueCourse.id}`}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all active:scale-95 whitespace-nowrap"
+            variant="primary"
+            size="sm"
+            trailingIcon={<ArrowRight className="w-3.5 h-3.5" />}
           >
             {t('dash.continueLearning')}
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          </Button3D>
         ) : null
       }
     >
       <div className="space-y-8">
         {/* Welcome Banner */}
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22 }}
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-6 flex flex-col md:flex-row md:items-center justify-between gap-6"
+        >
           <div className="flex items-center gap-4">
             <img
               src={profile?.avatarUrl || COURSE_IMAGES.avatar}
@@ -95,22 +102,24 @@ export function DashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Link
+            <Button3D
               to="/workspace"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-[#1C2128] transition-all active:scale-95 whitespace-nowrap"
+              variant="secondary"
+              size="sm"
+              icon={<Code2 className="w-4 h-4" />}
             >
-              <Code2 className="w-4 h-4" />
               {t('dash.openIde')}
-            </Link>
-            <Link
+            </Button3D>
+            <Button3D
               to="/playground"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-blue-600 text-white hover:bg-slate-800 dark:hover:bg-blue-700 transition-all active:scale-95 whitespace-nowrap"
+              variant="primary"
+              size="sm"
+              icon={<Play className="w-3.5 h-3.5" />}
             >
-              <Play className="w-3.5 h-3.5" />
               {t('nav.livePlayground')}
-            </Link>
+            </Button3D>
           </div>
-        </section>
+        </motion.section>
 
         {/* Key Statistics Row */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -234,31 +243,29 @@ export function DashboardPage() {
                   <p className="text-sm text-slate-600 dark:text-[#8B949E]">
                     {t('dash.noProjects')}
                   </p>
-                  <Link
-                    to="/projects"
-                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all active:scale-95"
-                  >
+                  <Button3D to="/projects" variant="primary" size="sm">
                     {t('dash.createFirstProject')}
-                  </Link>
+                  </Button3D>
                 </div>
               ) : (
                 <div className="divide-y divide-slate-200 dark:divide-slate-800">
                   {recentProjects.map((proj) => (
-                    <Link
-                      key={proj.id}
-                      to={`/workspace/${proj.id}`}
-                      className="py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-[#1C2128] -mx-2 px-2 rounded-lg transition-colors"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-slate-900 dark:text-[#F0F6FC] truncate">
-                          {proj.name}
-                        </p>
-                        <p className="text-xs text-slate-500 dark:text-[#8B949E]">
-                          {proj.language} · {proj.githubRepo || 'Local Workspace'}
-                        </p>
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
-                    </Link>
+                    <motion.div key={proj.id} whileHover={{ x: 4 }} whileTap={{ scale: 0.985 }}>
+                      <Link
+                        to={`/workspace/${proj.id}`}
+                        className="py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-[#1C2128] -mx-2 px-2 rounded-lg transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-slate-900 dark:text-[#F0F6FC] truncate">
+                            {proj.name}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-[#8B949E]">
+                            {proj.language} · {proj.githubRepo || 'Local Workspace'}
+                          </p>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
+                      </Link>
+                    </motion.div>
                   ))}
                 </div>
               )}
@@ -293,14 +300,16 @@ export function DashboardPage() {
             </Link>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {recommendedCourses.map((rawCourse) => {
+            {recommendedCourses.map((rawCourse, idx) => {
               const course = localizeCourse(rawCourse);
               return (
                 <motion.div
                   key={course.id}
-                  whileHover={{ y: -2 }}
-                  transition={{ duration: 0.16 }}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-5 flex flex-col justify-between space-y-4"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -3 }}
+                  transition={{ duration: 0.18, delay: idx * 0.04 }}
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] p-5 flex flex-col justify-between space-y-4 hover:border-blue-500/40 transition-colors"
                 >
                   <div className="space-y-2">
                     <p className="text-xs text-slate-500 dark:text-[#8B949E]">
@@ -313,13 +322,15 @@ export function DashboardPage() {
                       {course.description}
                     </p>
                   </div>
-                  <Link
+                  <Button3D
                     to={`/courses/${course.id}`}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-blue-600 text-white hover:bg-slate-800 dark:hover:bg-blue-700 transition-all active:scale-95"
+                    variant="primary"
+                    size="sm"
+                    fullWidth
+                    trailingIcon={<ArrowRight className="w-3.5 h-3.5" />}
                   >
                     {t('dash.openCourse')}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  </Button3D>
                 </motion.div>
               );
             })}

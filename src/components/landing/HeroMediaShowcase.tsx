@@ -99,7 +99,7 @@ export function HeroMediaShowcase() {
   const transitionEase: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
   return (
-    <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:min-h-[400px] lg:h-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 select-none">
+    <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:min-h-[400px] lg:h-full rounded-xl overflow-hidden border border-indigo-200/80 dark:border-indigo-500/25 shadow-[0_20px_48px_-16px_rgba(79,70,229,0.22)] dark:shadow-[0_24px_56px_-16px_rgba(56,189,248,0.18)] bg-slate-950 select-none">
       <AnimatePresence mode="sync" initial={false}>
         <motion.div
           key={activeSlide.id}
